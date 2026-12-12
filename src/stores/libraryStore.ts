@@ -1,8 +1,14 @@
 import { create } from 'zustand';
 import { parseTabBytes } from '@/engines/scoreParser';
+import {
+  fetchScoreBuffer,
+  loadCatalogReport,
+  loadPublicCatalogIndex,
+} from '@/services/catalogService';
 import { localLibraryDb } from '@/services/localLibraryDb';
 import { BUNDLED_SAMPLES } from '@/services/sampleCatalog';
 import type {
+  CatalogImportReport,
   LibraryFilterView,
   LibraryTabRecord,
   LibraryTabSummary,
@@ -31,7 +37,9 @@ interface LibraryState {
   tabs: LibraryTabSummary[];
   collections: TabCollection[];
   recentSearches: string[];
+  catalogReport: CatalogImportReport | null;
   activeTabId: string | null;
+  detailTabId: string | null;
   activePayload: ActiveTabPayload | null;
   filterView: LibraryFilterView;
   searchQuery: string;
@@ -42,13 +50,19 @@ interface LibraryState {
   loadError: string | null;
 
   initLibrary: () => Promise<void>;
+  refreshCatalog: () => Promise<void>;
   selectTab: (tabId: string) => Promise<void>;
+  setDetailTabId: (tabId: string | null) => void;
+  cacheTabOffline: (tabId: string) => Promise<boolean>;
+  downloadTabFile: (tabId: string) => Promise<boolean>;
   importFiles: (files: FileList | File[]) => Promise<ImportSummary>;
   saveGeneratedTab: (fileName: string, bytes: Uint8Array) => Promise<string | null>;
   toggleFavorite: (tabId: string) => Promise<void>;
   updateTabMetadata: (
     tabId: string,
-    patch: Partial<Pick<LibraryTabSummary, 'tags' | 'practiceStatus' | 'notes' | 'genre' | 'difficulty'>>,
+    patch: Partial<
+      Pick<LibraryTabSummary, 'tags' | 'practiceStatus' | 'notes' | 'genre' | 'difficulty'>
+    >,
   ) => Promise<void>;
   deleteLocalTab: (tabId: string) => Promise<void>;
   bulkDeleteLocalTabs: (tabIds: string[]) => Promise<void>;
@@ -126,25 +140,32 @@ function normalizeTab(tab: LibraryTabSummary): LibraryTabSummary {
     tags: Array.isArray(tab.tags) ? tab.tags : [],
     practiceStatus: (tab.practiceStatus ?? 'not_started') as PracticeStatus,
     notes: typeof tab.notes === 'string' ? tab.notes : '',
+    redistributable: tab.redistributable ?? tab.source !== 'local',
+    verificationStatus: tab.verificationStatus ?? 'verified',
+    visibility: tab.visibility ?? (tab.source === 'local' ? 'private' : 'public'),
   };
 }
 
-function mergeBundledWithPersisted(persisted: LibraryTabSummary[]): LibraryTabSummary[] {
+function mergeCatalogWithPersisted(
+  publicCatalog: readonly LibraryTabSummary[],
+  persisted: LibraryTabSummary[],
+): LibraryTabSummary[] {
   const byId = new Map<string, LibraryTabSummary>();
 
-  for (const sample of BUNDLED_SAMPLES) {
-    byId.set(sample.id, normalizeTab({ ...sample }));
+  for (const item of publicCatalog) {
+    byId.set(item.id, normalizeTab({ ...item }));
   }
 
   for (const record of persisted) {
     const norm = normalizeTab(record);
-    const bundled = byId.get(norm.id);
-    if (bundled) {
+    const existingPublic = byId.get(norm.id);
+    if (existingPublic) {
       byId.set(norm.id, {
-        ...bundled,
+        ...existingPublic,
         isFavorite: norm.isFavorite,
         lastPlayedAt: norm.lastPlayedAt,
-        tags: norm.tags.length > 0 ? norm.tags : bundled.tags,
+        offlineCached: Boolean(norm.offlineCached),
+        tags: norm.tags.length > 0 ? norm.tags : existingPublic.tags,
         practiceStatus: norm.practiceStatus,
         notes: norm.notes,
       });
@@ -153,14 +174,24 @@ function mergeBundledWithPersisted(persisted: LibraryTabSummary[]): LibraryTabSu
     }
   }
 
-  return [...byId.values()].sort((a, b) => b.addedAt - a.addedAt);
+  // Keep user local imports & bundled originals easy to reach at top, followed by open catalog
+  const all = [...byId.values()];
+  return all.sort((a, b) => {
+    const rank = (t: LibraryTabSummary) =>
+      t.source === 'local' ? 0 : t.source === 'bundled' ? 1 : 2;
+    const diff = rank(a) - rank(b);
+    if (diff !== 0) return diff;
+    return b.addedAt - a.addedAt;
+  });
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
   tabs: [...BUNDLED_SAMPLES],
   collections: loadCollections(),
   recentSearches: loadSearchHistory(),
+  catalogReport: null,
   activeTabId: null,
+  detailTabId: null,
   activePayload: null,
   filterView: 'all',
   searchQuery: '',
@@ -172,9 +203,28 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   initLibrary: async () => {
     if (get().isInitialized) return;
-    const persisted = await localLibraryDb.listAllRecords();
-    const merged = mergeBundledWithPersisted(persisted);
-    set({ tabs: merged, isInitialized: true });
+    const [persisted, publicIndex, report] = await Promise.all([
+      localLibraryDb.listAllRecords(),
+      loadPublicCatalogIndex(),
+      loadCatalogReport(),
+    ]);
+
+    const catalogSource = publicIndex && publicIndex.length > 0 ? publicIndex : BUNDLED_SAMPLES;
+    const validCatalogIds = new Set(catalogSource.map((item) => item.id));
+
+    // Prune stale cached/bundled entries from IndexedDB that are no longer in the catalog
+    const stalePersisted = persisted.filter(
+      (rec) => rec.source !== 'local' && !validCatalogIds.has(rec.id),
+    );
+    if (stalePersisted.length > 0) {
+      await Promise.all(stalePersisted.map((rec) => localLibraryDb.deleteRecord(rec.id)));
+    }
+
+    const activePersisted = persisted.filter(
+      (rec) => rec.source === 'local' || validCatalogIds.has(rec.id),
+    );
+    const merged = mergeCatalogWithPersisted(catalogSource, activePersisted);
+    set({ tabs: merged, catalogReport: report, isInitialized: true });
 
     const recent = [...merged]
       .filter((t) => t.lastPlayedAt !== null)
@@ -185,6 +235,17 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }
   },
 
+  refreshCatalog: async () => {
+    const [persisted, publicIndex, report] = await Promise.all([
+      localLibraryDb.listAllRecords(),
+      loadPublicCatalogIndex(),
+      loadCatalogReport(),
+    ]);
+    const catalogSource = publicIndex && publicIndex.length > 0 ? publicIndex : BUNDLED_SAMPLES;
+    const merged = mergeCatalogWithPersisted(catalogSource, persisted);
+    set({ tabs: merged, catalogReport: report });
+  },
+
   selectTab: async (tabId: string) => {
     const tab = get().tabs.find((t) => t.id === tabId);
     if (!tab) return;
@@ -193,18 +254,14 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
     try {
       let buffer: ArrayBuffer;
-      if (tab.source === 'bundled' && tab.sampleUrl) {
-        const res = await fetch(tab.sampleUrl);
-        if (!res.ok) {
-          throw new Error(`Could not fetch "${tab.title}" (HTTP ${res.status}).`);
-        }
-        buffer = await res.arrayBuffer();
-      } else {
-        const stored = await localLibraryDb.getRecord(tabId);
-        if (!stored?.data) {
-          throw new Error(`Local file data for "${tab.title}" was not found in browser storage.`);
-        }
+      // Check IndexedDB first (covers local imports AND offline-cached public scores)
+      const stored = await localLibraryDb.getRecord(tabId);
+      if (stored?.data) {
         buffer = stored.data;
+      } else if (tab.sampleUrl) {
+        buffer = await fetchScoreBuffer(tabId, tab.sampleUrl);
+      } else {
+        throw new Error(`Score file data for "${tab.title}" is unavailable.`);
       }
 
       const now = Date.now();
@@ -236,6 +293,45 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }
   },
 
+  setDetailTabId: (detailTabId) => set({ detailTabId }),
+
+  cacheTabOffline: async (tabId) => {
+    const tab = get().tabs.find((t) => t.id === tabId);
+    if (!tab || !tab.sampleUrl) return false;
+    try {
+      const buffer = await fetchScoreBuffer(tabId, tab.sampleUrl);
+      const updated: LibraryTabSummary = { ...tab, offlineCached: true };
+      await localLibraryDb.putRecord({ ...updated, data: buffer });
+      set((state) => ({
+        tabs: state.tabs.map((item) => (item.id === tabId ? updated : item)),
+      }));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  downloadTabFile: async (tabId) => {
+    const tab = get().tabs.find((t) => t.id === tabId);
+    if (!tab || (!tab.redistributable && tab.source !== 'local')) return false;
+    try {
+      const stored = await localLibraryDb.getRecord(tabId);
+      const buffer =
+        stored?.data ?? (tab.sampleUrl ? await fetchScoreBuffer(tabId, tab.sampleUrl) : null);
+      if (!buffer) return false;
+      const blob = new Blob([buffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = tab.fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
   importFiles: async (fileList) => {
     const files = Array.from(fileList);
     if (files.length === 0) return { importedCount: 0, duplicateCount: 0, errors: [] };
@@ -258,7 +354,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         const bytes = new Uint8Array(buffer);
         const contentHash = computeFastHash(bytes);
 
-        // Duplicate detection among local imports
         const existingDup = get().tabs.find(
           (t) => t.source === 'local' && t.contentHash === contentHash,
         );
@@ -289,20 +384,29 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
         const record: LibraryTabRecord = {
           id,
           source: 'local',
+          dataset: 'User Upload',
           fileName: file.name,
           format: validation.format,
           fileSize: buffer.byteLength,
           contentHash,
           title: parsed.title,
           artist: parsed.artist,
+          composer: parsed.artist,
           album: parsed.album,
           tempo: parsed.tempo,
           trackCount: parsed.trackCount,
           tracksSummary: parsed.tracksSummary,
+          instruments: parsed.tracksSummary,
           tuningLabel: parsed.tuningLabel,
           license: parsed.copyright || 'Local File (Private — Not Redistributed)',
+          licenseSpdx: 'PRIVATE',
+          redistributable: false,
+          verificationStatus: 'verified',
+          visibility: 'private',
+          fingeringStatus: 'verified',
+          offlineCached: true,
           isFavorite: false,
-          tags: ['local'],
+          tags: ['local', 'user-upload'],
           practiceStatus: 'not_started',
           notes: '',
           addedAt: now,
@@ -347,18 +451,27 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const record: LibraryTabRecord = {
       id,
       source: 'local',
+      dataset: 'Tab Editor',
       fileName,
       format: 'gp',
       fileSize: buffer.byteLength,
       contentHash: computeFastHash(copy),
       title: parsed.title,
       artist: parsed.artist || 'OpenTab Studio',
+      composer: parsed.artist || 'OpenTab Studio',
       album: parsed.album,
       tempo: parsed.tempo,
       trackCount: parsed.trackCount,
       tracksSummary: parsed.tracksSummary,
+      instruments: parsed.tracksSummary,
       tuningLabel: parsed.tuningLabel,
       license: 'User Original Composition (Local)',
+      licenseSpdx: 'PRIVATE',
+      redistributable: true,
+      verificationStatus: 'verified',
+      visibility: 'private',
+      fingeringStatus: 'verified',
+      offlineCached: true,
       isFavorite: false,
       tags: ['editor', 'original'],
       practiceStatus: 'learning',
@@ -465,10 +578,10 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   recordSearch: (query) => {
     const trimmed = query.trim();
     if (trimmed.length < 2) return;
-    const next = [trimmed, ...get().recentSearches.filter((q) => q.toLowerCase() !== trimmed.toLowerCase())].slice(
-      0,
-      8,
-    );
+    const next = [
+      trimmed,
+      ...get().recentSearches.filter((q) => q.toLowerCase() !== trimmed.toLowerCase()),
+    ].slice(0, 8);
     saveSearchHistory(next);
     set({ recentSearches: next });
   },

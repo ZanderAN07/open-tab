@@ -1,4 +1,6 @@
 import {
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Guitar,
   Mic,
@@ -13,6 +15,14 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
+import {
+  formatChordSymbol,
+  loadChordsDb,
+  lookupChordBySymbol,
+  type ChordsDbEntry,
+  type ChordsDbPayload,
+  type ChordsDbPosition,
+} from '@/services/chordsDbService';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import {
@@ -24,7 +34,6 @@ import {
   getScaleNoteNames,
   playPluckedMidiNotes,
   voicingToMidiNotes,
-  type ChordVoicing,
 } from '@/utils/musicTheory';
 import {
   TUNER_PRESETS,
@@ -59,20 +68,21 @@ function computeProportionalFrets(count: number, startX: number, width: number):
   return xs;
 }
 
-function ChordDiagramSvg({ voicing }: { voicing: ChordVoicing }) {
-  const nonZero = voicing.frets.filter((f) => f > 0);
-  const minFret = nonZero.length > 0 ? Math.min(...nonZero) : 1;
-  const maxFret = nonZero.length > 0 ? Math.max(...nonZero) : 4;
-  const baseFret = maxFret > 4 ? minFret : 1;
+function ChordDiagramSvg({ position }: { position: ChordsDbPosition }) {
+  const baseFret = position.baseFret > 1 ? position.baseFret : 1;
+  const maxRelFret = Math.max(4, ...position.frets.filter((f) => f > 0));
+  const rowCount = Math.min(5, Math.max(4, maxRelFret));
+  const rowHeight = rowCount > 4 ? 18 : 22;
+  const gridBottom = 24 + rowCount * rowHeight;
 
   return (
     <svg viewBox="0 0 124 128" className="mx-auto h-28 w-28 select-none">
       {baseFret > 1 && (
         <text
-          x={6}
-          y={40}
+          x={4}
+          y={24 + rowHeight * 0.65}
           fill="var(--text-secondary)"
-          fontSize={10}
+          fontSize={9.5}
           fontWeight={600}
           fontFamily="JetBrains Mono, monospace"
         >
@@ -90,26 +100,70 @@ function ChordDiagramSvg({ voicing }: { voicing: ChordVoicing }) {
         strokeWidth={baseFret === 1 ? 3.5 : 1.3}
       />
 
-      {/* 4 fret rows */}
-      {[1, 2, 3, 4].map((row) => (
+      {/* Fret rows */}
+      {Array.from({ length: rowCount }, (_, i) => i + 1).map((row) => (
         <line
           key={row}
           x1={28}
-          y1={24 + row * 22}
+          y1={24 + row * rowHeight}
           x2={108}
-          y2={24 + row * 22}
+          y2={24 + row * rowHeight}
           stroke="var(--border-strong)"
           strokeWidth={1.1}
         />
       ))}
 
-      {/* 6 vertical strings + crisp nut indicators */}
+      {/* 6 vertical strings */}
       {[0, 1, 2, 3, 4, 5].map((sIdx) => {
         const x = 28 + sIdx * 16;
-        const fret = voicing.frets[sIdx] ?? -1;
         return (
-          <g key={sIdx}>
-            <line x1={x} y1={24} x2={x} y2={112} stroke="var(--text-secondary)" strokeWidth={1.1} opacity={0.7} />
+          <line
+            key={`s-${sIdx}`}
+            x1={x}
+            y1={24}
+            x2={x}
+            y2={gridBottom}
+            stroke="var(--text-secondary)"
+            strokeWidth={1.1}
+            opacity={0.7}
+          />
+        );
+      })}
+
+      {/* Barre bars */}
+      {position.barres.map((barreFret) => {
+        if (barreFret <= 0 || barreFret > rowCount) return null;
+        const touching = position.frets
+          .map((f, idx) => (f === barreFret ? idx : -1))
+          .filter((idx) => idx >= 0);
+        if (touching.length < 2) return null;
+        const startIdx = touching[0]!;
+        const endIdx = touching[touching.length - 1]!;
+        const x1 = 28 + startIdx * 16;
+        const x2 = 28 + endIdx * 16;
+        const cy = 24 + (barreFret - 0.5) * rowHeight;
+        return (
+          <rect
+            key={`barre-${barreFret}`}
+            x={x1 - 6}
+            y={cy - 5.5}
+            width={x2 - x1 + 12}
+            height={11}
+            rx={5.5}
+            fill="var(--accent)"
+            opacity={0.92}
+          />
+        );
+      })}
+
+      {/* Open / Muted indicators & fretted dots with finger numbers */}
+      {[0, 1, 2, 3, 4, 5].map((sIdx) => {
+        const x = 28 + sIdx * 16;
+        const fret = position.frets[sIdx] ?? -1;
+        const finger = position.fingers[sIdx] ?? 0;
+        const cy = 24 + (fret - 0.5) * rowHeight;
+        return (
+          <g key={`d-${sIdx}`}>
             {fret === -1 && (
               <text
                 x={x}
@@ -132,13 +186,23 @@ function ChordDiagramSvg({ voicing }: { voicing: ChordVoicing }) {
                 strokeWidth={1.8}
               />
             )}
-            {fret > 0 && (
-              <circle
-                cx={x}
-                cy={24 + (fret - baseFret + 0.5) * 22}
-                r={6.2}
-                fill="var(--accent)"
-              />
+            {fret > 0 && fret <= rowCount && (
+              <>
+                <circle cx={x} cy={cy} r={6.2} fill="var(--accent)" />
+                {finger > 0 && (
+                  <text
+                    x={x}
+                    y={cy + 2.8}
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    fontSize={7.8}
+                    fontWeight={700}
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {finger}
+                  </text>
+                )}
+              </>
             )}
           </g>
         );
@@ -146,6 +210,38 @@ function ChordDiagramSvg({ voicing }: { voicing: ChordVoicing }) {
     </svg>
   );
 }
+
+function midiNotesToPitchNames(midi: number[]): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const m of midi) {
+    const name = CHROMATIC_NOTES[((m % 12) + 12) % 12];
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      names.push(name);
+    }
+  }
+  return names;
+}
+
+const COMMON_CHORD_SUFFIXES = [
+  'all',
+  'major',
+  'minor',
+  '7',
+  'maj7',
+  'm7',
+  '5',
+  'sus2',
+  'sus4',
+  'add9',
+  'dim',
+  'aug',
+  '6',
+  '9',
+  'm9',
+  'm7b5',
+] as const;
 
 export function ToolsPage() {
   const [activeTab, setActiveTab] = useState<ToolTab>('tuner');
@@ -421,11 +517,25 @@ export function ToolsPage() {
     }
   };
 
-  // ==================== 3. CHORDS & SCALES ====================
+  // ==================== 3. CHORDS & SCALES (chords-db MIT) ====================
+  const [chordsDb, setChordsDb] = useState<ChordsDbPayload | null>(null);
+  const [chordKeyFilter, setChordKeyFilter] = useState<string>('C');
+  const [chordSuffixFilter, setChordSuffixFilter] = useState<string>('all');
   const [chordQuery, setChordQuery] = useState('');
+  const [favOnlyChords, setFavOnlyChords] = useState(false);
+  const [voicingIndices, setVoicingIndices] = useState<Record<string, number>>({});
+  const [chordPageLimit, setChordPageLimit] = useState(25);
   const [favoriteChords, setFavoriteChords] = useState<string[]>(loadFavoriteChords);
   const [scaleRootPc, setScaleRootPc] = useState(4);
   const [scaleId, setScaleId] = useState('minor-pentatonic');
+
+  useEffect(() => {
+    if (activeTab === 'chords' || activeTab === 'theory') {
+      void loadChordsDb().then((payload) => {
+        if (payload) setChordsDb(payload);
+      });
+    }
+  }, [activeTab]);
 
   const toggleFavChord = (id: string) => {
     setFavoriteChords((prev) => {
@@ -439,16 +549,67 @@ export function ToolsPage() {
     });
   };
 
+  const allChordsNormalized = useMemo(() => {
+    if (chordsDb) {
+      const items: Array<{ id: string; symbol: string; entry: ChordsDbEntry }> = [];
+      for (const bucket of Object.values(chordsDb.chords)) {
+        for (const entry of bucket) {
+          const cleanKey = entry.key.replace('sharp', '#');
+          const symbol = formatChordSymbol(cleanKey, entry.suffix);
+          items.push({
+            id: `${cleanKey}:${entry.suffix}`,
+            symbol,
+            entry: { ...entry, key: cleanKey },
+          });
+        }
+      }
+      return items;
+    }
+
+    // Immediate lightweight fallback while public/data/chords-db.json fetches
+    return CHORD_LIBRARY.map((c) => {
+      const nonZero = c.frets.filter((f) => f > 0);
+      const minFret = nonZero.length > 0 ? Math.min(...nonZero) : 1;
+      const maxFret = nonZero.length > 0 ? Math.max(...nonZero) : 4;
+      const baseFret = maxFret > 4 ? minFret : 1;
+      const relFrets = c.frets.map((f) => (f > 0 && baseFret > 1 ? f - baseFret + 1 : f));
+      const pos: ChordsDbPosition = {
+        frets: relFrets,
+        fingers: [0, 0, 0, 0, 0, 0],
+        baseFret,
+        barres: [],
+        capo: false,
+        midi: voicingToMidiNotes(c.frets),
+      };
+      return {
+        id: c.id,
+        symbol: c.name,
+        entry: { key: c.root, suffix: c.quality.toLowerCase(), positions: [pos] },
+      };
+    });
+  }, [chordsDb]);
+
   const filteredChords = useMemo(() => {
     const q = chordQuery.trim().toLowerCase();
-    if (!q) return CHORD_LIBRARY;
-    return CHORD_LIBRARY.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.quality.toLowerCase().includes(q) ||
-        c.root.toLowerCase().includes(q),
-    );
-  }, [chordQuery]);
+    return allChordsNormalized.filter((item) => {
+      if (favOnlyChords && !favoriteChords.includes(item.id)) return false;
+      if (!q && chordKeyFilter !== 'all' && item.entry.key !== chordKeyFilter) return false;
+      if (chordSuffixFilter !== 'all' && item.entry.suffix !== chordSuffixFilter) return false;
+      if (q) {
+        return (
+          item.symbol.toLowerCase().includes(q) ||
+          item.entry.suffix.toLowerCase().includes(q) ||
+          item.entry.key.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [allChordsNormalized, chordKeyFilter, chordSuffixFilter, chordQuery, favOnlyChords, favoriteChords]);
+
+  const visibleChords = useMemo(
+    () => filteredChords.slice(0, chordPageLimit),
+    [filteredChords, chordPageLimit],
+  );
 
   const activeScale = SCALES.find((s) => s.id === scaleId) ?? SCALES[0]!;
   const scaleNotes = useMemo(
@@ -463,6 +624,13 @@ export function ToolsPage() {
   const selectedKey = CIRCLE_OF_FIFTHS[selectedKeyIdx] ?? CIRCLE_OF_FIFTHS[0]!;
 
   const playChordBySymbol = (symbol: string) => {
+    const dbMatch = lookupChordBySymbol(chordsDb, symbol);
+    const firstDbPos = dbMatch?.positions[0];
+    if (firstDbPos && firstDbPos.midi.length > 0) {
+      playPluckedMidiNotes(firstDbPos.midi, 28, referencePitchHz);
+      return;
+    }
+
     const clean = symbol.replace(/dim$/, '');
     const exact = CHORD_LIBRARY.find((c) => c.name === symbol || c.name === clean);
     if (exact) {
@@ -1102,71 +1270,206 @@ export function ToolsPage() {
               </div>
             </div>
 
-            {/* Chord Voicings Grid */}
-            <div className="space-y-3">
+            {/* Chord Voicings Grid (tombatossals/chords-db MIT) */}
+            <div className="space-y-3" data-testid="chords-db-explorer">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Chord Library &amp; Voicings
-                </h2>
-                <input
-                  type="search"
-                  value={chordQuery}
-                  onChange={(e) => setChordQuery(e.target.value)}
-                  placeholder="Filter chords (Am7, Cmaj7, D5…)"
-                  className="h-8 w-60 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
-                />
+                <div>
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                    Chord Library &amp; Alternative Voicings
+                  </h2>
+                  <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]" data-testid="chords-db-stats">
+                    {chordsDb
+                      ? `${chordsDb.totalChords.toLocaleString()} chords · ${chordsDb.totalVoicings.toLocaleString()} guitar voicings · ${chordsDb.attribution}`
+                      : 'Loading Guitar Chord Database…'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter chord quality"
+                    value={chordSuffixFilter}
+                    onChange={(e) => {
+                      setChordSuffixFilter(e.target.value);
+                      setChordPageLimit(25);
+                    }}
+                    className="h-8 min-w-[120px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+                  >
+                    {COMMON_CHORD_SUFFIXES.map((sfx) => (
+                      <option key={sfx} value={sfx}>
+                        {sfx === 'all' ? 'All Qualities' : sfx}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFavOnlyChords((v) => !v);
+                      setChordPageLimit(25);
+                    }}
+                    className={cn(
+                      'inline-flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs font-medium cursor-pointer',
+                      favOnlyChords
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    <Star className="h-3.5 w-3.5" fill={favOnlyChords ? 'currentColor' : 'none'} />
+                    Saved ({favoriteChords.length})
+                  </button>
+
+                  <input
+                    type="search"
+                    value={chordQuery}
+                    onChange={(e) => {
+                      setChordQuery(e.target.value);
+                      setChordPageLimit(25);
+                    }}
+                    data-testid="chords-db-search"
+                    placeholder="Search chords (Cmaj7, Am7…)"
+                    className="h-8 w-60 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {filteredChords.map((chord) => {
-                  const isFav = favoriteChords.includes(chord.id);
-                  return (
-                    <div
-                      key={chord.id}
-                      className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors hover:border-[var(--border-strong)]"
+              {/* Root Key Selector Bar */}
+              <div className="flex flex-wrap items-center gap-1">
+                {['all', ...(chordsDb?.keys ?? ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'])].map(
+                  (k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        setChordKeyFilter(k);
+                        setChordPageLimit(25);
+                      }}
+                      data-testid={`chord-key-${k}`}
+                      className={cn(
+                        'rounded border px-2 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer',
+                        chordKeyFilter === k && !chordQuery
+                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+                      )}
                     >
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
-                            {chord.name}
-                          </p>
-                          <p className="text-[10.5px] text-[var(--text-muted)]">{chord.quality}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleFavChord(chord.id)}
-                          aria-label={`Favorite ${chord.name}`}
-                          className="text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
-                        >
-                          <Star className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
-                        </button>
-                      </div>
-
-                      <ChordDiagramSvg voicing={chord} />
-
-                      <div className="mt-1 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2">
-                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                          {chord.tones.join(' ')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            playPluckedMidiNotes(
-                              voicingToMidiNotes(chord.frets),
-                              28,
-                              referencePitchHz,
-                            )
-                          }
-                          aria-label={`Strum ${chord.name}`}
-                          className="inline-flex items-center gap-1 rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
-                        >
-                          <Volume2 className="h-3 w-3 text-[var(--accent)]" /> Strum
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                      {k === 'all' ? 'All Keys' : k}
+                    </button>
+                  ),
+                )}
               </div>
+
+              {visibleChords.length === 0 ? (
+                <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-10 text-center text-xs text-[var(--text-muted)]">
+                  No chord voicings match your filter.
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {visibleChords.map((item) => {
+                      const isFav = favoriteChords.includes(item.id);
+                      const positions = item.entry.positions;
+                      const posIdx = (voicingIndices[item.id] ?? 0) % Math.max(1, positions.length);
+                      const activePos = positions[posIdx] ?? positions[0]!;
+                      const tones = midiNotesToPitchNames(activePos.midi);
+
+                      return (
+                        <div
+                          key={item.id}
+                          data-testid={`chord-card-${item.symbol}`}
+                          className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 transition-colors hover:border-[var(--border-strong)]"
+                        >
+                          <div className="flex items-start justify-between gap-1">
+                            <div className="min-w-0">
+                              <p className="truncate font-mono text-sm font-semibold text-[var(--text-primary)]">
+                                {item.symbol}
+                              </p>
+                              <p className="truncate text-[10.5px] text-[var(--text-muted)]">
+                                {item.entry.suffix}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavChord(item.id)}
+                              aria-label={`Favorite ${item.symbol}`}
+                              className="text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
+                            >
+                              <Star className="h-3.5 w-3.5" fill={isFav ? 'currentColor' : 'none'} />
+                            </button>
+                          </div>
+
+                          <ChordDiagramSvg position={activePos} />
+
+                          {/* Alternative Voicing Stepper */}
+                          {positions.length > 1 && (
+                            <div className="mb-1.5 flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+                              <button
+                                type="button"
+                                aria-label={`Previous voicing for ${item.symbol}`}
+                                onClick={() =>
+                                  setVoicingIndices((prev) => ({
+                                    ...prev,
+                                    [item.id]: (posIdx - 1 + positions.length) % positions.length,
+                                  }))
+                                }
+                                className="rounded p-0.5 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+                              >
+                                <ChevronLeft className="h-3.5 w-3.5" />
+                              </button>
+                              <span
+                                className="font-mono tabular-nums"
+                                data-testid={`chord-voicing-label-${item.symbol}`}
+                              >
+                                Voicing {posIdx + 1}/{positions.length}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={`Next voicing for ${item.symbol}`}
+                                data-testid={`chord-next-voicing-${item.symbol}`}
+                                onClick={() =>
+                                  setVoicingIndices((prev) => ({
+                                    ...prev,
+                                    [item.id]: (posIdx + 1) % positions.length,
+                                  }))
+                                }
+                                className="rounded p-0.5 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+                              >
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+
+                          <div className="mt-1 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2">
+                            <span className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+                              {tones.join(' ')}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                playPluckedMidiNotes(activePos.midi, 26, referencePitchHz)
+                              }
+                              aria-label={`Strum ${item.symbol}`}
+                              className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+                            >
+                              <Volume2 className="h-3 w-3 text-[var(--accent)]" /> Strum
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {filteredChords.length > visibleChords.length && (
+                    <div className="flex items-center justify-center pt-2">
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => setChordPageLimit((n) => n + 25)}
+                      >
+                        Show more chords ({visibleChords.length} / {filteredChords.length})
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </div>
         )}

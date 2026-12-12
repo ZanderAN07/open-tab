@@ -6,6 +6,72 @@ export type StaveDisplayMode = 'scoreTab' | 'tab' | 'score';
 
 export type NotationLayoutMode = 'page' | 'horizontal';
 
+export type AudioSourceMode = 'synth' | 'original' | 'mix';
+
+export type VibratoPresetId = 'off' | 'subtle' | 'natural' | 'expressive';
+
+export interface VibratoSettingsConfig {
+  noteSlightLength: number;
+  noteSlightAmplitude: number;
+  noteWideLength: number;
+  noteWideAmplitude: number;
+  beatSlightLength: number;
+  beatSlightAmplitude: number;
+  beatWideLength: number;
+  beatWideAmplitude: number;
+}
+
+export type TonePresetId =
+  | 'bypass'
+  | 'studio-clean'
+  | 'warm-tube'
+  | 'rock-cabinet'
+  | 'acoustic-room';
+
+export type CabinetIrProfile = 'none' | '1x12-clean' | '2x12-warm' | '4x12-rock' | 'acoustic-body';
+
+export interface GuitarToneConfig {
+  presetId: TonePresetId;
+  /** 0..100% tube soft-clipping drive */
+  drive: number;
+  /** -6..+6 dB low-shelf EQ */
+  bassDb: number;
+  /** -6..+6 dB mid peaking EQ */
+  midDb: number;
+  /** -6..+6 dB high-shelf EQ */
+  trebleDb: number;
+  cabEnabled: boolean;
+  cabProfile: CabinetIrProfile;
+  /** 0..100% stereo studio room reverb wet mix */
+  reverbMix: number;
+}
+
+export type SoundFontPresetId = 'sonivox-lite' | 'musescore-hq' | (string & {});
+
+export interface SoundFontProfile {
+  id: SoundFontPresetId;
+  name: string;
+  shortName: string;
+  description: string;
+  license: string;
+  sizeBytes: number;
+  source: 'preset' | 'custom';
+  url?: string;
+  cached?: boolean;
+  addedAt?: number;
+}
+
+export interface BoundBackingTrackMeta {
+  tabId: string;
+  fileName: string;
+  mimeType: string;
+  fileSize: number;
+  durationMs: number;
+  syncOffsetMs: number;
+  source: 'local' | 'embedded' | 'demo';
+  addedAt: number;
+}
+
 export interface PlaybackRange {
   startTick: number;
   endTick: number;
@@ -71,6 +137,7 @@ export interface ScoreMetadata {
   album: string;
   copyright: string;
   tempo: number;
+  hasEmbeddedBackingTrack: boolean;
   tracks: TrackInfo[];
   measures: MeasureInfo[];
 }

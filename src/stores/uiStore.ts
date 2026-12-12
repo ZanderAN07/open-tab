@@ -37,6 +37,9 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   fretboardLabelMode: 'notes',
   fretboardShowUpcoming: true,
   referencePitchHz: 440,
+  soundFontId: 'sonivox-lite',
+  vibratoPreset: 'natural',
+  tonePreset: 'studio-clean',
 };
 
 function loadPreferences(): UserPreferences {

@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "generate:samples": "node scripts/generate-samples.mjs"
+    "generate:samples": "node scripts/generate-samples.mjs",
+    "catalog:import": "python3 -m pipeline.cli import --dataset all --limit 80",
+    "catalog:verify": "node scripts/verify-catalog.mjs"
   },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",

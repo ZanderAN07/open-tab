@@ -11,6 +11,8 @@ import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
+import { AudioSourceControl } from '@/features/player/AudioSourceControl';
+import { useAudioStore } from '@/stores/audioStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -23,8 +25,8 @@ interface NotationViewportProps {
 
 const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; label: string }> = [
   { id: 'scoreTab', label: 'Tab + Score' },
-  { id: 'tab', label: 'Tab Only' },
-  { id: 'score', label: 'Score Only' },
+  { id: 'tab', label: 'Tab' },
+  { id: 'score', label: 'Score' },
 ];
 
 export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) {
@@ -68,6 +70,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
 
     const ui = useUiStore.getState();
     const player = usePlayerStore.getState();
+    const audio = useAudioStore.getState();
 
     adapter.mount({
       container,
@@ -77,10 +80,15 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
       staveMode: player.staveMode,
       layoutMode: player.layoutMode,
       stretchForce: player.stretchForce,
+      vibratoPreset: audio.vibratoPreset,
+      toneConfig: audio.toneConfig,
       handlers: {
         onScoreLoaded: (loadedScore, renderedTracks) => {
           const currentTabId = useLibraryStore.getState().activeTabId ?? '';
           usePlayerStore.getState().handleScoreLoaded(loadedScore, renderedTracks, currentTabId);
+          void useAudioStore
+            .getState()
+            .syncActiveTabAudio(currentTabId, loadedScore.hasEmbeddedBackingTrack);
           pendingScrollResetRef.current = true;
         },
         onRenderStarted: () => usePlayerStore.getState().handleRenderStarted(),
@@ -107,11 +115,14 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
         onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),
         onPlaybackRangeChanged: (range) =>
           usePlayerStore.getState().handlePlaybackRangeChanged(range),
+        onToneChainStateChanged: (attached) =>
+          useAudioStore.getState().setToneChainAttached(attached),
         onError: (error) => usePlayerStore.getState().handleEngineError(error),
       },
     });
 
     player.attachEngine(adapter);
+    void useAudioStore.getState().initAudioStore();
 
     return () => {
       usePlayerStore.getState().detachEngine();
@@ -151,11 +162,11 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
     >
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <div
             role="group"
             aria-label="Notation display mode"
-            className="flex items-center rounded-md bg-[var(--bg-app)] p-0.5"
+            className="flex shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5"
           >
             {STAVE_OPTIONS.map((opt) => (
               <button
@@ -164,7 +175,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
                 onClick={() => setStaveMode(opt.id)}
                 data-testid={`stave-mode-${opt.id}`}
                 className={cn(
-                  'rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
+                  'whitespace-nowrap rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
                   staveMode === opt.id
                     ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
@@ -178,7 +189,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
           <div
             role="group"
             aria-label="Scroll layout mode"
-            className="hidden items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex"
+            className="hidden shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex"
           >
             {(
               [
@@ -189,17 +200,19 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
               <button
                 key={id}
                 type="button"
+                title={`${label} scroll layout`}
+                aria-label={`${label} layout`}
                 onClick={() => setLayoutMode(id)}
                 data-testid={`layout-mode-${id}`}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
+                  'inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
                   layoutMode === id
                     ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
                 )}
               >
                 <Icon className="h-3 w-3" />
-                <span>{label}</span>
+                <span className="hidden 2xl:inline">{label}</span>
               </button>
             ))}
           </div>
@@ -208,15 +221,15 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             aria-label="Measure spacing"
             value={String(stretchForce)}
             onChange={(e) => setStretchForce(Number(e.target.value))}
-            className="hidden h-6 min-w-[134px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none md:block cursor-pointer"
+            className="hidden h-6 min-w-[88px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none xl:block cursor-pointer"
           >
-            <option value="0.8">Compact Spacing</option>
-            <option value="1">Standard Spacing</option>
-            <option value="1.3">Wide Spacing</option>
+            <option value="0.8">Compact</option>
+            <option value="1">Standard</option>
+            <option value="1.3">Wide</option>
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {(!isSoundFontLoaded || isRendering || isLoadingTab) && (
             <span
               data-testid="notation-status-banner"
@@ -230,6 +243,8 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
                   : `Audio ${soundFontProgress}%`}
             </span>
           )}
+
+          <AudioSourceControl />
 
           <button
             type="button"

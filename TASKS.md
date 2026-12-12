@@ -20,6 +20,17 @@ Tracks concrete increments across Phase 1 & Phase 2 Studio Upgrade. Nothing is m
 - [x] **P2 — Settings & Data**: Theme, notation surface, accent color, workspace default, fretboard & A4 pitch defaults, storage counts, JSON backup export/import, reset preferences
 - [x] **QA & Verification**: 20 Vitest unit tests, 3 Playwright E2E suites (desktop + 390px mobile), live browser visual QA, responsive drawer collision fix, select caret & initial scroll polish
 
+## Phase 2.5 — Large-Scale Open Music Library Integration
+- [x] **Python Dataset Import Pipeline (`pipeline/`)**: Resumable CLI (`--dataset`, `--limit`, `--dry-run`, `--resume`), strict open-license verifier, SHA-256 duplicate detection, pure-Python MIDI parser, Viterbi DP guitar tablature fingering solver (`fingeringStatus: "estimated"`), MusicXML 3.1 TAB writer, difficulty/technique estimator, and Pytest suite
+- [x] **Real Open Datasets Integrated & alphaTab-Verified**:
+  - **Mutopia Project**: 80 verified Public Domain / CC classical guitar scores (9 malformed MIDIs + 1 license conflict quarantined in `report.json`)
+  - **GuitarSet (CC-BY-4.0)**: 80 hexaphonic per-string recorded solo/comping performances across Rock, Jazz, Bossa Nova, Funk, and Singer-Songwriter (`fingeringStatus: "verified"`)
+  - **OpenTab Originals (CC0-1.0)**: 4 original multi-track `.gp` & `.musicxml` scores
+  - **Guitar Chord Database (`tombatossals/chords-db`, MIT)**: 828 chords & 3,283 real guitar voicings integrated into Chord Explorer, Virtual Fretboard chord overlays, and Circle of Fifths Progression Builder
+  - **PDMX (`no_license_conflict`) & DadaGP**: Importer for optional large-scale PDMX MusicXML archives + research-only local DadaGP compatibility evaluator (strictly isolated from public distribution)
+- [x] **Split Storage & Caching**: `public/catalog/index.json` + lazy-fetched `public/catalog/scores/*.musicxml` + 24-entry LRU cache + IndexedDB offline caching
+- [x] **Discovery, Song Detail & Library Management UI**: Spotify-inspired Home Discovery, Library search suggestions / multi-facet filtering / pagination / Datasets & Imports management view, and dedicated Song Detail page with verified vs estimated badges, download gating, offline cache, and full provenance
+
 ## Remaining / Deferred to Phase 3 & Phase 4 (Honestly Not Built Yet)
 - [ ] Optional audio recording workspace with waveform playback & latency-calibrated monophonic timing/pitch comparison
 - [ ] FastAPI + PostgreSQL + SQLAlchemy community backend, Auth, S3 storage, moderation & version control

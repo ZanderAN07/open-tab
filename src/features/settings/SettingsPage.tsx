@@ -1,7 +1,18 @@
-import { Download, RotateCcw, Trash2, Upload } from 'lucide-react';
-import { useRef, useState } from 'react';
+import {
+  Check,
+  Download,
+  HardDrive,
+  Loader2,
+  RotateCcw,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
+import { TONE_PRESETS } from '@/engines/guitarToneChain';
+import { VIBRATO_PRESETS } from '@/engines/vibratoPresets';
+import { useAudioStore } from '@/stores/audioStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePracticeStore } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -12,6 +23,7 @@ import type {
   NotationThemePreference,
   WorkspacePreset,
 } from '@/types/settings';
+import { SOUNDFONT_ACCEPT_STRING, formatBytesCompact } from '@/utils/audioValidation';
 import { cn } from '@/utils/cn';
 
 const ACCENTS: ReadonlyArray<{ id: AccentColor; label: string; swatch: string }> = [
@@ -48,6 +60,27 @@ export function SettingsPage() {
 
   const [confirmClear, setConfirmClear] = useState(false);
   const backupInputRef = useRef<HTMLInputElement>(null);
+  const soundFontInputRef = useRef<HTMLInputElement>(null);
+
+  const soundFonts = useAudioStore((s) => s.soundFonts);
+  const activeSoundFontId = useAudioStore((s) => s.activeSoundFontId);
+  const isSwitchingSoundFont = useAudioStore((s) => s.isSwitchingSoundFont);
+  const soundFontDownloadPercent = useAudioStore((s) => s.soundFontDownloadPercent);
+  const soundFontError = useAudioStore((s) => s.soundFontError);
+  const boundTrackCount = useAudioStore((s) => s.boundTrackCount);
+  const vibratoPreset = useAudioStore((s) => s.vibratoPreset);
+  const toneConfig = useAudioStore((s) => s.toneConfig);
+  const initAudioStore = useAudioStore((s) => s.initAudioStore);
+  const selectSoundFont = useAudioStore((s) => s.selectSoundFont);
+  const importCustomSoundFont = useAudioStore((s) => s.importCustomSoundFont);
+  const deleteCustomSoundFont = useAudioStore((s) => s.deleteCustomSoundFont);
+  const clearCachedPreset = useAudioStore((s) => s.clearCachedPreset);
+  const setVibratoPreset = useAudioStore((s) => s.setVibratoPreset);
+  const selectTonePreset = useAudioStore((s) => s.selectTonePreset);
+
+  useEffect(() => {
+    void initAudioStore();
+  }, [initAudioStore]);
 
   const localTabsCount = tabs.filter((t) => t.source === 'local').length;
 
@@ -278,6 +311,232 @@ export function SettingsPage() {
           </div>
         </section>
 
+        {/* Section 2.5: Audio Engine & Soundbanks */}
+        <section
+          data-testid="settings-soundfont-section"
+          className="space-y-4 border-t border-[var(--border-subtle)] pt-6 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Audio Engine &amp; Soundbanks
+              </h2>
+              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                Hot-swap synth soundbanks without losing playback position · Downloaded banks cache
+                locally in IndexedDB
+              </p>
+            </div>
+            <input
+              ref={soundFontInputRef}
+              type="file"
+              accept={SOUNDFONT_ACCEPT_STRING}
+              data-testid="settings-soundfont-upload-input"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                void importCustomSoundFont(file).then((res) => {
+                  if (res.ok) {
+                    pushToast({
+                      title: `Imported SoundFont "${res.name}"`,
+                      description: 'Active now and stored locally in IndexedDB.',
+                      variant: 'success',
+                    });
+                  } else if (res.error) {
+                    pushToast({
+                      title: 'Invalid SoundFont file',
+                      description: res.error,
+                      variant: 'error',
+                    });
+                  }
+                });
+                e.target.value = '';
+              }}
+            />
+            <Button
+              variant="default"
+              size="sm"
+              disabled={isSwitchingSoundFont}
+              onClick={() => soundFontInputRef.current?.click()}
+              data-testid="settings-import-soundfont-btn"
+            >
+              <Upload className="h-3.5 w-3.5" /> Import .sf2 / .sf3
+            </Button>
+          </div>
+
+          {soundFontError && (
+            <div className="rounded-md border border-[var(--danger)]/35 bg-[var(--danger-soft)] p-2.5 text-[11px] text-[var(--danger)]">
+              {soundFontError}
+            </div>
+          )}
+
+          {isSwitchingSoundFont && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
+                  Loading soundbank…
+                </span>
+                <span className="tabular-nums">{soundFontDownloadPercent}%</span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                <div
+                  style={{ width: `${soundFontDownloadPercent}%` }}
+                  className="h-full bg-[var(--accent)] transition-[width] duration-150"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+            {soundFonts.map((sf) => {
+              const selected = sf.id === activeSoundFontId;
+              return (
+                <div
+                  key={sf.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <button
+                    type="button"
+                    disabled={isSwitchingSoundFont}
+                    onClick={() => {
+                      void selectSoundFont(sf.id).then((ok) => {
+                        if (ok) {
+                          pushToast({
+                            title: `Switched soundbank to ${sf.shortName}`,
+                            variant: 'success',
+                          });
+                        }
+                      });
+                    }}
+                    data-testid={`settings-soundfont-option-${sf.id}`}
+                    className="flex min-w-0 flex-1 items-start gap-2.5 text-left cursor-pointer disabled:opacity-60"
+                  >
+                    <span
+                      className={cn(
+                        'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                        selected
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                          : 'border-[var(--border-strong)]',
+                      )}
+                    >
+                      {selected && <Check className="h-2.5 w-2.5" />}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-[var(--text-primary)]">{sf.name}</span>
+                        <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                          {formatBytesCompact(sf.sizeBytes)} · {sf.license}
+                        </span>
+                        {sf.cached && sf.id !== 'sonivox-lite' && (
+                          <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--text-secondary)]">
+                            <HardDrive className="h-2.5 w-2.5" /> Cached locally
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                        {sf.description}
+                      </p>
+                    </div>
+                  </button>
+
+                  {sf.source === 'custom' && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        void deleteCustomSoundFont(sf.id);
+                        pushToast({ title: `Removed "${sf.name}"`, variant: 'info' });
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" />
+                    </Button>
+                  )}
+
+                  {sf.source === 'preset' && sf.id !== 'sonivox-lite' && sf.cached && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        void clearCachedPreset(sf.id);
+                        pushToast({ title: `Cleared cached ${sf.shortName}`, variant: 'info' });
+                      }}
+                    >
+                      Clear Cache
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Calibrated Guitar Vibrato & Web Audio Amp/Cabinet Tone Chain */}
+          <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
+            <div className="flex flex-wrap items-center justify-between gap-4 py-3">
+              <div>
+                <p className="font-medium text-[var(--text-primary)]">Guitar Vibrato Style</p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Replaces alphaTab&apos;s harsh default wobble with calibrated guitarist phrasing
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {VIBRATO_PRESETS.map((vp) => (
+                  <button
+                    key={vp.id}
+                    type="button"
+                    onClick={() => {
+                      setVibratoPreset(vp.id);
+                      pushToast({ title: `Guitar vibrato: ${vp.label}`, variant: 'info' });
+                    }}
+                    data-testid={`settings-vibrato-${vp.id}`}
+                    className={cn(
+                      'h-7 rounded-md border px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                      vibratoPreset === vp.id
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    {vp.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 py-3">
+              <div>
+                <p className="font-medium text-[var(--text-primary)]">
+                  Amp &amp; Cabinet Tone Chain
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Live Web Audio tube warmth, 3-band EQ, synthesized speaker cabinet IR &amp; room
+                  reverb
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {TONE_PRESETS.map((tp) => (
+                  <button
+                    key={tp.id}
+                    type="button"
+                    onClick={() => {
+                      selectTonePreset(tp.id);
+                      pushToast({ title: `Tone preset: ${tp.label}`, variant: 'info' });
+                    }}
+                    data-testid={`settings-tone-${tp.id}`}
+                    className={cn(
+                      'h-7 rounded-md border px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                      toneConfig.presetId === tp.id
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                    )}
+                  >
+                    {tp.shortLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Section 3: Local Storage & Backups */}
         <section className="space-y-4 border-t border-[var(--border-subtle)] pt-6 text-xs">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -290,9 +549,10 @@ export function SettingsPage() {
             servers.
           </p>
 
-          <div className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-3 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-3 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
             {[
               { label: 'Local Imports', value: localTabsCount },
+              { label: 'Bound Audio', value: boundTrackCount },
               { label: 'Collections', value: collections.length },
               { label: 'Sessions Logged', value: sessions.length },
               { label: 'Saved Loops', value: savedLoops.length },

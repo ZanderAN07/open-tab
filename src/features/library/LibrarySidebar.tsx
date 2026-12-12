@@ -45,6 +45,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
   const clearImportError = useLibraryStore((s) => s.clearImportError);
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState(40);
 
   const filteredTabs = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -192,7 +193,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
           </div>
         ) : (
           <ul className="space-y-0.5">
-            {filteredTabs.map((tab) => {
+            {filteredTabs.slice(0, visibleLimit).map((tab) => {
               const isSelected = tab.id === activeTabId;
               return (
                 <li key={tab.id}>
@@ -291,6 +292,17 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
                 </li>
               );
             })}
+            {filteredTabs.length > visibleLimit && (
+              <li className="pt-1.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((n) => n + 50)}
+                  className="w-full rounded-md py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Show more ({filteredTabs.length - visibleLimit} remaining)
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </div>

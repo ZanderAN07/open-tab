@@ -1,6 +1,8 @@
 import type {
   ActiveBeatSnapshot,
+  AudioSourceMode,
   EngineError,
+  GuitarToneConfig,
   NotationLayoutMode,
   NotationTheme,
   PlaybackPosition,
@@ -8,6 +10,7 @@ import type {
   PlaybackStatus,
   ScoreMetadata,
   StaveDisplayMode,
+  VibratoPresetId,
 } from '@/types/music';
 
 export interface MusicEngineEventHandlers {
@@ -21,6 +24,7 @@ export interface MusicEngineEventHandlers {
   onPositionChanged?: (position: PlaybackPosition) => void;
   onBeatChanged?: (beat: ActiveBeatSnapshot) => void;
   onPlaybackRangeChanged?: (range: PlaybackRange | null) => void;
+  onToneChainStateChanged?: (attached: boolean) => void;
   onError?: (error: EngineError) => void;
 }
 
@@ -32,6 +36,8 @@ export interface MusicEngineMountOptions {
   staveMode: StaveDisplayMode;
   layoutMode: NotationLayoutMode;
   stretchForce: number;
+  vibratoPreset?: VibratoPresetId;
+  toneConfig?: GuitarToneConfig;
   handlers: MusicEngineEventHandlers;
 }
 
@@ -65,5 +71,12 @@ export interface MusicEngineAdapter {
   setStaveMode(mode: StaveDisplayMode): void;
   setLayoutMode(mode: NotationLayoutMode): void;
   setStretchForce(force: number): void;
+  loadSoundFont(bytes: Uint8Array): void;
+  setVibratoPreset(preset: VibratoPresetId): void;
+  setToneConfig(config: GuitarToneConfig): void;
+  setAudioSourceMode(mode: AudioSourceMode): void;
+  setExternalBackingTrack(blobUrl: string | null, durationMs: number): void;
+  setSyncOffsetMs(offsetMs: number): void;
+  setMixBalance(balance: number): void;
   dispose(): void;
 }

@@ -43,6 +43,9 @@ const TabEditorPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
+const SongDetailPage = lazy(() =>
+  import('@/features/song/SongDetailPage').then((m) => ({ default: m.SongDetailPage })),
+);
 
 function RouteLoadingFallback() {
   return (
@@ -259,6 +262,7 @@ export function App() {
           <Suspense fallback={<RouteLoadingFallback />}>
             {route === 'home' && <HomePage onOpenImportPicker={openImportPicker} />}
             {route === 'library' && <LibraryPage onOpenImportPicker={openImportPicker} />}
+            {route === 'song' && <SongDetailPage />}
             {route === 'practice' && <PracticePage />}
             {route === 'tools' && <ToolsPage />}
             {route === 'editor' && <TabEditorPage />}

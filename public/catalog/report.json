@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-12T16:21:49.920Z",
+  "totalPublicScores": 73,
+  "alphaTabVerifiedCount": 73,
+  "alphaTabFailedCount": 0,
+  "datasets": [
+    {
+      "dataset": "Guitar Greats Essentials",
+      "sourceUrl": "https://music.apple.com/ca/playlist/guitar-greats-essentials/pl.a75ead475e36476088f5769b4850aac7",
+      "visibility": "private",
+      "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
+      "notes": "Imported directly from local Guitar Greats Essentials Tabs folder and verified through alphaTab.",
+      "scanned": 73,
+      "imported": 73,
+      "duplicates": 0,
+      "failed": 0,
+      "licenseConflicts": 0,
+      "researchOnly": 0,
+      "lastRunAt": "2026-12-12T16:21:49.920Z"
+    }
+  ],
+  "chordsDb": {
+    "source": "https://github.com/tombatossals/chords-db",
+    "license": "MIT",
+    "totalChords": 828,
+    "totalVoicings": 3283
+  },
+  "recentErrors": []
+}

@@ -182,10 +182,12 @@ select {
   background-repeat: no-repeat;
   background-position: right 0.5rem center;
   background-size: 12px 12px;
+  padding-top: 0;
+  padding-bottom: 0;
   padding-left: 0.625rem;
   padding-right: 1.75rem;
   white-space: nowrap;
-  line-height: 1.2;
+  line-height: 1;
   text-overflow: ellipsis;
   transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }

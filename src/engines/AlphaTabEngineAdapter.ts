@@ -1,11 +1,15 @@
 import * as alphaTab from '@coderline/alphatab';
+import { GuitarToneChain, getTonePreset } from '@/engines/guitarToneChain';
 import type {
   MusicEngineAdapter,
   MusicEngineEventHandlers,
   MusicEngineMountOptions,
 } from '@/engines/MusicEngineAdapter';
+import { applyVibratoPresetToSettings } from '@/engines/vibratoPresets';
 import type {
+  AudioSourceMode,
   FretboardNoteEvent,
+  GuitarToneConfig,
   MeasureInfo,
   NotationLayoutMode,
   NotationTheme,
@@ -14,7 +18,13 @@ import type {
   ScoreMetadata,
   StaveDisplayMode,
   TrackInfo,
+  VibratoPresetId,
 } from '@/types/music';
+import {
+  audioTimeToScoreTimeMs,
+  clampSyncOffsetMs,
+  scoreTimeToAudioTimeSec,
+} from '@/utils/audioValidation';
 import {
   clamp,
   clampSpeed,
@@ -150,6 +160,10 @@ function mapAlphaTabScore(score: alphaTab.model.Score): ScoreMetadata {
     };
   });
 
+  const hasEmbeddedBackingTrack = Boolean(
+    score.backingTrack?.rawAudioFile && score.backingTrack.rawAudioFile.length > 0,
+  );
+
   return {
     title: score.title?.trim() || 'Untitled Tab',
     subtitle: score.subTitle?.trim() || '',
@@ -157,8 +171,41 @@ function mapAlphaTabScore(score: alphaTab.model.Score): ScoreMetadata {
     album: score.album?.trim() || '',
     copyright: score.copyright?.trim() || '',
     tempo: score.tempo > 0 ? score.tempo : 120,
+    hasEmbeddedBackingTrack,
     tracks,
     measures,
+  };
+}
+
+interface PreservesPitchAudioElement extends HTMLAudioElement {
+  mozPreservesPitch?: boolean;
+  webkitPreservesPitch?: boolean;
+}
+
+function setAudioPreservesPitch(audio: HTMLAudioElement): void {
+  const ext = audio as PreservesPitchAudioElement;
+  if ('preservesPitch' in ext) ext.preservesPitch = true;
+  if ('mozPreservesPitch' in ext) ext.mozPreservesPitch = true;
+  if ('webkitPreservesPitch' in ext) ext.webkitPreservesPitch = true;
+}
+
+function getDefaultStudioTrackGain(track: alphaTab.model.Track): number {
+  const firstStaff = track.staves[0];
+  const isPercussion = Boolean(firstStaff?.isPercussion || track.playbackInfo.primaryChannel === 9);
+  if (isPercussion) return 0.78;
+  const program = track.playbackInfo.program;
+  if (program >= 24 && program <= 31) return 1.0; // Guitars: front & clear
+  if (program >= 32 && program <= 39) return 0.88; // Bass: tight low end
+  return 0.82; // Keys / strings / synth pads
+}
+
+function computeMixGains(masterVolume: number, mixBalance: number): { synth: number; original: number } {
+  const b = clamp(mixBalance, 0, 1);
+  const synthFactor = Math.min(1, (1 - b) * 2);
+  const origFactor = Math.min(1, b * 2);
+  return {
+    synth: clamp(masterVolume * synthFactor, 0, 1.5),
+    original: clamp(masterVolume * origFactor, 0, 1),
   };
 }
 
@@ -180,6 +227,333 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   private currentStretchForce = 1.0;
   private lastBeatIndex = 0;
 
+  // Audio Engine Upgrade State (SoundFont hot-swap + Vibrato + Tone Chain + Original Audio Sync)
+  private activeSoundFontBytes: Uint8Array | null = null;
+  private vibratoPreset: VibratoPresetId = 'natural';
+  private toneConfig: GuitarToneConfig = { ...getTonePreset('studio-clean').config };
+  private toneChain: GuitarToneChain | null = null;
+  private hookedSynthOutputs = new WeakSet<object>();
+  private audioSourceMode: AudioSourceMode = 'synth';
+  private hasEmbeddedBackingTrack = false;
+  private externalAudioUrl: string | null = null;
+  private externalAudioDurationMs = 0;
+  private externalAudioEl: HTMLAudioElement | null = null;
+  private externalRafId: number | null = null;
+  private syncOffsetMs = 0;
+  private mixBalance = 0.5;
+  private masterVolume = 1.0;
+  private playbackSpeed = 1.0;
+  private lastScoreTimeMs = 0;
+  private lastEndTimeMs = 0;
+  private lastKnownTick = 0;
+  private pendingRestoreTick: number | null = null;
+  private userTrackGainOverrides = new Map<number, number>();
+
+  private stopExternalRaf(): void {
+    if (this.externalRafId !== null && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.externalRafId);
+      this.externalRafId = null;
+    }
+  }
+
+  private destroyExternalAudioElement(): void {
+    this.stopExternalRaf();
+    if (this.externalAudioEl) {
+      try {
+        this.externalAudioEl.pause();
+        this.externalAudioEl.removeAttribute('src');
+        this.externalAudioEl.load();
+      } catch {
+        // Ignore teardown errors
+      }
+      this.externalAudioEl = null;
+    }
+  }
+
+  private ensureExternalAudioElement(): HTMLAudioElement | null {
+    if (!this.externalAudioUrl || typeof Audio === 'undefined') return null;
+    if (!this.externalAudioEl) {
+      const audio = new Audio();
+      audio.preload = 'auto';
+      setAudioPreservesPitch(audio);
+      audio.src = this.externalAudioUrl;
+      audio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          this.externalAudioDurationMs = Math.round(audio.duration * 1000);
+        }
+      });
+      audio.addEventListener('ended', () => {
+        this.stopExternalRaf();
+        if (this.audioSourceMode === 'original' && this.api?.isLooping) {
+          const startMs = this.api.playbackRange ? this.lastScoreTimeMs : 0;
+          audio.currentTime = scoreTimeToAudioTimeSec(startMs, this.syncOffsetMs);
+          void audio.play().catch(() => undefined);
+          this.startExternalPositionPump();
+        }
+      });
+      this.externalAudioEl = audio;
+    } else if (this.externalAudioEl.src !== this.externalAudioUrl) {
+      this.externalAudioEl.pause();
+      this.externalAudioEl.src = this.externalAudioUrl;
+      setAudioPreservesPitch(this.externalAudioEl);
+      this.externalAudioEl.load();
+    }
+    return this.externalAudioEl;
+  }
+
+  private getExternalMediaOutput(): alphaTab.synth.IExternalMediaSynthOutput | null {
+    const out = this.api?.player?.output;
+    if (out && 'updatePosition' in out && 'handler' in out) {
+      return out as alphaTab.synth.IExternalMediaSynthOutput;
+    }
+    return null;
+  }
+
+  private startExternalPositionPump(): void {
+    this.stopExternalRaf();
+    const tick = () => {
+      const audio = this.externalAudioEl;
+      const extOut = this.getExternalMediaOutput();
+      if (!audio || !extOut || audio.paused || this.audioSourceMode !== 'original') {
+        this.externalRafId = null;
+        return;
+      }
+      const scoreTimeMs = audioTimeToScoreTimeMs(audio.currentTime, this.syncOffsetMs);
+      extOut.updatePosition(scoreTimeMs);
+      this.externalRafId = window.requestAnimationFrame(tick);
+    };
+    if (typeof window !== 'undefined') {
+      this.externalRafId = window.requestAnimationFrame(tick);
+    }
+  }
+
+  private attachExternalMediaHandler(): void {
+    const extOut = this.getExternalMediaOutput();
+    if (!extOut) return;
+
+    const handler = {} as alphaTab.synth.IExternalMediaHandler;
+    Object.defineProperties(handler, {
+      backingTrackDuration: {
+        get: () => {
+          const audioDur =
+            this.externalAudioEl && Number.isFinite(this.externalAudioEl.duration)
+              ? this.externalAudioEl.duration * 1000
+              : this.externalAudioDurationMs;
+          return Math.max(audioDur, this.lastEndTimeMs, 1000);
+        },
+      },
+      playbackRate: {
+        get: () => this.externalAudioEl?.playbackRate ?? this.playbackSpeed,
+        set: (value: number) => {
+          const rate = clampSpeed(value);
+          this.playbackSpeed = rate;
+          const audio = this.ensureExternalAudioElement();
+          if (audio) {
+            setAudioPreservesPitch(audio);
+            audio.playbackRate = rate;
+          }
+        },
+      },
+      masterVolume: {
+        get: () => this.masterVolume,
+        set: (value: number) => {
+          this.masterVolume = clamp(value, 0, 1.5);
+          if (this.externalAudioEl) {
+            this.externalAudioEl.volume = clamp(this.masterVolume, 0, 1);
+          }
+        },
+      },
+    });
+    handler.seekTo = (timeMs: number) => {
+      const audio = this.ensureExternalAudioElement();
+      if (!audio) return;
+      const targetSec = scoreTimeToAudioTimeSec(timeMs, this.syncOffsetMs);
+      try {
+        audio.currentTime = targetSec;
+      } catch {
+        // Ignore seek errors before audio metadata loads
+      }
+      extOut.updatePosition(Math.max(0, timeMs));
+    };
+    handler.play = () => {
+      const audio = this.ensureExternalAudioElement();
+      if (!audio) return;
+      setAudioPreservesPitch(audio);
+      audio.playbackRate = clampSpeed(this.playbackSpeed);
+      audio.volume = clamp(this.masterVolume, 0, 1);
+      void audio.play().catch(() => undefined);
+      this.startExternalPositionPump();
+    };
+    handler.pause = () => {
+      this.stopExternalRaf();
+      this.externalAudioEl?.pause();
+    };
+
+    extOut.handler = handler;
+  }
+
+  private applyEffectiveVolumes(): void {
+    if (!this.api) return;
+    if (this.audioSourceMode === 'mix' && this.externalAudioUrl) {
+      const gains = computeMixGains(this.masterVolume, this.mixBalance);
+      this.api.masterVolume = gains.synth;
+      if (this.externalAudioEl) {
+        this.externalAudioEl.volume = gains.original;
+      }
+      return;
+    }
+
+    if (this.audioSourceMode === 'original' && this.externalAudioUrl) {
+      if (this.externalAudioEl) {
+        this.externalAudioEl.volume = clamp(this.masterVolume, 0, 1);
+      }
+      this.api.masterVolume = clamp(this.masterVolume, 0, 1);
+      return;
+    }
+
+    this.api.masterVolume = clamp(this.masterVolume, 0, 1.5);
+  }
+
+  private applyStudioTrackBalance(): void {
+    if (!this.api?.score) return;
+    if (this.api.actualPlayerMode !== alphaTab.PlayerMode.EnabledSynthesizer) return;
+    for (const track of this.api.score.tracks) {
+      const base = getDefaultStudioTrackGain(track);
+      const userScale = this.userTrackGainOverrides.get(track.index) ?? 1.0;
+      this.api.changeTrackVolume([track], clamp(base * userScale, 0, 2));
+    }
+  }
+
+  private routeNodeThroughToneChain(ctx: AudioContext, sourceNode: AudioNode): void {
+    try {
+      if (!this.toneChain || this.toneChain.context !== ctx) {
+        this.toneChain?.dispose();
+        this.toneChain = new GuitarToneChain(ctx, this.toneConfig);
+      } else {
+        this.toneChain.applyConfig(this.toneConfig);
+      }
+      sourceNode.disconnect();
+      sourceNode.connect(this.toneChain.inputNode);
+      this.handlers.onToneChainStateChanged?.(true);
+    } catch {
+      // Safe fallback: ensure audio continues directly to destination if routing fails
+      try {
+        sourceNode.connect(ctx.destination);
+      } catch {
+        // Ignore
+      }
+      this.handlers.onToneChainStateChanged?.(false);
+    }
+  }
+
+  private attachToneChainToSynthOutput(): void {
+    const out = this.api?.player?.output as
+      | (alphaTab.synth.ISynthOutput & {
+          context?: AudioContext | null;
+          _worklet?: AudioNode | null;
+          _audioNode?: AudioNode | null;
+          _start?: (ctx: AudioContext, pendingEvents: unknown[]) => Promise<void>;
+          play?: () => void;
+        })
+      | undefined;
+
+    if (!out || typeof out !== 'object') return;
+    if (this.api?.actualPlayerMode !== alphaTab.PlayerMode.EnabledSynthesizer) return;
+
+    if (!this.hookedSynthOutputs.has(out)) {
+      this.hookedSynthOutputs.add(out);
+
+      // Modern AudioWorklet path
+      if (typeof out._start === 'function') {
+        const origStart = out._start.bind(out);
+        out._start = async (ctx: AudioContext, pendingEvents: unknown[]) => {
+          await origStart(ctx, pendingEvents);
+          if (out._worklet && ctx) {
+            this.routeNodeThroughToneChain(ctx, out._worklet);
+          }
+        };
+      } else if (typeof out.play === 'function') {
+        // Legacy ScriptProcessor fallback path
+        const origPlay = out.play.bind(out);
+        out.play = () => {
+          origPlay();
+          if (out._audioNode && out.context) {
+            this.routeNodeThroughToneChain(out.context, out._audioNode);
+          }
+        };
+      }
+    }
+
+    // If an active audio node is already running, route it immediately
+    if (out._worklet && out.context) {
+      this.routeNodeThroughToneChain(out.context, out._worklet);
+    } else if (out._audioNode && out.context) {
+      this.routeNodeThroughToneChain(out.context, out._audioNode);
+    }
+  }
+
+  private syncPlayerMode(): void {
+    if (!this.api) return;
+
+    const wantsExternal = this.audioSourceMode === 'original' && Boolean(this.externalAudioUrl);
+    const wantsEmbedded =
+      this.audioSourceMode === 'original' && !this.externalAudioUrl && this.hasEmbeddedBackingTrack;
+
+    const targetMode = wantsExternal
+      ? alphaTab.PlayerMode.EnabledExternalMedia
+      : wantsEmbedded
+        ? alphaTab.PlayerMode.EnabledBackingTrack
+        : alphaTab.PlayerMode.EnabledSynthesizer;
+
+    const wasPlaying = this.api.playerState === alphaTab.synth.PlayerState.Playing;
+    const savedTick = this.lastKnownTick;
+
+    if (this.api.settings.player.playerMode !== targetMode) {
+      this.stopExternalRaf();
+      this.externalAudioEl?.pause();
+      try {
+        this.api.pause();
+      } catch {
+        // Ignore if not playing
+      }
+      this.pendingRestoreTick = savedTick;
+      this.api.settings.player.playerMode = targetMode;
+      this.api.updateSettings();
+    }
+
+    if (targetMode === alphaTab.PlayerMode.EnabledExternalMedia) {
+      const audio = this.ensureExternalAudioElement();
+      if (audio) {
+        setAudioPreservesPitch(audio);
+        audio.playbackRate = clampSpeed(this.playbackSpeed);
+        audio.volume = clamp(this.masterVolume, 0, 1);
+      }
+      this.attachExternalMediaHandler();
+    } else if (targetMode === alphaTab.PlayerMode.EnabledSynthesizer) {
+      if (this.audioSourceMode !== 'mix') {
+        this.externalAudioEl?.pause();
+      } else {
+        this.ensureExternalAudioElement();
+      }
+      // If user had hot-swapped a custom/HQ SoundFont, re-apply it to the freshly created worker synth
+      if (this.activeSoundFontBytes) {
+        this.api.loadSoundFont(this.activeSoundFontBytes, false);
+      }
+    }
+
+    this.applyEffectiveVolumes();
+    this.api.playbackSpeed = clampSpeed(this.playbackSpeed);
+
+    if (wasPlaying && targetMode === alphaTab.PlayerMode.EnabledSynthesizer && this.audioSourceMode === 'mix') {
+      const audio = this.ensureExternalAudioElement();
+      if (audio) {
+        audio.currentTime = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
+        audio.playbackRate = clampSpeed(this.playbackSpeed);
+        void audio.play().catch(() => undefined);
+      }
+    }
+  }
+
   mount(options: MusicEngineMountOptions): void {
     this.dispose();
     this.handlers = options.handlers;
@@ -187,6 +561,10 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     this.currentStaveMode = options.staveMode;
     this.currentLayoutMode = options.layoutMode;
     this.currentStretchForce = options.stretchForce;
+    this.vibratoPreset = options.vibratoPreset ?? 'natural';
+    this.toneConfig = options.toneConfig
+      ? { ...options.toneConfig }
+      : { ...getTonePreset('studio-clean').config };
 
     const baseUrl = import.meta.env.BASE_URL ?? '/';
     const settings = new alphaTab.Settings();
@@ -201,7 +579,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     settings.display.stretchForce = clamp(options.stretchForce, 0.7, 1.5);
     applyThemeToResources(settings.display.resources, options.theme);
 
-    settings.player.enablePlayer = true;
+    settings.player.playerMode = alphaTab.PlayerMode.EnabledSynthesizer;
     settings.player.enableCursor = true;
     settings.player.enableAnimatedBeatCursor = true;
     settings.player.enableElementHighlighting = true;
@@ -210,6 +588,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     settings.player.scrollElement = options.scrollElement;
     settings.player.scrollMode = alphaTab.ScrollMode.Continuous;
     settings.player.scrollOffsetY = -28;
+    // Calibrate realistic guitarist vibrato instead of alphaTab's aggressive organ-like defaults
+    applyVibratoPresetToSettings(settings.player.vibrato, this.vibratoPreset);
 
     const api = new alphaTab.AlphaTabApi(options.container, settings);
     this.api = api;
@@ -218,7 +598,11 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       api.scoreLoaded.on((score) => {
         const mapped = mapAlphaTabScore(score);
         this.measures = mapped.measures;
+        this.hasEmbeddedBackingTrack = mapped.hasEmbeddedBackingTrack;
         this.lastBeatIndex = 0;
+        this.lastScoreTimeMs = 0;
+        this.lastKnownTick = 0;
+        this.userTrackGainOverrides.clear();
         const renderedIndices = api.tracks.map((t) => t.index);
         this.handlers.onScoreLoaded?.(mapped, renderedIndices.length > 0 ? renderedIndices : [0]);
       }),
@@ -250,13 +634,51 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
 
     this.unsubscribers.push(
       api.playerReady.on(() => {
+        if (api.actualPlayerMode === alphaTab.PlayerMode.EnabledExternalMedia) {
+          this.attachExternalMediaHandler();
+        } else if (api.actualPlayerMode === alphaTab.PlayerMode.EnabledSynthesizer) {
+          this.applyStudioTrackBalance();
+          this.attachToneChainToSynthOutput();
+        }
+        this.applyEffectiveVolumes();
+        api.playbackSpeed = clampSpeed(this.playbackSpeed);
+        if (this.pendingRestoreTick !== null && this.pendingRestoreTick > 0) {
+          const restore = this.pendingRestoreTick;
+          this.pendingRestoreTick = null;
+          try {
+            api.tickPosition = restore;
+          } catch {
+            // Ignore restore tick errors if score changed
+          }
+        }
         this.handlers.onPlayerReady?.();
       }),
     );
 
     this.unsubscribers.push(
       api.playerStateChanged.on((args) => {
-        this.handlers.onPlayerStateChanged?.(mapPlayerState(args));
+        const status = mapPlayerState(args);
+        if (this.audioSourceMode === 'mix' && this.externalAudioUrl) {
+          const audio = this.ensureExternalAudioElement();
+          if (audio) {
+            if (status === 'playing') {
+              setAudioPreservesPitch(audio);
+              audio.playbackRate = clampSpeed(this.playbackSpeed);
+              this.applyEffectiveVolumes();
+              audio.currentTime = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
+              void audio.play().catch(() => undefined);
+            } else {
+              audio.pause();
+              if (status === 'stopped') {
+                audio.currentTime = scoreTimeToAudioTimeSec(0, this.syncOffsetMs);
+              }
+            }
+          }
+        } else if (this.audioSourceMode === 'original' && status !== 'playing') {
+          this.stopExternalRaf();
+          this.externalAudioEl?.pause();
+        }
+        this.handlers.onPlayerStateChanged?.(status);
       }),
     );
 
@@ -283,6 +705,32 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
 
     this.unsubscribers.push(
       api.playerPositionChanged.on((args) => {
+        this.lastScoreTimeMs = args.currentTime;
+        this.lastEndTimeMs = args.endTime;
+        this.lastKnownTick = args.currentTick;
+
+        // Keep Mix-mode Original Audio strictly locked to alphaTab's authoritative clock
+        if (
+          this.audioSourceMode === 'mix' &&
+          this.externalAudioEl &&
+          !this.externalAudioEl.paused
+        ) {
+          const audioScoreMs = audioTimeToScoreTimeMs(
+            this.externalAudioEl.currentTime,
+            this.syncOffsetMs,
+          );
+          if (Math.abs(audioScoreMs - args.currentTime) > 95) {
+            try {
+              this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(
+                args.currentTime,
+                this.syncOffsetMs,
+              );
+            } catch {
+              // Ignore seek errors before audio is seekable
+            }
+          }
+        }
+
         const currentBarIndex = findMeasureIndexForTick(this.measures, args.currentTick);
         this.handlers.onPositionChanged?.({
           currentTimeMs: args.currentTime,
@@ -354,6 +802,15 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   }
 
   stop(): void {
+    this.stopExternalRaf();
+    if (this.externalAudioEl) {
+      this.externalAudioEl.pause();
+      try {
+        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(0, this.syncOffsetMs);
+      } catch {
+        // Ignore before metadata loads
+      }
+    }
     this.api?.stop();
   }
 
@@ -365,11 +822,27 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     } else {
       this.api.timePosition = 0;
     }
+    if (this.externalAudioEl && (this.audioSourceMode === 'mix' || this.audioSourceMode === 'original')) {
+      try {
+        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(0, this.syncOffsetMs);
+      } catch {
+        // Ignore
+      }
+    }
   }
 
   seekToTime(timeMs: number): void {
     if (!this.api) return;
-    this.api.timePosition = Math.max(0, Math.round(timeMs));
+    const clampedMs = Math.max(0, Math.round(timeMs));
+    this.lastScoreTimeMs = clampedMs;
+    this.api.timePosition = clampedMs;
+    if (this.externalAudioEl && this.audioSourceMode === 'mix') {
+      try {
+        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(clampedMs, this.syncOffsetMs);
+      } catch {
+        // Ignore
+      }
+    }
   }
 
   seekToTick(tick: number): void {
@@ -378,13 +851,20 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   }
 
   setPlaybackSpeed(speed: number): void {
-    if (!this.api) return;
-    this.api.playbackSpeed = clampSpeed(speed);
+    const rate = clampSpeed(speed);
+    this.playbackSpeed = rate;
+    if (this.api) {
+      this.api.playbackSpeed = rate;
+    }
+    if (this.externalAudioEl) {
+      setAudioPreservesPitch(this.externalAudioEl);
+      this.externalAudioEl.playbackRate = rate;
+    }
   }
 
   setMasterVolume(volume: number): void {
-    if (!this.api) return;
-    this.api.masterVolume = clamp(volume, 0, 1.5);
+    this.masterVolume = clamp(volume, 0, 1.5);
+    this.applyEffectiveVolumes();
   }
 
   setLooping(enabled: boolean): void {
@@ -426,7 +906,10 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   setTrackVolume(trackIndex: number, volume: number): void {
     const track = this.api?.score?.tracks[trackIndex];
     if (!this.api || !track) return;
-    this.api.changeTrackVolume([track], clamp(volume, 0, 2));
+    const userScale = clamp(volume, 0, 2);
+    this.userTrackGainOverrides.set(trackIndex, userScale);
+    const base = getDefaultStudioTrackGain(track);
+    this.api.changeTrackVolume([track], clamp(base * userScale, 0, 2));
   }
 
   setTrackMute(trackIndex: number, muted: boolean): void {
@@ -497,7 +980,130 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     }
   }
 
+  loadSoundFont(bytes: Uint8Array): void {
+    this.activeSoundFontBytes = bytes;
+    if (!this.api) return;
+    if (this.api.actualPlayerMode !== alphaTab.PlayerMode.EnabledSynthesizer) {
+      // Stored in activeSoundFontBytes; will apply automatically when returning to Synth/Mix
+      return;
+    }
+    const savedTick = this.lastKnownTick;
+    const wasPlaying = this.api.playerState === alphaTab.synth.PlayerState.Playing;
+    if (wasPlaying) {
+      try {
+        this.api.pause();
+      } catch {
+        // Ignore
+      }
+    }
+    this.api.loadSoundFont(bytes, false);
+    if (savedTick > 0) {
+      try {
+        this.api.tickPosition = savedTick;
+      } catch {
+        // Ignore
+      }
+    }
+    if (wasPlaying) {
+      window.setTimeout(() => {
+        try {
+          this.api?.play();
+        } catch {
+          // Ignore
+        }
+      }, 120);
+    }
+  }
+
+  setVibratoPreset(preset: VibratoPresetId): void {
+    this.vibratoPreset = preset;
+    if (!this.api) return;
+    applyVibratoPresetToSettings(this.api.settings.player.vibrato, preset);
+    this.api.updateSettings();
+
+    // Immediately re-synthesize MIDI for the active score without losing current position
+    if (this.api.score) {
+      const savedTick = this.lastKnownTick;
+      const wasPlaying = this.api.playerState === alphaTab.synth.PlayerState.Playing;
+      if (wasPlaying) {
+        try {
+          this.api.pause();
+        } catch {
+          // Ignore
+        }
+      }
+      this.pendingRestoreTick = savedTick;
+      this.api.loadMidiForScore();
+      if (savedTick > 0) {
+        try {
+          this.api.tickPosition = savedTick;
+        } catch {
+          // Ignore
+        }
+      }
+      if (wasPlaying) {
+        window.setTimeout(() => {
+          try {
+            this.api?.play();
+          } catch {
+            // Ignore
+          }
+        }, 80);
+      }
+    }
+  }
+
+  setToneConfig(config: GuitarToneConfig): void {
+    this.toneConfig = { ...config };
+    this.attachToneChainToSynthOutput();
+    this.toneChain?.applyConfig(this.toneConfig);
+  }
+
+  setAudioSourceMode(mode: AudioSourceMode): void {
+    this.audioSourceMode = mode;
+    this.syncPlayerMode();
+  }
+
+  setExternalBackingTrack(blobUrl: string | null, durationMs: number): void {
+    this.externalAudioUrl = blobUrl;
+    this.externalAudioDurationMs = Math.max(0, Math.round(durationMs));
+    if (!blobUrl) {
+      this.destroyExternalAudioElement();
+      if (this.audioSourceMode === 'mix' || (this.audioSourceMode === 'original' && !this.hasEmbeddedBackingTrack)) {
+        this.audioSourceMode = 'synth';
+      }
+    } else {
+      this.ensureExternalAudioElement();
+    }
+    this.syncPlayerMode();
+  }
+
+  setSyncOffsetMs(offsetMs: number): void {
+    this.syncOffsetMs = clampSyncOffsetMs(offsetMs);
+    if (
+      this.externalAudioEl &&
+      (this.audioSourceMode === 'original' || this.audioSourceMode === 'mix')
+    ) {
+      try {
+        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(
+          this.lastScoreTimeMs,
+          this.syncOffsetMs,
+        );
+      } catch {
+        // Ignore before audio metadata loads
+      }
+    }
+  }
+
+  setMixBalance(balance: number): void {
+    this.mixBalance = clamp(balance, 0, 1);
+    this.applyEffectiveVolumes();
+  }
+
   dispose(): void {
+    this.destroyExternalAudioElement();
+    this.toneChain?.dispose();
+    this.toneChain = null;
     for (const unsub of this.unsubscribers) {
       try {
         unsub();
@@ -522,5 +1128,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     }
     this.measures = [];
     this.lastBeatIndex = 0;
+    this.activeSoundFontBytes = null;
+    this.externalAudioUrl = null;
+    this.userTrackGainOverrides.clear();
   }
 }

@@ -1,9 +1,16 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const SAMPLE_GP_PATH = path.resolve(import.meta.dirname, '../public/samples/midnight-arpeggio.gp');
+const SAMPLE_GP_PATH = path.resolve(
+  import.meta.dirname,
+  '../public/catalog/scores/002-van-halen-eruption.gp3',
+);
+const DEMO_WAV_PATH = path.resolve(
+  import.meta.dirname,
+  '../public/audio/studio-demo-emerald-groove.wav',
+);
 
-test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
+test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verification', () => {
   test('renders real guitar tablature, fretboard, playback, notation modes, and studio controls', async ({
     page,
   }) => {
@@ -12,8 +19,8 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
 
     await page.goto('/');
 
-    // 1. Renders bundled original GP tab without login
-    await expect(page.getByTestId('current-song-title')).toHaveText('Emerald Drive');
+    // 1. Renders first Guitar Greats Essentials GP tab without login
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
     await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
 
     // 2. Toggle synchronized Virtual Fretboard & left-handed mode
@@ -46,13 +53,13 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     await playBtn.click();
     await expect(playBtn).toHaveAttribute('aria-label', 'Play');
 
-    // 5. Speed & BPM controls
+    // 5. Speed & BPM controls (All Along the Watchtower original tempo = 112 BPM)
     await page.getByTestId('speed-preset-50').click();
     await expect(page.getByTestId('speed-readout')).toHaveText('50%');
-    await expect(page.getByTestId('bpm-input')).toHaveValue('62');
+    await expect(page.getByTestId('bpm-input')).toHaveValue('56');
 
     const bpmInput = page.getByTestId('bpm-input');
-    await bpmInput.fill('155');
+    await bpmInput.fill('140');
     await bpmInput.press('Enter');
     await expect(page.getByTestId('speed-readout')).toHaveText('125%');
 
@@ -87,7 +94,7 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     // Verify real recorded session appears on Practice Dashboard
     await page.getByTestId('nav-practice').click();
     await expect(page.getByTestId('practice-page')).toBeVisible();
-    await expect(page.getByTestId('practice-page')).toContainText('Emerald Drive');
+    await expect(page.getByTestId('practice-page')).toContainText('All Along the Watchtower');
 
     expect(pageErrors).toEqual([]);
   });
@@ -99,7 +106,7 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/');
-    await expect(page.getByTestId('current-song-title')).toHaveText('Emerald Drive');
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
 
     // 1. Home page
     await page.getByTestId('nav-home').click();
@@ -108,8 +115,8 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     // 2. Library & Search page
     await page.getByTestId('nav-library').click();
     await expect(page.getByTestId('library-page')).toBeVisible();
-    await page.getByTestId('library-page-search').fill('velvet');
-    await expect(page.getByTestId('library-page')).toContainText('Velvet Groove');
+    await page.getByTestId('library-page-search').fill('Stairway');
+    await expect(page.getByTestId('library-page')).toContainText('Stairway to Heaven');
 
     // 3. Tools page (Tuner, Metronome, Chords & Scales, Circle of Fifths)
     await page.getByTestId('nav-tools').click();
@@ -141,7 +148,7 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     await page.getByTestId('accent-option-sky').click();
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'sky');
 
-    // 6. Local import: reject corrupted file, accept genuine .gp file, persist favorite
+    // 6. Local import: reject corrupted file, accept genuine .gp3 file, persist favorite
     await page.getByTestId('nav-player').click();
     const fileInput = page.getByTestId('file-upload-input');
     await fileInput.setInputFiles({
@@ -154,17 +161,17 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     );
 
     await fileInput.setInputFiles(SAMPLE_GP_PATH);
-    await expect(page.getByTestId('current-song-title')).toHaveText('Midnight Arpeggio');
+    await expect(page.getByTestId('current-song-title')).toHaveText('Eruption');
 
     await page.getByTestId('library-filter-all').click();
-    const favBtn = page.getByTestId('favorite-toggle-bundled-velvet-groove');
+    const favBtn = page.getByTestId('favorite-toggle-gge-007-led-zeppelin-stairway-to-heaven');
     await favBtn.click();
-    await expect(favBtn).toHaveAttribute('aria-label', 'Remove Velvet Groove from favorites');
+    await expect(favBtn).toHaveAttribute('aria-label', 'Remove Stairway to Heaven from favorites');
     await page.waitForTimeout(150);
     await page.reload();
 
     await page.getByTestId('library-filter-favorites').click();
-    await expect(page.getByTestId('library-tab-list')).toContainText('Velvet Groove');
+    await expect(page.getByTestId('library-tab-list')).toContainText('Stairway to Heaven');
 
     expect(pageErrors).toEqual([]);
   });
@@ -178,5 +185,163 @@ test.describe('OpenTab Upgraded Studio — End-to-End Verification', () => {
     await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
     await page.getByTestId('mobile-nav-tools').click();
     await expect(page.getByTestId('tools-page')).toBeVisible();
+  });
+
+  test('integrates all 73 Guitar Greats Essentials GP tabs, Song Detail, Dataset Management, and chords-db explorer', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+
+    // 1. Home Discovery displays exact 73 Guitar Greats Essentials scores (old songs completely removed)
+    await page.getByTestId('nav-home').click();
+    await expect(page.getByTestId('home-page')).toBeVisible();
+    await expect(page.getByTestId('home-total-scores')).toHaveText('73');
+    await expect(page.getByTestId('home-page')).not.toContainText('Emerald Drive');
+
+    // 2. Search & open Led Zeppelin - Stairway to Heaven -> Song Detail -> Play
+    await page.getByTestId('nav-library').click();
+    await expect(page.getByTestId('library-page')).toBeVisible();
+    await page.getByTestId('library-page-search').fill('Stairway');
+    await expect(page.getByTestId('library-page')).toContainText('Led Zeppelin');
+
+    await page.getByTestId('song-detail-btn-gge-007-led-zeppelin-stairway-to-heaven').click();
+    await expect(page.getByTestId('song-detail-page')).toBeVisible();
+    await expect(page.getByTestId('song-detail-page')).toContainText('Led Zeppelin');
+    await expect(page.getByTestId('song-detail-page')).toContainText('Guitar Greats Essentials');
+
+    await page.getByTestId('song-detail-play-button').click();
+    await expect(page.getByTestId('current-song-title')).toContainText('Stairway');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 3. Search & open Eagles - Hotel California -> Cache Offline -> Open with Fretboard + chords-db overlay
+    await page.getByTestId('nav-library').click();
+    await page.getByTestId('library-page-search').fill('Hotel California');
+    await page.getByTestId('song-detail-btn-gge-029-eagles-hotel-california').click();
+    await expect(page.getByTestId('song-detail-page')).toContainText('Eagles');
+    await page.getByTestId('song-detail-cache-offline').click();
+    await page.getByTestId('song-detail-open-fretboard').click();
+
+    await expect(page.getByTestId('virtual-fretboard')).toBeVisible();
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByTestId('fretboard-chord-overlay').selectOption('C');
+    await expect(page.locator('[data-testid^="fretboard-chord-note-"]').first()).toBeVisible();
+
+    // 4. Library Dataset Management shows Guitar Greats Essentials (73 imported)
+    await page.getByTestId('nav-library').click();
+    await page.getByTestId('library-subview-management').click();
+    await expect(page.getByTestId('library-management-panel')).toBeVisible();
+    await expect(page.getByTestId('library-management-panel')).toContainText(
+      'Guitar Greats Essentials',
+    );
+
+    // 5. Tools -> Chords & Scales still has MIT chords-db (828 chords / 3,283 voicings)
+    await page.getByTestId('nav-tools').click();
+    await page.getByTestId('tools-tab-chords').click();
+    await expect(page.getByTestId('chords-db-stats')).toContainText('828 chords');
+    await expect(page.getByTestId('chords-db-stats')).toContainText('3,283 guitar voicings');
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('upgrades audio tone (Studio HQ SF3), binds & persists Original Audio, calibrates sync offset, and runs CC0 Original Audio Demo', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+    await expect(page.getByTestId('play-pause-button')).toBeEnabled({ timeout: 20_000 });
+
+    // 1. Open Audio Studio popover -> reject corrupted audio file cleanly
+    await page.getByTestId('audio-studio-trigger').click();
+    await expect(page.getByTestId('audio-studio-popover')).toBeVisible();
+
+    const audioInput = page.getByTestId('backing-audio-upload-input');
+    await audioInput.setInputFiles({
+      name: 'corrupted-track.wav',
+      mimeType: 'audio/wav',
+      buffer: Buffer.from('not a real riff wave audio file at all 12345678901234567890'),
+    });
+    await expect(page.getByTestId('audio-control-error')).toContainText('valid WAV');
+
+    // 2. Attach real WAV file -> switches to Original Audio, shows honest Mixer notice, persists offset on reload
+    await audioInput.setInputFiles(DEMO_WAV_PATH);
+    await expect(page.getByTestId('bound-audio-filename')).toContainText(
+      'studio-demo-emerald-groove.wav',
+    );
+    await expect(page.getByTestId('audio-source-switcher')).toBeVisible();
+    await expect(page.getByTestId('mixer-original-audio-notice')).toBeVisible();
+
+    // Nudge Sync Offset +50ms and verify readout
+    await page.getByTestId('sync-offset-nudge-50').click();
+    await expect(page.getByTestId('sync-offset-readout')).toHaveText('+50 ms');
+
+    // Toggle Mix -> Synth -> Original cleanly
+    await page.getByTestId('audio-mode-mix').click();
+    await expect(page.getByTestId('mixer-original-audio-notice')).toHaveCount(0);
+    await page.getByTestId('audio-mode-synth').click();
+    await page.getByTestId('audio-mode-original').click();
+    await expect(page.getByTestId('mixer-original-audio-notice')).toBeVisible();
+
+    // Reload browser -> verify bound audio & +50ms offset restored from IndexedDB
+    await page.waitForTimeout(200);
+    await page.reload();
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+    await expect(page.getByTestId('audio-source-switcher')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('audio-studio-trigger').click();
+    await expect(page.getByTestId('bound-audio-filename')).toContainText(
+      'studio-demo-emerald-groove.wav',
+    );
+    await expect(page.getByTestId('sync-offset-readout')).toHaveText('+50 ms');
+
+    // 3. Verify Vibrato preset switching & Amp/Cab Tone Chain controls + persistence
+    await page.getByTestId('audio-mode-synth').click();
+    await expect(page.getByTestId('vibrato-preset-natural')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('vibrato-preset-subtle').click();
+    await expect(page.getByTestId('vibrato-preset-subtle')).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByTestId('tone-preset-rock-cabinet').click();
+    await expect(page.getByTestId('tone-preset-rock-cabinet')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.getByTestId('tone-finetune-toggle').click();
+    await expect(page.getByTestId('tone-finetune-panel')).toBeVisible();
+
+    // Hot-swap to Studio HQ · MuseScore General (SF3) without losing score
+    await page.getByTestId('soundfont-option-musescore-hq').click();
+    await expect(page.getByTestId('soundfont-option-musescore-hq')).toContainText('Cached', {
+      timeout: 25_000,
+    });
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+
+    // Play briefly through real Web Audio GuitarToneChain + Studio HQ SF3
+    await page.getByTestId('audio-studio-trigger').click(); // close popover
+    const playBtn = page.getByTestId('play-pause-button');
+    await expect(playBtn).toBeEnabled({ timeout: 15_000 });
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute('aria-label', 'Pause');
+    await page.waitForTimeout(400);
+    await playBtn.click();
+    await expect(playBtn).toHaveAttribute('aria-label', 'Play');
+
+    // 4. Remove bound audio -> click "Try Demo" to launch CC0 Original Audio Demo immediately
+    await page.getByTestId('audio-studio-trigger').click();
+    await page.getByTestId('remove-bound-audio-btn').click();
+    await expect(page.getByTestId('load-original-audio-demo-btn')).toBeVisible();
+    await page.getByTestId('load-original-audio-demo-btn').click();
+    await expect(page.getByTestId('current-song-title')).toContainText('Emerald Groove');
+    await expect(page.getByTestId('audio-source-switcher')).toBeVisible({ timeout: 10_000 });
+
+    expect(pageErrors).toEqual([]);
   });
 });

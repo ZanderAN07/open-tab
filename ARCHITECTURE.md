@@ -165,3 +165,42 @@ Core tables & key metadata:
 | **Invalid / Corrupted Tab Files** | Uncaught exceptions freeze the player or leave stale scores rendered | Pre-validate extension/size, catch synchronous & async `api.error` events, expose clear dismissible errors, and preserve stable UI state. |
 | **SoundFont / Asset Licensing** | Legal exposure if third-party assets lack compatible licenses | Bundle only alphaTab's official Apache-2.0 `sonivox.sf2` and SIL OFL-1.1 Bravura font; author 100% original sample tabs under CC0 / MIT. |
 | **Memory Leaks on Song Switching** | Multiple audio contexts or workers accumulate | Reuse a single managed `AlphaTabApi` per mounted notation viewport when switching scores, and strictly call `dispose()` on unmount. |
+
+---
+
+## 7. Open Music Library, Catalog Architecture & Automated Import Pipeline
+
+### Split Metadata & Lazy Score Loading
+To keep startup instant and avoid loading hundreds or thousands of scores into browser memory:
+1. **Compact Metadata Index (`public/catalog/index.json`)**: Contains the unified 21-field `ScoreCatalogEntry` records (ID, title, artist, composer, genre, key, BPM, duration, time signature, difficulty, instruments, guitar tuning, track/measure counts, format, SHA-256 hash, source URL, license, attribution, import date, verification status, `fingeringStatus`, and `estimatedFields`).
+2. **On-Demand Score Payloads (`public/catalog/scores/*.musicxml` & `public/samples/*`)**: Individual score binaries are fetched lazily only when a user opens a song in the Player or explicitly clicks **Cache Offline** on the Song Detail page.
+3. **Two-Tier Caching**:
+   - **In-memory LRU Cache (`src/services/catalogService.ts`)**: Keeps the 24 most recently accessed score `ArrayBuffer`s in RAM for zero-latency switching.
+   - **IndexedDB Offline Cache (`src/services/localLibraryDb.ts`)**: Persists user-imported files, user favorites/collections/notes/mastery, and explicitly offline-cached catalog scores across refreshes without requiring an account.
+4. **Lazy Chord Database (`public/data/chords-db.json`)**: Loaded on demand by `src/services/chordsDbService.ts` only when the user opens Tools (Chords/Circle of Fifths) or enables a Chord Overlay on the Virtual Fretboard.
+
+### Automated Python Pipeline (`pipeline/`)
+```text
+pipeline/
+├── models.py             # Unified 21-field ScoreCatalogEntry & ImportDatasetStats
+├── license_verifier.py   # Strict open-license allowlist + NC/ND/copyright conflict rejection
+├── midi_parser.py        # Pure-Python SMF Format 0/1 parser
+├── tab_converter.py      # Viterbi DP guitar string/fret assignment solver
+├── musicxml_writer.py    # MusicXML 3.1 TAB writer (<technical><string>/<fret>)
+├── difficulty.py         # Musical difficulty, technique extraction & SHA-256 hashing
+├── cli.py                # Resumable CLI (--dataset, --limit, --dry-run, --resume)
+└── importers/
+    ├── chords_db.py      # tombatossals/chords-db (MIT)
+    ├── mutopia.py        # Mutopia Project classical guitar catalog (PD / CC)
+    ├── guitarset.py      # GuitarSet Zenodo hexaphonic JAMS annotations (CC-BY-4.0)
+    ├── pdmx.py           # PDMX no_license_conflict MusicXML subset (CC-BY-4.0)
+    └── dadagp.py         # Local DadaGP research-only evaluator (never published)
+```
+### 8. Studio Audio Engine: SoundFont Hot-Swap & Original Audio Sync
+- **Strict Adapter Encapsulation**: All `@coderline/alphatab` audio APIs (`loadSoundFont`, `PlayerMode.EnabledSynthesizer`, `PlayerMode.EnabledBackingTrack`, `PlayerMode.EnabledExternalMedia`, `IExternalMediaSynthOutput`, `IExternalMediaHandler`, and `score.backingTrack`) remain strictly inside `src/engines/AlphaTabEngineAdapter.ts`.
+- **SoundFont Caching & Custom Banks (`src/services/audioAssetDb.ts`, `src/stores/audioStore.ts`)**: `opentab_audio_assets_v1` IndexedDB stores both the downloaded `Studio HQ (MuseScore_General.sf3)` cache and user-imported `.sf2`/`.sf3` banks so subsequent sessions hot-load directly from local storage without network re-downloads.
+- **Original Audio & Mix Synchronization**:
+  - **Original Mode**: Uses alphaTab's native `PlayerMode.EnabledExternalMedia` (for user-bound local audio / CC0 demo) or `PlayerMode.EnabledBackingTrack` (for GP7/GP8 embedded audio). An `HTMLAudioElement` with `preservesPitch = true` acts as the authoritative audio clock, forwarding `audio.currentTime` (adjusted by persisted `syncOffsetMs`) into `IExternalMediaSynthOutput.updatePosition()` so alphaTab drives cursor movement, auto-scrolling, click-to-seek, Virtual Fretboard highlights, and A–B loops natively.
+  - **Mix Mode**: Runs `PlayerMode.EnabledSynthesizer` (retaining full per-track Solo/Mute/Volume/Transpose + Metronome) while locking the bound `HTMLAudioElement` to alphaTab's authoritative `playerPositionChanged` / `playerStateChanged` events with an equal-power `mixBalance` crossfader.
+- **Calibrated Guitar Vibrato (`src/engines/vibratoPresets.ts`)**: Overrides alphaTab's default organ-like vibrato (`noteSlightAmplitude: 0.5`, `beatSlightAmplitude: 2`) with natural guitarist phrasing (`Natural`: `0.2` / `420`, `0.38` / `320`, `0.28` / `440`, `0.52` / `360`) plus `Off`, `Subtle`, and `Expressive` presets applied via `settings.player.vibrato` + `api.loadMidiForScore()`.
+- **Real Web Audio Amp & Cabinet IR Tone Chain (`src/engines/guitarToneChain.ts`)**: Encapsulated strictly inside `src/engines/`, `AlphaTabEngineAdapter` routes alphaTab's live `AlphaSynthAudioWorkletOutput` (`AudioWorkletNode`) / `AlphaSynthScriptProcessorOutput` output node through `GuitarToneChain` (`Input Gain → 4× Oversampled Asymmetric Tube WaveShaper → 3-Band Biquad EQ → Synthesized Stereo Cabinet IR Convolver → Stereo Room Reverb Convolver → Protective Dynamics Compressor → destination`), with safe automatic fallback to direct `ctx.destination` if a restricted browser blocks node rerouting. All cabinet and room impulse responses are original CC0 mathematical DSP models generated at runtime with zero external binary bloat.

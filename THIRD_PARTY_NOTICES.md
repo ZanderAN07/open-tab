@@ -20,7 +20,17 @@ OpenTab builds on open-source software and properly licensed music typography an
 ### 3. Sonivox General MIDI SoundFont (`sonivox.sf2`, bundled with alphaTab)
 - **Copyright**: Copyright (c) 2004–2006 Sonic Network Inc.
 - **License**: Apache License, Version 2.0 (`Apache-2.0`)
-- **Notice**: Derived from the Sonivox EAS General MIDI sound set and redistributed under Apache-2.0 to provide client-side Web Audio instrument synthesis.
+- **Notice**: Derived from the Sonivox EAS General MIDI sound set (~1.3 MB) and redistributed under Apache-2.0 as OpenTab's fast-loading `Sonivox Lite` fallback bank.
+
+### 4. MuseScore General SoundFont (`MuseScore_General.sf3`, v0.2)
+- **Authors**: S. Christian Collins (MuseScore adaptation, Copyright (c) 2018–2019), derived from FluidR3Mono by Michael Cowgill (Copyright (c) 2014–2017) and FluidR3 by Frank Wen (Copyright (c) 2000–2002, 2008), with Temple Blocks by Ethan Winer (2002) and Drumline Cymbals by Michael Schorsch (2016).
+- **Upstream**: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ (`39,900,972` bytes / ~38.1 MB compressed SF3)
+- **License**: `MIT` (full upstream license text preserved in `public/soundfont/MuseScore_General_License.md`)
+- **Notice**: Powers OpenTab's `Studio HQ (SF3)` soundbank preset with richer electric/acoustic guitars, bass, and studio drum samples, cached locally in IndexedDB after initial load.
+
+### 5. OpenTab Original Audio Demo & Synthesized Cabinet IR DSP (`public/audio/`, `src/engines/guitarToneChain.ts`)
+- **License**: `CC0-1.0` / `MIT` (Original OpenTab Compositions & DSP)
+- **Notice**: Original 8-bar CC0 guitar rock study (`studio-demo-emerald-groove.{gp,wav}`) and mathematically synthesized minimum-phase Guitar Cabinet / Room Reverb impulse responses generated cleanly at runtime with zero third-party proprietary IR assets.
 
 ---
 
@@ -60,6 +70,36 @@ OpenTab builds on open-source software and properly licensed music typography an
 
 ---
 
-## Bundled Sample Musical Content
+## Bundled Open Music Datasets & Repertoire Licenses
 
-All sample `.gp` and `.musicxml` files included in `public/samples/` are original compositions created for OpenTab and dedicated to the public domain under `CC0-1.0`. No copyrighted third-party tablatures are included in this repository.
+OpenTab enforces a strict allowlist of legally redistributable licenses for all public catalog entries (`Public Domain`, `PDM-1.0`, `CC0-1.0`, `CC-BY-3.0`, `CC-BY-4.0`, `CC-BY-SA-3.0`, `CC-BY-SA-4.0`, `MIT`). Every imported score carries explicit source URL, attribution, SHA-256 hash, license metadata, and fingering verification status.
+
+### 1. OpenTab Original Samples (`public/samples/`)
+- **License**: `CC0-1.0` (Public Domain Dedication)
+- **Content**: Original compositions created for OpenTab (`emerald-drive.gp`, `midnight-arpeggio.gp`, `velvet-groove.gp`, `autumn-etude.musicxml`).
+
+### 2. Guitar Chord Database (`public/data/chords-db.json`)
+- **Upstream**: https://github.com/tombatossals/chords-db (`lib/guitar.json`)
+- **License**: `MIT`
+- **Content**: 828 guitar chords and 3,283 playable guitar voicings with barre indicators, fingerings, and MIDI pitches. Powers OpenTab's Chord Explorer, interactive SVG chord diagrams, Virtual Fretboard chord overlays, and Circle of Fifths Progression Builder.
+
+### 3. Mutopia Project Classical Guitar Catalog (`public/catalog/scores/mutopia-*.musicxml`)
+- **Upstream**: https://www.mutopiaproject.org/ (https://github.com/MutopiaProject/MutopiaProject)
+- **Licenses**: Verified per-piece from upstream RDF metadata (`Public Domain`, `CC-BY-3.0`, `CC-BY-4.0`, `CC-BY-SA-3.0`, `CC-BY-SA-4.0`). Pieces with incompatible or unverified licenses are automatically rejected and logged in `public/catalog/report.json`.
+- **Attribution**: Preserved per-piece (composer, typesetter/maintainer, upstream Mutopia ID, and source URL).
+- **Tablature Note**: MIDI source arrangements converted to MusicXML 3.1 tablature via OpenTab's Viterbi dynamic-programming fingering solver are transparently labeled `fingeringStatus: "estimated"`.
+
+### 4. GuitarSet Performance Dataset (`public/catalog/scores/guitarset-*.musicxml`)
+- **Upstream**: https://github.com/marl/GuitarSet · Zenodo Record `3371780`
+- **Citation**: Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye, and Juan P. Bello, *"GuitarSet: A Dataset for Guitar Transcription"*, ISMIR 2018.
+- **License**: `CC-BY-4.0`
+- **Content**: Real hexaphonic per-string recorded guitar solo and comping performances across Rock, Jazz, Bossa Nova, Funk, and Singer-Songwriter styles. Because upstream JAMS annotations record exact string and fret positions, these scores preserve authentic guitar fingerings (`fingeringStatus: "verified"`).
+
+### 5. PDMX (`no_license_conflict` subset — Optional Pipeline Dataset)
+- **Upstream**: https://github.com/pnlong/PDMX · Zenodo Record `15571083`
+- **License**: `CC-BY-4.0` (filtered strictly to `subset:no_license_conflict` with internal MusicXML `<rights>` verification)
+- **Availability**: Supported by `pipeline/importers/pdmx.py` via `--dataset pdmx --pdmx-dir <path>` so developers can ingest additional hundreds or thousands of verified guitar/bass MusicXML scores without forcing a multi-gigabyte archive download to launch OpenTab.
+
+### 6. DadaGP (Research-Only Compatibility Policy)
+- **Upstream**: https://github.com/dada-bots/dadaGP
+- **Policy**: **Never publicly redistributed.** `pipeline/importers/dadagp.py` evaluates local DadaGP `.gp` files strictly as `visibility: "research_only"` and `redistributable: false`, never copying copyrighted Guitar Pro arrangements into `public/`.

@@ -1,7 +1,10 @@
+import type { TonePresetId, VibratoPresetId } from '@/types/music';
+
 export type AppRoute =
   | 'home'
   | 'player'
   | 'library'
+  | 'song'
   | 'practice'
   | 'tools'
   | 'editor'
@@ -31,4 +34,7 @@ export interface UserPreferences {
   fretboardLabelMode: FretboardLabelMode;
   fretboardShowUpcoming: boolean;
   referencePitchHz: number;
+  soundFontId: string;
+  vibratoPreset: VibratoPresetId;
+  tonePreset: TonePresetId;
 }

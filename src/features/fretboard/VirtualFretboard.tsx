@@ -1,9 +1,35 @@
 import { FlipHorizontal2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  loadChordsDb,
+  lookupChordBySymbol,
+  positionToAbsoluteFrets,
+  type ChordsDbPayload,
+} from '@/services/chordsDbService';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import { midiToNoteName } from '@/utils/musicMath';
+
+const CHORD_OVERLAY_CHOICES = [
+  'none',
+  'C',
+  'G',
+  'D',
+  'A',
+  'E',
+  'F',
+  'Am',
+  'Em',
+  'Dm',
+  'Bm',
+  'Cmaj7',
+  'Am7',
+  'Dm7',
+  'G7',
+  'E7',
+  'Fmaj7',
+] as const;
 
 const INLAY_FRETS = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21, 24]);
 const DOUBLE_INLAY_FRETS = new Set([12, 24]);
@@ -52,6 +78,39 @@ export function VirtualFretboard() {
   const setFretboardOpen = useUiStore((s) => s.setFretboardOpen);
 
   const [scaleId, setScaleId] = useState('none');
+  const [chordSymbol, setChordSymbol] = useState<string>('none');
+  const [chordVoicingIdx, setChordVoicingIdx] = useState(0);
+  const [chordsDb, setChordsDb] = useState<ChordsDbPayload | null>(null);
+
+  useEffect(() => {
+    if (chordSymbol !== 'none' && !chordsDb) {
+      void loadChordsDb().then((payload) => {
+        if (payload) setChordsDb(payload);
+      });
+    }
+  }, [chordSymbol, chordsDb]);
+
+  const chordOverlayEntry = useMemo(
+    () => (chordSymbol === 'none' ? null : lookupChordBySymbol(chordsDb, chordSymbol)),
+    [chordsDb, chordSymbol],
+  );
+
+  const chordOverlayNotes = useMemo(() => {
+    if (!chordOverlayEntry || chordOverlayEntry.positions.length === 0) return [];
+    const pos = chordOverlayEntry.positions[chordVoicingIdx % chordOverlayEntry.positions.length]!;
+    const absFrets = positionToAbsoluteFrets(pos);
+    // chords-db frets are index 0 = Low E (6th string) .. index 5 = High E (1st string)
+    // VirtualFretboard rowIdx 0 = highest string, rowIdx stringCount - 1 = lowest string
+    const notes: Array<{ rowIdx: number; fret: number; finger: number }> = [];
+    absFrets.forEach((fret, lowToHighIdx) => {
+      if (fret < 0) return;
+      const rowIdx = 5 - lowToHighIdx;
+      if (rowIdx >= 0 && rowIdx < 6) {
+        notes.push({ rowIdx, fret, finger: pos.fingers[lowToHighIdx] ?? 0 });
+      }
+    });
+    return notes;
+  }, [chordOverlayEntry, chordVoicingIdx]);
 
   const activeTrack = useMemo(() => {
     if (!score) return null;
@@ -134,7 +193,7 @@ export function VirtualFretboard() {
       {/* Single-Row Ultra-Compact 34px Fretboard Header */}
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-1">
         <div className="flex min-w-0 items-center gap-2 text-[11px]">
-          <span className="font-medium text-[var(--text-primary)]">Fretboard</span>
+          <span className="hidden font-medium text-[var(--text-primary)] xl:inline">Fretboard</span>
           <span className="truncate font-mono text-[10.5px] text-[var(--text-muted)]">
             {activeTrack ? `${activeTrack.name} · ${activeTrack.tuningLabel}` : 'E Standard'}
             {capo > 0 ? ` · Capo ${capo}` : ''}
@@ -142,6 +201,37 @@ export function VirtualFretboard() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 text-[10.5px]">
+          <select
+            aria-label="Chord overlay"
+            data-testid="fretboard-chord-overlay"
+            value={chordSymbol}
+            onChange={(e) => {
+              setChordSymbol(e.target.value);
+              setChordVoicingIdx(0);
+            }}
+            className="h-6 min-w-[84px] rounded border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:outline-none cursor-pointer"
+          >
+            {CHORD_OVERLAY_CHOICES.map((ch) => (
+              <option key={ch} value={ch}>
+                {ch === 'none' ? 'No Chord' : `Chord: ${ch}`}
+              </option>
+            ))}
+          </select>
+
+          {chordOverlayEntry && chordOverlayEntry.positions.length > 1 && (
+            <button
+              type="button"
+              onClick={() =>
+                setChordVoicingIdx((i) => (i + 1) % chordOverlayEntry.positions.length)
+              }
+              title="Cycle alternative chord voicing from chords-db"
+              className="h-6 rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 font-mono text-[10px] font-medium text-[var(--accent)] cursor-pointer"
+            >
+              V{(chordVoicingIdx % chordOverlayEntry.positions.length) + 1}/
+              {chordOverlayEntry.positions.length}
+            </button>
+          )}
+
           <select
             aria-label="Scale overlay"
             value={scaleId}
@@ -397,6 +487,44 @@ export function VirtualFretboard() {
                   </g>
                 );
               });
+            })}
+
+          {/* Chord Voicing Overlay (tombatossals/chords-db MIT) */}
+          {stringCount === 6 &&
+            chordOverlayNotes.map((cnNote) => {
+              if (cnNote.fret > fretCount) return null;
+              const openMidi = tuningHighToLow[cnNote.rowIdx] ?? 40;
+              const midi = openMidi + capo + cnNote.fret;
+              const cx = fretCenterX(cnNote.fret);
+              const cy = topPad + cnNote.rowIdx * rowSpacing;
+              return (
+                <g key={`ch-${cnNote.rowIdx}-${cnNote.fret}`} data-testid={`fretboard-chord-note-${cnNote.rowIdx}-${cnNote.fret}`}>
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={7.5}
+                    fill={cnNote.fret === 0 ? 'var(--bg-surface)' : 'var(--warning)'}
+                    stroke="var(--warning)"
+                    strokeWidth={1.8}
+                    opacity={0.92}
+                  />
+                  <text
+                    x={cx}
+                    y={cy + 2.8}
+                    textAnchor="middle"
+                    fill={cnNote.fret === 0 ? 'var(--warning)' : '#111111'}
+                    fontSize={7.8}
+                    fontWeight={700}
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {labelMode === 'none'
+                      ? cnNote.finger > 0
+                        ? String(cnNote.finger)
+                        : String(cnNote.fret)
+                      : midiToNoteName(midi)}
+                  </text>
+                </g>
+              );
             })}
 
           {/* Upcoming Beat Preview Notes */}

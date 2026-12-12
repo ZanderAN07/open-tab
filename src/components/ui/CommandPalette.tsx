@@ -62,7 +62,15 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
       id: `song-${tab.id}`,
       group: 'Songs',
       label: tab.title,
-      meta: `${tab.artist} · ${tab.tuningLabel} · ${tab.tempo} BPM`,
+      meta: [
+        tab.composer && tab.composer !== tab.artist ? `${tab.artist} · ${tab.composer}` : tab.artist,
+        tab.genre,
+        tab.dataset,
+        tab.tuningLabel,
+        `${tab.tempo} BPM`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       icon: Music,
       run: () => {
         void selectTab(tab.id);

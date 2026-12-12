@@ -15,6 +15,9 @@ dist-ssr
 # Generated alphaTab runtime assets (copied by @coderline/alphatab-vite)
 public/font/
 public/soundfont/
+.pipeline-cache/
+__pycache__/
+.pytest_cache/
 
 # Test artifacts
 playwright-report/

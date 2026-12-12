@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
+import { useAudioStore } from '@/stores/audioStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { PRACTICE_STATUS_LABELS, usePracticeStore } from '@/stores/practiceStore';
@@ -58,6 +59,10 @@ export function TrackMixerPanel() {
 
   const activeTab = useLibraryStore((s) => s.tabs.find((t) => t.id === s.activeTabId));
   const updateTabMetadata = useLibraryStore((s) => s.updateTabMetadata);
+  const audioSourceMode = useAudioStore((s) => s.audioSourceMode);
+  const boundBackingTrack = useAudioStore((s) => s.boundBackingTrack);
+  const setAudioSourceMode = useAudioStore((s) => s.setAudioSourceMode);
+  const isOriginalOnly = audioSourceMode === 'original';
 
   const inspectorTab = useUiStore((s) => s.inspectorTab);
   const setInspectorTab = useUiStore((s) => s.setInspectorTab);
@@ -231,6 +236,38 @@ export function TrackMixerPanel() {
               />
             </div>
           </div>
+
+          {/* Honest Original Audio Notice */}
+          {isOriginalOnly && (
+            <div
+              data-testid="mixer-original-audio-notice"
+              className="border-b border-[var(--border-subtle)] bg-[var(--accent-soft)]/60 px-3.5 py-2 text-[11px]"
+            >
+              <p className="font-medium text-[var(--text-primary)]">Original Audio Active</p>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
+                Per-track Solo, Mute, Volume, and Transpose apply to Synth tracks, not stereo
+                original audio.
+              </p>
+              <div className="mt-1.5 flex items-center gap-2">
+                {boundBackingTrack && (
+                  <button
+                    type="button"
+                    onClick={() => setAudioSourceMode('mix')}
+                    className="font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    Switch to Mix
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setAudioSourceMode('synth')}
+                  className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
+                >
+                  Switch to Synth
+                </button>
+              </div>
+            </div>
+          )}
 
           {!score ? (
             <p className="py-10 text-center text-xs text-[var(--text-muted)]">
