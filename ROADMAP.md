@@ -26,6 +26,8 @@ OpenTab is built in deliberate, verified phases. Every delivered feature is real
 - [x] Guitar Utilities Suite: Real microphone Chromatic Tuner (YIN-style DSP), Precision Web Audio Lookahead Metronome (subdivisions, swing, accents, silent bars, auto BPM ramp), Chord & Scale Explorer with Web Audio playback, and interactive Circle of Fifths + Progression Builder
 - [x] Structured Tablature Editor with undo/redo, copy/paste measure, autosave draft recovery, direct playback in Player, and real `.gp` Guitar Pro export
 - [x] Global `Cmd/Ctrl + K` Command Palette, toast notifications, Settings & JSON backup export/import, and responsive 390px mobile layout
+- [x] Pro Audio Engine: Calibrated guitar vibrato presets (`Natural` default), live Web Audio Amp/3-Band EQ/Cabinet IR/Room Reverb tone chain, `Studio HQ · MuseScore General (SF3)` + custom `.sf2`/`.sf3` hot-swap, and Songsterr-style `Synth / Original / Mix` synchronized backing track playback
+- [x] Curated Book Study Mode: File-based `public/books/` curriculum architecture + `npm run books:sync` alphaTab verification, **Heavy Metal Rhythm Guitar — Vol. 2** (6 chapters, 32 original English `.gp` riffs & exercises), Book Catalog & Chapter Outline views, and slim Player `BookStudyStrip` with Lesson Notes, `Ramp → Target BPM`, mastery persistence, and Practice Dashboard logging
 
 ---
 

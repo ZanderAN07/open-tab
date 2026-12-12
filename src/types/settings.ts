@@ -4,6 +4,7 @@ export type AppRoute =
   | 'home'
   | 'player'
   | 'library'
+  | 'books'
   | 'song'
   | 'practice'
   | 'tools'

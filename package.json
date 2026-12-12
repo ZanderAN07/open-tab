@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "generate:samples": "node scripts/generate-samples.mjs",
     "catalog:import": "python3 -m pipeline.cli import --dataset all --limit 80",
-    "catalog:verify": "node scripts/verify-catalog.mjs"
+    "catalog:verify": "node scripts/verify-catalog.mjs",
+    "books:generate": "node scripts/generate-book-exercises.mjs",
+    "books:sync": "node scripts/sync-books.mjs"
   },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",

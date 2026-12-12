@@ -31,6 +31,9 @@ const HomePage = lazy(() =>
 const LibraryPage = lazy(() =>
   import('@/features/library/LibraryPage').then((m) => ({ default: m.LibraryPage })),
 );
+const BooksPage = lazy(() =>
+  import('@/features/books/BooksPage').then((m) => ({ default: m.BooksPage })),
+);
 const PracticePage = lazy(() =>
   import('@/features/practice/PracticePage').then((m) => ({ default: m.PracticePage })),
 );
@@ -262,6 +265,7 @@ export function App() {
           <Suspense fallback={<RouteLoadingFallback />}>
             {route === 'home' && <HomePage onOpenImportPicker={openImportPicker} />}
             {route === 'library' && <LibraryPage onOpenImportPicker={openImportPicker} />}
+            {route === 'books' && <BooksPage />}
             {route === 'song' && <SongDetailPage />}
             {route === 'practice' && <PracticePage />}
             {route === 'tools' && <ToolsPage />}

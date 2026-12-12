@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   BarChart3,
+  BookOpen,
   FileEdit,
   Guitar,
   Home,
@@ -82,6 +83,7 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
       { id: 'nav-home', group: 'Navigate', label: 'Go to Home', icon: Home, run: () => setRoute('home') },
       { id: 'nav-player', group: 'Navigate', label: 'Go to Tab Player', icon: Play, run: () => setRoute('player') },
       { id: 'nav-library', group: 'Navigate', label: 'Go to Library & Search', icon: Library, run: () => setRoute('library') },
+      { id: 'nav-books', group: 'Navigate', label: 'Go to Study Books', icon: BookOpen, run: () => setRoute('books') },
       { id: 'nav-practice', group: 'Navigate', label: 'Go to Practice Dashboard & Planner', icon: BarChart3, run: () => setRoute('practice') },
       { id: 'nav-tools', group: 'Navigate', label: 'Open Tuner, Metronome & Theory Tools', icon: Wrench, run: () => setRoute('tools') },
       { id: 'nav-editor', group: 'Navigate', label: 'Open Tablature Editor', icon: FileEdit, run: () => setRoute('editor') },

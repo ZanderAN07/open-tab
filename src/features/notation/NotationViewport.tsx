@@ -10,9 +10,11 @@ import {
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
+import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
 import { AudioSourceControl } from '@/features/player/AudioSourceControl';
 import { useAudioStore } from '@/stores/audioStore';
+import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -85,6 +87,9 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
       handlers: {
         onScoreLoaded: (loadedScore, renderedTracks) => {
           const currentTabId = useLibraryStore.getState().activeTabId ?? '';
+          if (!currentTabId.startsWith('book:')) {
+            useBookStore.getState().clearActiveStudy();
+          }
           usePlayerStore.getState().handleScoreLoaded(loadedScore, renderedTracks, currentTabId);
           void useAudioStore
             .getState()
@@ -160,6 +165,9 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
       aria-label="Interactive tablature workspace"
       className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)]"
     >
+      {/* Slim Contextual Book Study Strip (visible only when studying a Book exercise) */}
+      <BookStudyStrip />
+
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
         <div className="flex min-w-0 items-center gap-1.5">

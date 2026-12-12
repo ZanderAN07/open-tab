@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-12T23:34:57.288Z",
+  "books": [
+    {
+      "id": "heavy-metal-rhythm-2",
+      "title": "Heavy Metal Rhythm Guitar — Vol. 2",
+      "subtitle": "Riff & Technique Workbook (Chapters 7–12)",
+      "author": "OpenTab Curated Curriculum",
+      "description": "A structured 6-chapter rhythm guitar study program progressing from movable barre shapes and major/minor rock harmony to 16th-note gallops, CAGED voicings, pinch harmonics, dissonant dyads, triplets, odd meters, and Drop D tuning.",
+      "difficulty": "Intermediate – Advanced",
+      "language": "en",
+      "coverUrl": "books/heavy-metal-rhythm-2/cover.svg",
+      "bookUrl": "books/heavy-metal-rhythm-2/book.json",
+      "chapterCount": 6,
+      "exerciseCount": 32,
+      "tags": [
+        "Heavy Metal",
+        "Rhythm Guitar",
+        "Barre Chords",
+        "16th Notes",
+        "Drop D",
+        "Harmony"
+      ]
+    }
+  ]
+}

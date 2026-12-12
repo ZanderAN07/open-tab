@@ -344,4 +344,68 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('curated Book Study Mode: browses Heavy Metal Rhythm Vol. 2 (no user upload UI), plays exercises in Player, steps Next, toggles Lesson Notes, and persists mastery', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+
+    // 1. Navigate to curated Study Books page and confirm zero user upload/import book buttons
+    await page.getByTestId('nav-books').click();
+    await expect(page.getByTestId('books-page')).toBeVisible();
+    await expect(page.getByTestId('books-page')).toContainText('Heavy Metal Rhythm Guitar — Vol. 2');
+    await expect(page.getByTestId('books-page')).not.toContainText(/import book|upload book/i);
+
+    // 2. Open book outline -> verify Chapters 7–12 and filter by technique
+    await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
+    await expect(page.getByTestId('book-outline-view')).toBeVisible();
+    await expect(page.getByTestId('book-chapter-ch07')).toBeVisible();
+    await expect(page.getByTestId('book-chapter-ch12')).toBeVisible();
+    await expect(page.getByTestId('book-outline-view')).toContainText('0 / 32 Mastered');
+
+    await page.getByTestId('book-technique-filter').selectOption('Drop D');
+    await expect(page.getByTestId('book-chapter-ch11')).toBeVisible();
+    await expect(page.getByTestId('book-chapter-ch07')).toHaveCount(0);
+    await page.getByTestId('book-technique-filter').selectOption('all');
+
+    // 3. Launch Exercise 1 in the real alphaTab Player
+    await page.getByTestId('book-exercise-row-ch07-01-e-shape-major-minor-barre').click();
+    await expect(page.getByTestId('book-study-strip')).toBeVisible();
+    await expect(page.getByTestId('book-strip-counter')).toHaveText('1 / 32');
+    await expect(page.getByTestId('current-song-title')).toContainText('E-Shape Major');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 4. Toggle Lesson Notes drawer & verify English focus + tips + Ramp to Target BPM
+    await page.getByTestId('book-notes-toggle').click();
+    await expect(page.getByTestId('book-notes-drawer')).toBeVisible();
+    await expect(page.getByTestId('book-notes-drawer')).toContainText('Focus:');
+    await page.getByTestId('book-ramp-bpm-btn').click();
+    await expect(page.getByTestId('book-ramp-bpm-btn')).toContainText('Stop Ramp');
+    await page.getByTestId('book-ramp-bpm-btn').click();
+
+    // 5. Mark Mastered & step to Next Exercise (2 / 32)
+    await page.getByTestId('book-mastery-select').selectOption('mastered');
+    await page.getByTestId('book-next-exercise').click();
+    await expect(page.getByTestId('book-strip-counter')).toHaveText('2 / 32');
+    await expect(page.getByTestId('current-song-title')).toContainText('A-Shape');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 6. Reload browser -> verify mastery progress (1 / 32 Mastered) persists cleanly
+    await page.waitForTimeout(150);
+    await page.reload();
+    await page.getByTestId('nav-books').click();
+    await expect(page.getByTestId('books-page')).toBeVisible();
+    await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
+    await expect(page.getByTestId('book-outline-view')).toContainText('1 / 32 Mastered');
+
+    expect(pageErrors).toEqual([]);
+  });
 });

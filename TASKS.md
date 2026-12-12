@@ -31,6 +31,13 @@ Tracks concrete increments across Phase 1 & Phase 2 Studio Upgrade. Nothing is m
 - [x] **Split Storage & Caching**: `public/catalog/index.json` + lazy-fetched `public/catalog/scores/*.musicxml` + 24-entry LRU cache + IndexedDB offline caching
 - [x] **Discovery, Song Detail & Library Management UI**: Spotify-inspired Home Discovery, Library search suggestions / multi-facet filtering / pagination / Datasets & Imports management view, and dedicated Song Detail page with verified vs estimated badges, download gating, offline cache, and full provenance
 
+## Phase 2.6 — Pro Audio Engine & Curated Book Study Mode
+- [x] **Pro Audio Engine Upgrade**: Calibrated natural guitar vibrato (`settings.player.vibrato`), live Web Audio Amp/3-Band EQ/Cabinet IR/Room Reverb tone chain (`GuitarToneChain`), `MuseScore_General.sf3` (MIT) + IndexedDB caching + custom `.sf2`/`.sf3` hot-swap, and `Synth / Original / Mix` backing track playback with per-song Sync Offset calibration and CC0 Original Audio Demo
+- [x] **Curated Book Study Mode (`public/books/`)**:
+  - Maintainer-only file-based book content architecture (`public/books/catalog.json`, `book.json`, `cover.svg`, `exercises/*.gp`) with `npm run books:sync` alphaTab `ScoreLoader` verification and natural numeric sorting
+  - **Heavy Metal Rhythm Guitar — Vol. 2** (English edition): 6 chapters (Chapters 7–12) and 32 original CC0 `.gp` exercises/riffs/etudes covering barre chords, major/minor rock progressions, 16th-note rhythms & CAGED shapes, pinch harmonics, dyads, 12/8 triplets, odd meters, and Drop D tuning (100% alphaTab round-trip verified)
+  - User-facing **Books** navigation (`NavRail`, `MobileBottomNav`, `Cmd/Ctrl+K`), Catalog & collapsible Chapter Outline views (zero user book upload UI), and slim Player **`BookStudyStrip`** with Prev/Next navigation, collapsible Lesson Notes drawer, 1-click `Ramp → Target BPM` trainer launch, inline mastery/best-BPM persistence, and Practice Dashboard logging
+
 ## Remaining / Deferred to Phase 3 & Phase 4 (Honestly Not Built Yet)
 - [ ] Optional audio recording workspace with waveform playback & latency-calibrated monophonic timing/pitch comparison
 - [ ] FastAPI + PostgreSQL + SQLAlchemy community backend, Auth, S3 storage, moderation & version control

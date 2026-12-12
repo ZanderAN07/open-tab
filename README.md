@@ -6,6 +6,11 @@
 
 ## Core Capabilities
 
+- **Curated Study Books Mode (`public/books/`)**:
+  - Maintainer-curated structured guitar workbooks (no user upload clutter) with chapters, playable `.gp` exercises/riffs/etudes, editorial covers, technique/mastery filtering, and persisted progress (`localStorage`)
+  - Includes **"Heavy Metal Rhythm Guitar — Vol. 2"** (English edition, 6 chapters: Chapters 7–12, 32 original CC0 `.gp` exercises covering barre chords, major/minor rock harmony, 16th-note gallops, CAGED voicings, pinch harmonics, dissonant dyads, 12/8 triplets, odd meters, and Drop D tuning)
+  - Opens directly in the real alphaTab Player with a slim collapsible **Book Study Strip** (`Book › Chapter › N / 32`, Prev/Next exercise steppers, collapsible Lesson Focus & Tips drawer, 1-click **Ramp → Target BPM** speed trainer integration, inline mastery tracking, and Practice Dashboard session logging)
+  - Maintainer sync tooling: `npm run books:sync` validates every `.gp`/`.gp5`/`.gpx`/`.musicxml` file under `public/books/*/exercises/` through `@coderline/alphatab` and regenerates `public/books/catalog.json` with natural numeric ordering
 - **Studio Audio Engine, Realistic Guitar Vibrato, Amp/Cab Tone Chain & Original Audio Sync**:
   - **Calibrated Guitar Vibrato**: Replaces alphaTab's aggressive organ-like default wobble with natural guitarist phrasing (`Natural` default: ~4.6–5.5 Hz, 20–38 cents), plus `Off`, `Subtle`, and `Expressive` presets re-synthesized live without losing position
   - **Real Web Audio Amp & Cabinet IR Tone Chain**: Routes alphaTab's live Web Audio output through asymmetric tube soft-clipping (`WaveShaperNode` 4× oversampled), 3-band EQ (`BiquadFilterNode`), synthesized stereo Guitar Cabinet Impulse Responses (`ConvolverNode`: `1×12 Clean`, `2×12 Warm`, `4×12 Rock`, `Acoustic Body` removing harsh GM fizz), stereo Studio Room Reverb, and a protective Dynamics Limiter (`Direct / Bypass`, `Studio Clean`, `Warm Tube`, `Rock Cabinet`, `Acoustic Room` + live Fine-Tune sliders)
@@ -76,6 +81,8 @@ npm run test:e2e                                # Playwright Chromium E2E tests 
 python3 -m pytest pipeline/tests/test_pipeline.py -v  # Python dataset pipeline & DP tab converter tests
 npm run catalog:import                          # Incrementally import/refresh Mutopia, GuitarSet & chords-db
 npm run catalog:verify                          # Verify every catalog score parses cleanly in alphaTab
+npm run books:sync                              # Validate public/books/*/exercises/* via alphaTab & sync catalog.json
+npm run books:generate                          # Regenerate original CC0 study workbook .gp exercises
 ```
 
 #### Optional Large-Scale PDMX / DadaGP Local Commands

@@ -1,0 +1,866 @@
+{
+  "id": "heavy-metal-rhythm-2",
+  "title": "Heavy Metal Rhythm Guitar — Vol. 2",
+  "subtitle": "Riff & Technique Workbook (Chapters 7–12)",
+  "author": "OpenTab Curated Curriculum",
+  "description": "A structured 6-chapter rhythm guitar study program progressing from movable barre shapes and major/minor rock harmony to 16th-note gallops, CAGED voicings, pinch harmonics, dissonant dyads, triplets, odd meters, and Drop D tuning.",
+  "difficulty": "Intermediate – Advanced",
+  "language": "en",
+  "license": "CC0-1.0 (Original OpenTab Study Exercises)",
+  "coverUrl": "books/heavy-metal-rhythm-2/cover.svg",
+  "chapterCount": 6,
+  "exerciseCount": 32,
+  "tags": [
+    "Heavy Metal",
+    "Rhythm Guitar",
+    "Barre Chords",
+    "16th Notes",
+    "Drop D",
+    "Harmony"
+  ],
+  "updatedAt": "2026-12-12T23:34:57.287Z",
+  "chapters": [
+    {
+      "id": "ch07",
+      "number": 7,
+      "title": "Chapter 7 — Barre Chords & Riffs",
+      "summary": "Master movable 6th- and 5th-string barre shapes, tight alternate strumming, syncopated rests, harmonic chugs, and classic four-bar riff structures.",
+      "exercises": [
+        {
+          "id": "ch07-01-e-shape-major-minor-barre",
+          "order": 1,
+          "title": "E-Shape Major & Minor Barre Chords",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Barre Chords",
+            "6th-String Root"
+          ],
+          "focus": "Keep your index finger rolled slightly onto its bony side right behind the fret wire to ring all six strings cleanly.",
+          "tips": [
+            "Press major (middle finger on G string) and lift cleanly to minor without shifting your index anchor.",
+            "Release grip tension slightly during position shifts from fret 1 (F) to fret 3 (G) and fret 5 (A)."
+          ],
+          "fileName": "ch07-01-e-shape-major-minor-barre.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-01-e-shape-major-minor-barre.gp",
+          "fileSize": 4401
+        },
+        {
+          "id": "ch07-02-a-shape-barre-shifts",
+          "order": 2,
+          "title": "A-Shape Major & Minor Barre Shifts",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Barre Chords",
+            "5th-String Root"
+          ],
+          "focus": "Touch the low E string lightly with the tip of your index finger to mute it automatically on 5th-string root shapes.",
+          "tips": [
+            "For A-shape major, flatten the ring finger across strings 4, 3, and 2 while keeping the high E muted or open.",
+            "Practice switching smoothly between C major, C minor, D major, and B minor across frets 2–5."
+          ],
+          "fileName": "ch07-02-a-shape-barre-shifts.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-02-a-shape-barre-shifts.gp",
+          "fileSize": 4186
+        },
+        {
+          "id": "ch07-03-alternate-strumming-syncopation",
+          "order": 3,
+          "title": "Alternate Strumming, Syncopation & Rests",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Alternate Strumming",
+            "Syncopation",
+            "Rests"
+          ],
+          "focus": "Keep your strumming hand moving in a steady down-up eighth-note pendulum—even over rests and tied syncopations.",
+          "tips": [
+            "Strike offbeat \"&\" anticipations with crisp upstrokes to maintain groove consistency.",
+            "Silence rests immediately by relaxing fretting pressure and resting the picking palm on the bridge."
+          ],
+          "fileName": "ch07-03-alternate-strumming-syncopation.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-03-alternate-strumming-syncopation.gp",
+          "fileSize": 4287
+        },
+        {
+          "id": "ch07-04-muted-harmonics-groove",
+          "order": 4,
+          "title": "Palm-Muted Chugs & Natural Harmonics",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 118,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Palm Muting",
+            "Natural Harmonics"
+          ],
+          "focus": "Contrast tight, percussive bridge palm mutes with bright, bell-like natural harmonics at frets 5, 7, and 12.",
+          "tips": [
+            "Touch the string lightly directly over the metal fret wire (not behind it) and lift immediately after picking.",
+            "Keep palm-muted low E eighth notes uniform in volume so the harmonic chimes cut cleanly above the groove."
+          ],
+          "fileName": "ch07-04-muted-harmonics-groove.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-04-muted-harmonics-groove.gp",
+          "fileSize": 4293
+        },
+        {
+          "id": "ch07-05-riff-forms-aaaa-abac-aaab",
+          "order": 5,
+          "title": "Metal Riff Forms: AAAA, ABAB, ABAC & AAAB",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 122,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Riff Forms",
+            "Power Chords",
+            "Palm Muting"
+          ],
+          "focus": "Hear how metal songwriters build tension across four-bar phrases by repeating motif A three times before a turnaround B.",
+          "tips": [
+            "Notice how bars 1–3 establish an AAAB rhythmic hook while bar 4 resolves with a chromatic turnaround.",
+            "Accent the unmuted power chords strongly against the muted low-string pedal."
+          ],
+          "fileName": "ch07-05-riff-forms-aaaa-abac-aaab.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-05-riff-forms-aaaa-abac-aaab.gp",
+          "fileSize": 4354
+        },
+        {
+          "id": "ch07-06-iron-horizon-etude",
+          "order": 6,
+          "title": "Iron Horizon — Chapter 7 Study Etude",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 126,
+          "recommendedStartBpm": 90,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Barre Chords",
+            "Syncopation",
+            "Natural Harmonics",
+            "Palm Muting"
+          ],
+          "focus": "Combine E/A barre chords, syncopated rests, harmonic fills, and AAAB riff architecture into one cohesive rock study.",
+          "tips": [
+            "Start at 75% tempo (95 BPM) using the Ramp to Target BPM button until every chord transition is silent and crisp.",
+            "Lock the bar 4 and bar 8 turnarounds tightly with the bass line."
+          ],
+          "fileName": "ch07-06-iron-horizon-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch07-06-iron-horizon-etude.gp",
+          "fileSize": 5903
+        }
+      ]
+    },
+    {
+      "id": "ch08",
+      "number": 8,
+      "title": "Chapter 8 — Chord Theory & Major Progressions",
+      "summary": "Apply major-scale diatonic triads, key transposition, bVII rock hooks, sus/add9 voicings, slash inversions, and half-time feels.",
+      "exercises": [
+        {
+          "id": "ch08-01-diatonic-major-triads",
+          "order": 1,
+          "title": "Diatonic Triads Across the Major Scale",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Chord Theory",
+            "Diatonic Harmony"
+          ],
+          "focus": "Internalize the universal major-key chord formula: I – ii – iii – IV – V – vi – vii° (played here in G major).",
+          "tips": [
+            "Name each Roman numeral aloud as you play (G, Am, Bm, C, D, Em, F#dim, G).",
+            "Listen to how the minor ii, iii, and vi chords provide contrast against the bright I, IV, and V triads."
+          ],
+          "fileName": "ch08-01-diatonic-major-triads.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-01-diatonic-major-triads.gp",
+          "fileSize": 3732
+        },
+        {
+          "id": "ch08-02-e-major-rock-progressions",
+          "order": 2,
+          "title": "E Major Progressions & Transposition",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 110,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Major Progressions",
+            "Transposition"
+          ],
+          "focus": "Play a classic I–V–vi–IV arena progression in E major (bars 1–2), then transpose the exact interval pattern up to G major (bars 3–4).",
+          "tips": [
+            "Track the fretboard geometry (root → down a string +2 frets for V, +2 more for vi) rather than memorizing isolated fret numbers.",
+            "Keep your eighth-note down-strums even and driving."
+          ],
+          "fileName": "ch08-02-e-major-rock-progressions.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-02-e-major-rock-progressions.gp",
+          "fileSize": 4970
+        },
+        {
+          "id": "ch08-03-flat-seven-rock-riff",
+          "order": 3,
+          "title": "The bVII Mixolydian Rock Chord Movement",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 124,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "bVII Chord",
+            "Power Chords",
+            "Palm Muting"
+          ],
+          "focus": "Use the borrowed bVII chord (D in E major, G in A major) to give major-key riffs an unmistakable hard-rock anthem punch.",
+          "tips": [
+            "Hear the signature I – bVII – IV – I rock cadence (E – D – A – E) powering bars 1–2.",
+            "Dig in with firm downstrokes on the chord hits and mute the open pedal notes tightly."
+          ],
+          "fileName": "ch08-03-flat-seven-rock-riff.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-03-flat-seven-rock-riff.gp",
+          "fileSize": 4364
+        },
+        {
+          "id": "ch08-04-sus-and-add9-voicings",
+          "order": 4,
+          "title": "Suspended (Sus2 / Sus4) & Add9 Colors",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 102,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Sus Chords",
+            "Add9",
+            "Arpeggio"
+          ],
+          "focus": "Create soaring clean intros and power-ballad bridges by moving one melody finger across sus2, major, sus4, and add9 shapes.",
+          "tips": [
+            "Let every string ring cleanly without muting adjacent high strings with the undersides of your fingers.",
+            "Notice how Dsus2 → D → Dsus4 → D and Cadd9 → G create melodic motion inside static harmony."
+          ],
+          "fileName": "ch08-04-sus-and-add9-voicings.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-04-sus-and-add9-voicings.gp",
+          "fileSize": 3699
+        },
+        {
+          "id": "ch08-05-slash-chords-common-tones",
+          "order": 5,
+          "title": "Slash Chords, Inversions & Common-Tone Pedals",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Slash Chords",
+            "Pedal Tone"
+          ],
+          "focus": "Walk the bass line smoothly stepwise (G → D/F# → Em7 → C/E → D/F#) while holding upper chord tones stationary.",
+          "tips": [
+            "Keep your ring finger planted on the 3rd fret of the B string (D note) as a common-tone anchor across bars 1–2.",
+            "Listen for the cinematic descending bass line created by first-inversion slash chords."
+          ],
+          "fileName": "ch08-05-slash-chords-common-tones.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-05-slash-chords-common-tones.gp",
+          "fileSize": 4181
+        },
+        {
+          "id": "ch08-06-solar-anthem-etude",
+          "order": 6,
+          "title": "Solar Anthem — Chapter 8 Half-Time & 16th-Note Etude",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Half-Time Feel",
+            "Major Progressions",
+            "Slash Chords",
+            "16th-Note Syncopation"
+          ],
+          "focus": "Blend major-key bVII harmony, slash bass movement, and a dramatic half-time breakdown with crisp 16th-note pickups.",
+          "tips": [
+            "Count \"1-e-&-a\" cleanly on the 16th-note pickups in bars 2 and 6 so you never rush into the downbeat.",
+            "Let the half-time slash chords in bars 5–6 breathe with full sustain."
+          ],
+          "fileName": "ch08-06-solar-anthem-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch08-06-solar-anthem-etude.gp",
+          "fileSize": 5610
+        }
+      ]
+    },
+    {
+      "id": "ch09",
+      "number": 9,
+      "title": "Chapter 9 — Minor Chord Progressions",
+      "summary": "Command natural minor progressions, modal interchange (major V/IV/I), dark bV tritone and bII Phrygian colors, 16th-note gallops, and extended power chords.",
+      "exercises": [
+        {
+          "id": "ch09-01-natural-minor-diatonic-chords",
+          "order": 1,
+          "title": "Natural Minor Diatonic Harmony (E Minor)",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Minor Harmony",
+            "Power Chords"
+          ],
+          "focus": "Master the classic heavy metal i – bVI – bVII – i progression (Em – C – D – Em) and its natural minor relatives (G, Am, Bm).",
+          "tips": [
+            "Keep your fretting hand relaxed in open and 2nd–7th position as you outline i – bVII – bVI – bVII.",
+            "Listen to how bVI → bVII → i creates an epic, driving metal resolution."
+          ],
+          "fileName": "ch09-01-natural-minor-diatonic-chords.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-01-natural-minor-diatonic-chords.gp",
+          "fileSize": 3901
+        },
+        {
+          "id": "ch09-02-transposing-minor-riffs",
+          "order": 2,
+          "title": "Movable Minor Riffs & Key Transposition",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 120,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Transposition",
+            "Palm Muting",
+            "Minor Harmony"
+          ],
+          "focus": "Play the same minor riff motif in A minor (bars 1–2) and transpose it cleanly down to G minor (bars 3–4) using movable 6th-string positions.",
+          "tips": [
+            "Shift your palm-muting point slightly toward the saddle when fretting higher on the neck to preserve tight low-end chunk.",
+            "Use your pinky for the b3 and 4th scale tones so your index never leaves the root fret."
+          ],
+          "fileName": "ch09-02-transposing-minor-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-02-transposing-minor-riffs.gp",
+          "fileSize": 4359
+        },
+        {
+          "id": "ch09-03-borrowed-major-v-iv-i",
+          "order": 3,
+          "title": "Borrowed Major V, IV & Picardy I in Minor",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Modal Interchange",
+            "Harmonic Minor"
+          ],
+          "focus": "Inject neoclassical drama with the harmonic-minor major V (B major in Em) and Dorian major IV (A major in Em).",
+          "tips": [
+            "Hear the raised 7th (D# on fret 4 of the B string in B major) pulling irresistibly back to E minor.",
+            "Bar 4 resolves on a Picardy major I (E major) for a classic dramatic cadence."
+          ],
+          "fileName": "ch09-03-borrowed-major-v-iv-i.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-03-borrowed-major-v-iv-i.gp",
+          "fileSize": 4219
+        },
+        {
+          "id": "ch09-04-tritone-b5-phrygian-b2",
+          "order": 4,
+          "title": "Tritone (bV) & Phrygian (bII) Metal Colors",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 132,
+          "recommendedStartBpm": 90,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "bII Phrygian",
+            "bV Tritone",
+            "Palm Muting"
+          ],
+          "focus": "Harness the two darkest intervals in heavy metal: the Phrygian bII (F5 over E) and the menacing bV tritone (Bb5 over E).",
+          "tips": [
+            "Keep index finger poised over fret 1 so the 0 → 1 Phrygian half-step crunch snaps instantly.",
+            "Strike the Bb5 (fret 6 on low E) with aggressive downstrokes to spotlight the tritone tension."
+          ],
+          "fileName": "ch09-04-tritone-b5-phrygian-b2.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-04-tritone-b5-phrygian-b2.gp",
+          "fileSize": 4335
+        },
+        {
+          "id": "ch09-05-sixteenth-gallops-extended-power",
+          "order": 5,
+          "title": "16th-Note Gallop Patterns & Extended Power Chords",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 136,
+          "recommendedStartBpm": 95,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "16th-Note Gallop",
+            "Extended Power Chords",
+            "Palm Muting"
+          ],
+          "focus": "Lock into the iconic metal gallop (eighth + two sixteenths: down – down-up) and thicken power chords with added low 5ths.",
+          "tips": [
+            "Use a light, wrist-driven down–down-up picking motion—never tense your forearm on gallops.",
+            "Extended inverted power chords (like 3-3-5 or 5-5-7 across strings 6-5-4) add massive bottom-end weight."
+          ],
+          "fileName": "ch09-05-sixteenth-gallops-extended-power.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-05-sixteenth-gallops-extended-power.gp",
+          "fileSize": 4888
+        },
+        {
+          "id": "ch09-06-obsidian-pulse-etude",
+          "order": 6,
+          "title": "Obsidian Pulse — Chapter 9 Minor Study Etude",
+          "type": "etude",
+          "difficulty": "Advanced",
+          "targetBpm": 134,
+          "recommendedStartBpm": 95,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "bII Phrygian",
+            "bV Tritone",
+            "16th-Note Gallop",
+            "Minor Harmony"
+          ],
+          "focus": "Drive an aggressive minor-key metal etude uniting gallops, Phrygian bII, tritone bV, and harmonic-minor major V.",
+          "tips": [
+            "Use Measure Loop on bars 1–4 first to lock your gallop wrist mechanics before pushing past 115 BPM.",
+            "Emphasize the dramatic B major (V) lift in bar 7 before returning to E5."
+          ],
+          "fileName": "ch09-06-obsidian-pulse-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch09-06-obsidian-pulse-etude.gp",
+          "fileSize": 6155
+        }
+      ]
+    },
+    {
+      "id": "ch10",
+      "number": 10,
+      "title": "Chapter 10 — 16th-Note Rhythms & CAGED Barre Shapes",
+      "summary": "Build razor-sharp 16th-note subdivisions, downpicked accents, connected D/G/C barre shapes, riff pinch harmonics, 7th/9th grooves, and odd meters.",
+      "exercises": [
+        {
+          "id": "ch10-01-sixteenth-offbeat-accents",
+          "order": 1,
+          "title": "16th-Note Offbeat Accents & Subdivisions",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "16th-Note Syncopation",
+            "Accents",
+            "Palm Muting"
+          ],
+          "focus": "Develop surgical right-hand control by accenting the \"e\" and \"a\" 16th-note subdivisions against muted low-string pulses.",
+          "tips": [
+            "Use strict alternate picking (D-U-D-U) on every 16th group so accented upstrokes fall naturally on \"e\" and \"a\".",
+            "Practice with the Metronome enabled and subdivide mentally: 1-e-&-a, 2-e-&-a."
+          ],
+          "fileName": "ch10-01-sixteenth-offbeat-accents.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-01-sixteenth-offbeat-accents.gp",
+          "fileSize": 4597
+        },
+        {
+          "id": "ch10-02-downpicked-sixteenths-thrash",
+          "order": 2,
+          "title": "Downpicked 16ths & Accented Thrash Picking",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Downpicking",
+            "Palm Muting",
+            "Accents"
+          ],
+          "focus": "Build stamina and uniform aggressive attack using tight all-downstroke picking on muted thrash bursts.",
+          "tips": [
+            "Angle the pick slightly (~20°) toward the neck so it glides off the wound low E string without catching.",
+            "Start at 80 BPM and only bump speed when your picking wrist stays completely loose."
+          ],
+          "fileName": "ch10-02-downpicked-sixteenths-thrash.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-02-downpicked-sixteenths-thrash.gp",
+          "fileSize": 4701
+        },
+        {
+          "id": "ch10-03-caged-d-g-c-barre-shapes",
+          "order": 3,
+          "title": "CAGED D-, G-, and C-Form Barre Shapes Connected",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "CAGED Barre",
+            "Chord Voicings"
+          ],
+          "focus": "Unlock the entire fretboard by playing the same G major chord across all five CAGED positions—focusing on the tricky C, G, and D forms.",
+          "tips": [
+            "Connect G major smoothly: E-form (fret 3) → D-form (fret 5) → C-form (fret 7) → A-form (fret 10) → G-form partial (fret 12).",
+            "Use partial top-4-string voicings on G-form and D-form shapes for clean studio rhythm parts."
+          ],
+          "fileName": "ch10-03-caged-d-g-c-barre-shapes.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-03-caged-d-g-c-barre-shapes.gp",
+          "fileSize": 3591
+        },
+        {
+          "id": "ch10-04-pinch-harmonics-in-riffs",
+          "order": 4,
+          "title": "Pinch & Artificial Harmonics in Heavy Riffs",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 124,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Pinch Harmonics",
+            "Palm Muting",
+            "Vibrato"
+          ],
+          "focus": "Choke up on the pick so the side of your picking thumb brushes the string immediately after the attack to make single-note accents scream.",
+          "tips": [
+            "Switch to your bridge pickup and try the Rock Cabinet tone preset to make pinch harmonics jump out effortlessly.",
+            "Add subtle wide vibrato right after each pinch harmonic on frets 3, 5, and 7."
+          ],
+          "fileName": "ch10-04-pinch-harmonics-in-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-04-pinch-harmonics-in-riffs.gp",
+          "fileSize": 4218
+        },
+        {
+          "id": "ch10-05-seventh-ninth-funk-metal",
+          "order": 5,
+          "title": "Dominant 7th, 9th & 7#9 Funk-Metal Grooves",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 114,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "7th & 9th Chords",
+            "Syncopation"
+          ],
+          "focus": "Add funky swagger to heavy grooves using E7#9 (the classic Hendrix/funk-metal chord), A9, and B9 with snappy left-hand muting.",
+          "tips": [
+            "Release fretting pressure immediately after each chord stab to create percussive funk-metal space.",
+            "Slide into the E9 / A9 chords from one fret below for extra rhythmic snap."
+          ],
+          "fileName": "ch10-05-seventh-ninth-funk-metal.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-05-seventh-ninth-funk-metal.gp",
+          "fileSize": 4545
+        },
+        {
+          "id": "ch10-06-voltage-drive-etude",
+          "order": 6,
+          "title": "Voltage Drive — Chapter 10 Odd Meter (7/8 & 5/4) Etude",
+          "type": "etude",
+          "difficulty": "Advanced",
+          "targetBpm": 126,
+          "recommendedStartBpm": 90,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Odd Meter",
+            "16th-Note Syncopation",
+            "Pinch Harmonics",
+            "7th & 9th Chords"
+          ],
+          "focus": "Stay locked inside asymmetrical progressive metal meters: group 7/8 as (2+2+3) and 5/4 as (3+2) without losing the pocket.",
+          "tips": [
+            "Count bars 1–4 as \"1-2, 1-2, 1-2-3\" in 7/8 time.",
+            "In bars 5–6 (5/4 time), lean into the heavy 3+2 pulse before resolving back to 4/4."
+          ],
+          "fileName": "ch10-06-voltage-drive-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch10-06-voltage-drive-etude.gp",
+          "fileSize": 5807
+        }
+      ]
+    },
+    {
+      "id": "ch11",
+      "number": 11,
+      "title": "Chapter 11 — Dyads, Triplets & Drop D",
+      "summary": "Cut through dense mixes with two-note dyads and dissonant 2nds, master 8th/quarter triplets and 12/8 shuffles, and unleash Drop D and Eb Standard riffs.",
+      "exercises": [
+        {
+          "id": "ch11-01-double-stop-dyads-thirds-fourths",
+          "order": 1,
+          "title": "Double-Stop Dyads: Thirds, Fourths & Fifths",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Dyads",
+            "Double Stops"
+          ],
+          "focus": "Replace full chords with punchy two-note fourths and thirds on strings 4 and 3 so high-gain distortion stays crystal clear.",
+          "tips": [
+            "Use a rolling index-finger mini-barre on inverted fourths (same fret on D and G strings) for instant classic rock bite.",
+            "Mute the surrounding strings with your fretting fingertips so only the two target notes sound."
+          ],
+          "fileName": "ch11-01-double-stop-dyads-thirds-fourths.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-01-double-stop-dyads-thirds-fourths.gp",
+          "fileSize": 4027
+        },
+        {
+          "id": "ch11-02-major-minor-second-dissonance",
+          "order": 2,
+          "title": "Major & Minor 2nd Dyads for Modern Metal Tension",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 122,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Dissonant Dyads",
+            "Palm Muting"
+          ],
+          "focus": "Create crushing modern-metal harmonic tension by ringing adjacent half-step (minor 2nd) and whole-step (major 2nd) intervals together.",
+          "tips": [
+            "Keep your wrist low to comfortably reach the 4-fret stretch on minor-2nd dyads like (7.5 3.4) or (6.5 2.4).",
+            "Balance both notes equally so the acoustic beating between the two pitches rings clearly."
+          ],
+          "fileName": "ch11-02-major-minor-second-dissonance.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-02-major-minor-second-dissonance.gp",
+          "fileSize": 4144
+        },
+        {
+          "id": "ch11-03-eighth-note-triplets-chug",
+          "order": 3,
+          "title": "8th-Note Triplets & Heavy Triplet Chug Grooves",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 128,
+          "recommendedStartBpm": 90,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Triplets",
+            "Palm Muting"
+          ],
+          "focus": "Divide each beat cleanly into three equal notes (\"1-trip-let, 2-trip-let\") using strict alternate picking (D-U-D, U-D-U).",
+          "tips": [
+            "Notice how alternate picking reverses the downbeat stroke on consecutive triplets (D-U-D then U-D-U).",
+            "Keep every triplet note evenly spaced—avoid turning triplets into a gallop."
+          ],
+          "fileName": "ch11-03-eighth-note-triplets-chug.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-03-eighth-note-triplets-chug.gp",
+          "fileSize": 4041
+        },
+        {
+          "id": "ch11-04-twelve-eight-shuffle-and-quarter-triplets",
+          "order": 4,
+          "title": "12/8 Metal Shuffle & Quarter-Note Triplets",
+          "type": "exercise",
+          "difficulty": "Advanced",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "12/8 Shuffle",
+            "Quarter Triplets"
+          ],
+          "focus": "Feel the rolling triplet swing of 12/8 blues-metal (bars 1–2) and contrast it with broad 3-against-2 quarter-note triplets (bars 3–4).",
+          "tips": [
+            "In 12/8, feel four big dotted-quarter beats per bar (1-2-3, 4-5-6, 7-8-9, 10-11-12).",
+            "For quarter-note triplets in 4/4 (bars 3–4), count two groups of 8th-note triplets and strike every second partial."
+          ],
+          "fileName": "ch11-04-twelve-eight-shuffle-and-quarter-triplets.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-04-twelve-eight-shuffle-and-quarter-triplets.gp",
+          "fileSize": 4205
+        },
+        {
+          "id": "ch11-05-drop-d-power-riffs",
+          "order": 5,
+          "title": "Drop D One-Finger Power Riffs & Open-D Pedals",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 132,
+          "recommendedStartBpm": 90,
+          "tuning": "Drop D",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Drop D",
+            "Palm Muting",
+            "Hammer-On / Pull-Off"
+          ],
+          "focus": "Lower the 6th string down one whole step to D2 to play blazing one-finger barred power chords across strings 6, 5, and 4.",
+          "tips": [
+            "Because strings 6–5–4 now form a D5 chord automatically, fast chord leaps like 0–3–5–7–8 become effortless.",
+            "Snap quick hammer-ons (0h3, 5h7) cleanly while keeping your palm resting tightly on the bridge."
+          ],
+          "fileName": "ch11-05-drop-d-power-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-05-drop-d-power-riffs.gp",
+          "fileSize": 4550
+        },
+        {
+          "id": "ch11-06-crimson-waltz-etude",
+          "order": 6,
+          "title": "Crimson Waltz — Chapter 11 Eb Standard & 6/8 Etude",
+          "type": "etude",
+          "difficulty": "Advanced",
+          "targetBpm": 124,
+          "recommendedStartBpm": 85,
+          "tuning": "Eb Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Eb Standard",
+            "Triplets",
+            "Dyads",
+            "Palm Muting"
+          ],
+          "focus": "Explore half-step-down Eb Standard tuning in a dark, swaying 6/8 heavy metal waltz combining dyads and palm-muted triplets.",
+          "tips": [
+            "Tuning down a half-step gives lower string tension for effortless bends and a thicker, darker midrange growl.",
+            "Accent beats 1 and 4 in each 6/8 bar to maintain the menacing waltz sway."
+          ],
+          "fileName": "ch11-06-crimson-waltz-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch11-06-crimson-waltz-etude.gp",
+          "fileSize": 4900
+        }
+      ]
+    },
+    {
+      "id": "ch12",
+      "number": 12,
+      "title": "Chapter 12 — Comprehensive Rhythm Study",
+      "summary": "Put every technique from Chapters 7–11 together in a high-energy multi-section metal showcase combining gallops, Phrygian intervals, odd meter, triplets, and Drop D.",
+      "exercises": [
+        {
+          "id": "ch12-01-citadel-rhythm-breakdown",
+          "order": 1,
+          "title": "Citadel — Multi-Technique Riff Drill",
+          "type": "riff",
+          "difficulty": "Advanced",
+          "targetBpm": 130,
+          "recommendedStartBpm": 90,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "bII Phrygian",
+            "16th-Note Gallop",
+            "Odd Meter",
+            "Natural Harmonics"
+          ],
+          "focus": "Isolate the most demanding rhythmic transitions of the final showcase: 7/8 Phrygian gallops into tight harmonic accents.",
+          "tips": [
+            "Loop bars 1–2 at 80% speed before tackling the 4/4 turnaround in bars 3–4.",
+            "Keep your right hand anchored consistently as you jump between 16th gallops and natural harmonics."
+          ],
+          "fileName": "ch12-01-citadel-rhythm-breakdown.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch12-01-citadel-rhythm-breakdown.gp",
+          "fileSize": 4524
+        },
+        {
+          "id": "ch12-02-citadel-capstone-etude",
+          "order": 2,
+          "title": "Citadel of Steel — Vol. 2 Capstone Etude",
+          "type": "etude",
+          "difficulty": "Advanced",
+          "targetBpm": 138,
+          "recommendedStartBpm": 95,
+          "tuning": "Drop D",
+          "measureCount": 12,
+          "trackCount": 2,
+          "techniques": [
+            "Drop D",
+            "16th-Note Gallop",
+            "Triplets",
+            "Pinch Harmonics",
+            "Dyads"
+          ],
+          "focus": "Complete the workbook with a full 12-bar Drop D capstone integrating gallops, dissonant dyads, pinch harmonics, triplet fills, and a soaring half-time chorus.",
+          "tips": [
+            "Break the study into three 4-bar loops (Intro Riff, Triplet Bridge, Half-Time Chorus) and ramp each from 95 BPM to 138 BPM.",
+            "Use the Virtual Fretboard to visualize the Drop D root shifts across frets 0, 3, 5, 7, 8, and 10."
+          ],
+          "fileName": "ch12-02-citadel-capstone-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-2/exercises/ch12-02-citadel-capstone-etude.gp",
+          "fileSize": 6666
+        }
+      ]
+    }
+  ]
+}

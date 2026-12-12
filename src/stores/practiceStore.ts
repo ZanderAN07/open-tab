@@ -88,6 +88,7 @@ interface PracticeState {
   recordSessionBpm: (bpm: number) => void;
   recordSessionSection: (sectionLabel: string) => void;
   completeSession: (notes?: string) => PracticeSessionRecord | null;
+  addCompletedSession: (session: Omit<PracticeSessionRecord, 'id'>) => PracticeSessionRecord;
   discardSession: () => void;
 
   saveLoopSection: (section: Omit<SavedLoopSection, 'id' | 'createdAt'>) => void;
@@ -209,6 +210,17 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const nextSessions = [record, ...get().sessions];
     saveJson(SESSIONS_KEY, nextSessions);
     set({ sessions: nextSessions, activeSession: null });
+    return record;
+  },
+
+  addCompletedSession: (session) => {
+    const record: PracticeSessionRecord = {
+      ...session,
+      id: `sess-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    };
+    const nextSessions = [record, ...get().sessions];
+    saveJson(SESSIONS_KEY, nextSessions);
+    set({ sessions: nextSessions });
     return record;
   },
 

@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpen,
   FileEdit,
   Home,
   Library,
@@ -15,6 +16,7 @@ const NAV_ITEMS: ReadonlyArray<{ id: AppRoute; label: string; shortLabel: string
   { id: 'home', label: 'Home', shortLabel: 'Home', icon: Home },
   { id: 'player', label: 'Tab Player', shortLabel: 'Player', icon: Play },
   { id: 'library', label: 'Library & Search', shortLabel: 'Library', icon: Library },
+  { id: 'books', label: 'Study Books', shortLabel: 'Books', icon: BookOpen },
   { id: 'practice', label: 'Practice Studio', shortLabel: 'Practice', icon: BarChart3 },
   { id: 'tools', label: 'Tuner & Tools', shortLabel: 'Tools', icon: Wrench },
   { id: 'editor', label: 'Tab Editor', shortLabel: 'Editor', icon: FileEdit },
@@ -32,7 +34,7 @@ export function NavRail() {
       className="hidden w-[54px] shrink-0 flex-col items-center justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 md:flex"
     >
       <div className="flex w-full flex-col items-center gap-0.5 px-1.5">
-        {NAV_ITEMS.slice(0, 6).map(({ id, label, shortLabel, icon: Icon }) => {
+        {NAV_ITEMS.slice(0, 7).map(({ id, label, shortLabel, icon: Icon }) => {
           const active = route === id;
           return (
             <button
@@ -60,7 +62,7 @@ export function NavRail() {
       </div>
 
       <div className="flex w-full flex-col items-center gap-0.5 px-1.5">
-        {NAV_ITEMS.slice(6).map(({ id, label, shortLabel, icon: Icon }) => {
+        {NAV_ITEMS.slice(7).map(({ id, label, shortLabel, icon: Icon }) => {
           const active = route === id;
           return (
             <button
@@ -94,7 +96,7 @@ export function MobileBottomNav() {
   const route = useUiStore((s) => s.route);
   const setRoute = useUiStore((s) => s.setRoute);
 
-  const mobileRoutes: AppRoute[] = ['home', 'player', 'library', 'practice', 'tools'];
+  const mobileRoutes: AppRoute[] = ['home', 'player', 'books', 'library', 'tools'];
 
   return (
     <nav

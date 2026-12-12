@@ -52,6 +52,7 @@ interface LibraryState {
   initLibrary: () => Promise<void>;
   refreshCatalog: () => Promise<void>;
   selectTab: (tabId: string) => Promise<void>;
+  openExternalScoreBuffer: (tabId: string, fileName: string, bytes: Uint8Array) => void;
   setDetailTabId: (tabId: string | null) => void;
   cacheTabOffline: (tabId: string) => Promise<boolean>;
   downloadTabFile: (tabId: string) => Promise<boolean>;
@@ -291,6 +292,21 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       const message = err instanceof Error ? err.message : 'Failed to load tablature file.';
       set({ isLoadingTab: false, loadError: message });
     }
+  },
+
+  openExternalScoreBuffer: (tabId, fileName, bytes) => {
+    loadCounter += 1;
+    set({
+      activeTabId: tabId,
+      activePayload: {
+        tabId,
+        fileName,
+        bytes,
+        loadNonce: loadCounter,
+      },
+      isLoadingTab: false,
+      loadError: null,
+    });
   },
 
   setDetailTabId: (detailTabId) => set({ detailTabId }),
