@@ -1,0 +1,354 @@
+import { create } from 'zustand';
+import type { NotationTheme } from '@/types/music';
+import type {
+  AccentColor,
+  AppRoute,
+  AppTheme,
+  FretboardLabelMode,
+  NotationThemePreference,
+  UserPreferences,
+  WorkspacePreset,
+} from '@/types/settings';
+import { clamp, clampZoom } from '@/utils/musicMath';
+
+const PREFS_STORAGE_KEY = 'opentab.preferences.v2';
+const LAYOUT_STORAGE_KEY = 'opentab.layout.v2';
+
+export interface ToastItem {
+  id: string;
+  title: string;
+  description?: string;
+  variant: 'info' | 'success' | 'error';
+}
+
+export type InspectorTab = 'mixer' | 'practice' | 'info';
+
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  theme: 'dark',
+  notationTheme: 'match',
+  accentColor: 'emerald',
+  defaultWorkspace: 'studio',
+  defaultPlaybackSpeed: 1.0,
+  defaultMetronomeVolume: 0.7,
+  defaultCountIn: false,
+  fretboardLeftHanded: false,
+  fretboardFretCount: 22,
+  fretboardEvenSpacing: false,
+  fretboardLabelMode: 'notes',
+  fretboardShowUpcoming: true,
+  referencePitchHz: 440,
+};
+
+function loadPreferences(): UserPreferences {
+  if (typeof window === 'undefined') return { ...DEFAULT_PREFERENCES };
+  try {
+    const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<UserPreferences>;
+      return { ...DEFAULT_PREFERENCES, ...parsed };
+    }
+    const legacyTheme = window.localStorage.getItem('opentab.theme');
+    if (legacyTheme === 'light' || legacyTheme === 'dark') {
+      return { ...DEFAULT_PREFERENCES, theme: legacyTheme };
+    }
+  } catch {
+    // Fallback to defaults
+  }
+  return { ...DEFAULT_PREFERENCES };
+}
+
+function savePreferences(prefs: UserPreferences): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    window.localStorage.setItem('opentab.theme', prefs.theme);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+interface PersistedLayout {
+  sidebarOpen: boolean;
+  mixerOpen: boolean;
+  inspectorWidth: number;
+  fretboardOpen: boolean;
+  zoom: number;
+  workspacePreset: WorkspacePreset;
+}
+
+function loadLayout(): PersistedLayout {
+  const defaults: PersistedLayout = {
+    sidebarOpen: true,
+    mixerOpen: true,
+    inspectorWidth: 304,
+    fretboardOpen: false,
+    zoom: 1.0,
+    workspacePreset: 'studio',
+  };
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const raw = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<PersistedLayout>;
+    return {
+      ...defaults,
+      ...parsed,
+      inspectorWidth: clamp(parsed.inspectorWidth ?? defaults.inspectorWidth, 260, 440),
+      zoom: clampZoom(parsed.zoom ?? defaults.zoom),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveLayout(layout: PersistedLayout): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(layout));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+interface UiState {
+  route: AppRoute;
+  preferences: UserPreferences;
+  theme: AppTheme;
+  workspacePreset: WorkspacePreset;
+  sidebarOpen: boolean;
+  mixerOpen: boolean;
+  inspectorTab: InspectorTab;
+  inspectorWidth: number;
+  fretboardOpen: boolean;
+  shortcutsOpen: boolean;
+  commandPaletteOpen: boolean;
+  isFullscreen: boolean;
+  zoom: number;
+  toasts: ToastItem[];
+
+  setRoute: (route: AppRoute) => void;
+  setTheme: (theme: AppTheme) => void;
+  toggleTheme: () => void;
+  setNotationTheme: (pref: NotationThemePreference) => void;
+  setAccentColor: (accent: AccentColor) => void;
+  updatePreferences: (patch: Partial<UserPreferences>) => void;
+  resetPreferences: () => void;
+  applyWorkspacePreset: (preset: WorkspacePreset) => void;
+  setSidebarOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
+  setMixerOpen: (open: boolean) => void;
+  toggleMixer: () => void;
+  setInspectorTab: (tab: InspectorTab) => void;
+  setInspectorWidth: (width: number) => void;
+  setFretboardOpen: (open: boolean) => void;
+  toggleFretboard: () => void;
+  setFretboardLabelMode: (mode: FretboardLabelMode) => void;
+  setShortcutsOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
+  setIsFullscreen: (active: boolean) => void;
+  setZoom: (zoom: number) => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetZoom: () => void;
+  pushToast: (toast: Omit<ToastItem, 'id'>) => void;
+  dismissToast: (id: string) => void;
+  getEffectiveNotationTheme: () => NotationTheme;
+}
+
+const initialPrefs = loadPreferences();
+const initialLayout = loadLayout();
+
+function persistCurrentLayout(state: UiState): void {
+  saveLayout({
+    sidebarOpen: state.sidebarOpen,
+    mixerOpen: state.mixerOpen,
+    inspectorWidth: state.inspectorWidth,
+    fretboardOpen: state.fretboardOpen,
+    zoom: state.zoom,
+    workspacePreset: state.workspacePreset,
+  });
+}
+
+export const useUiStore = create<UiState>((set, get) => ({
+  route: 'player',
+  preferences: initialPrefs,
+  theme: initialPrefs.theme,
+  workspacePreset: initialLayout.workspacePreset,
+  sidebarOpen: initialLayout.sidebarOpen,
+  mixerOpen: initialLayout.mixerOpen,
+  inspectorTab: 'mixer',
+  inspectorWidth: initialLayout.inspectorWidth,
+  fretboardOpen: initialLayout.fretboardOpen,
+  shortcutsOpen: false,
+  commandPaletteOpen: false,
+  isFullscreen: false,
+  zoom: initialLayout.zoom,
+  toasts: [],
+
+  setRoute: (route) => set({ route }),
+
+  setTheme: (theme) => {
+    const nextPrefs: UserPreferences = { ...get().preferences, theme };
+    savePreferences(nextPrefs);
+    set({ theme, preferences: nextPrefs });
+  },
+
+  toggleTheme: () => {
+    const next: AppTheme = get().theme === 'dark' ? 'light' : 'dark';
+    get().setTheme(next);
+  },
+
+  setNotationTheme: (notationTheme) => {
+    get().updatePreferences({ notationTheme });
+  },
+
+  setAccentColor: (accentColor) => {
+    get().updatePreferences({ accentColor });
+  },
+
+  updatePreferences: (patch) => {
+    const nextPrefs: UserPreferences = { ...get().preferences, ...patch };
+    savePreferences(nextPrefs);
+    set({
+      preferences: nextPrefs,
+      theme: nextPrefs.theme,
+    });
+  },
+
+  resetPreferences: () => {
+    const fresh = { ...DEFAULT_PREFERENCES };
+    savePreferences(fresh);
+    set({
+      preferences: fresh,
+      theme: fresh.theme,
+      zoom: 1.0,
+      workspacePreset: 'studio',
+      sidebarOpen: true,
+      mixerOpen: true,
+      fretboardOpen: false,
+      inspectorWidth: 304,
+    });
+    persistCurrentLayout(get());
+  },
+
+  applyWorkspacePreset: (preset) => {
+    if (preset === 'minimal') {
+      set({
+        route: 'player',
+        workspacePreset: preset,
+        sidebarOpen: false,
+        mixerOpen: false,
+        fretboardOpen: false,
+      });
+    } else if (preset === 'reading') {
+      set({
+        route: 'player',
+        workspacePreset: preset,
+        sidebarOpen: true,
+        mixerOpen: false,
+        fretboardOpen: false,
+      });
+    } else if (preset === 'practice') {
+      set({
+        route: 'player',
+        workspacePreset: preset,
+        sidebarOpen: false,
+        mixerOpen: true,
+        inspectorTab: 'practice',
+        fretboardOpen: true,
+      });
+    } else if (preset === 'editing') {
+      set({
+        route: 'editor',
+        workspacePreset: preset,
+      });
+    } else {
+      set({
+        route: 'player',
+        workspacePreset: 'studio',
+        sidebarOpen: true,
+        mixerOpen: true,
+        inspectorTab: 'mixer',
+        fretboardOpen: true,
+      });
+    }
+    persistCurrentLayout(get());
+  },
+
+  setSidebarOpen: (open) => {
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 1024;
+    set((s) => ({ sidebarOpen: open, mixerOpen: open && isNarrow ? false : s.mixerOpen }));
+    persistCurrentLayout(get());
+  },
+
+  toggleSidebar: () => {
+    get().setSidebarOpen(!get().sidebarOpen);
+  },
+
+  setMixerOpen: (open) => {
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth < 1024;
+    set((s) => ({ mixerOpen: open, sidebarOpen: open && isNarrow ? false : s.sidebarOpen }));
+    persistCurrentLayout(get());
+  },
+
+  toggleMixer: () => {
+    get().setMixerOpen(!get().mixerOpen);
+  },
+
+  setInspectorTab: (inspectorTab) => set({ inspectorTab, mixerOpen: true }),
+
+  setInspectorWidth: (width) => {
+    const clamped = Math.round(clamp(width, 260, 440));
+    set({ inspectorWidth: clamped });
+    persistCurrentLayout(get());
+  },
+
+  setFretboardOpen: (open) => {
+    set({ fretboardOpen: open });
+    persistCurrentLayout(get());
+  },
+
+  toggleFretboard: () => {
+    get().setFretboardOpen(!get().fretboardOpen);
+  },
+
+  setFretboardLabelMode: (fretboardLabelMode) => {
+    get().updatePreferences({ fretboardLabelMode });
+  },
+
+  setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
+  setCommandPaletteOpen: (open) => set({ commandPaletteOpen: open }),
+  setIsFullscreen: (active) => set({ isFullscreen: active }),
+
+  setZoom: (zoom) => {
+    const clamped = clampZoom(zoom);
+    set({ zoom: clamped });
+    persistCurrentLayout(get());
+  },
+
+  zoomIn: () => get().setZoom(get().zoom + 0.1),
+  zoomOut: () => get().setZoom(get().zoom - 0.1),
+  resetZoom: () => get().setZoom(1.0),
+
+  pushToast: (toast) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { ...toast, id }] }));
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => {
+        get().dismissToast(id);
+      }, 3600);
+    }
+  },
+
+  dismissToast: (id) => {
+    set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
+  },
+
+  getEffectiveNotationTheme: () => {
+    const { preferences } = get();
+    if (preferences.notationTheme === 'match') {
+      return preferences.theme;
+    }
+    return preferences.notationTheme;
+  },
+}));

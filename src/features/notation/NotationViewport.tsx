@@ -1,0 +1,325 @@
+import {
+  AlertTriangle,
+  AlignJustify,
+  Columns2,
+  Guitar,
+  Loader2,
+  Music2,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/Button';
+import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
+import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
+import { useLibraryStore } from '@/stores/libraryStore';
+import { usePlayerStore } from '@/stores/playerStore';
+import { useUiStore } from '@/stores/uiStore';
+import type { NotationLayoutMode, StaveDisplayMode } from '@/types/music';
+import { cn } from '@/utils/cn';
+
+interface NotationViewportProps {
+  onOpenImportPicker: () => void;
+}
+
+const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; label: string }> = [
+  { id: 'scoreTab', label: 'Tab + Score' },
+  { id: 'tab', label: 'Tab Only' },
+  { id: 'score', label: 'Score Only' },
+];
+
+export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const notationHostRef = useRef<HTMLDivElement>(null);
+  const adapterRef = useRef<AlphaTabEngineAdapter | null>(null);
+  const pendingScrollResetRef = useRef(false);
+
+  const activePayload = useLibraryStore((s) => s.activePayload);
+  const isLoadingTab = useLibraryStore((s) => s.isLoadingTab);
+  const loadError = useLibraryStore((s) => s.loadError);
+  const clearLoadError = useLibraryStore((s) => s.clearLoadError);
+
+  const isRendering = usePlayerStore((s) => s.isRendering);
+  const isSoundFontLoaded = usePlayerStore((s) => s.isSoundFontLoaded);
+  const soundFontProgress = usePlayerStore((s) => s.soundFontProgress);
+  const score = usePlayerStore((s) => s.score);
+  const engineError = usePlayerStore((s) => s.engineError);
+  const clearEngineError = usePlayerStore((s) => s.clearEngineError);
+  const staveMode = usePlayerStore((s) => s.staveMode);
+  const layoutMode = usePlayerStore((s) => s.layoutMode);
+  const stretchForce = usePlayerStore((s) => s.stretchForce);
+  const setStaveMode = usePlayerStore((s) => s.setStaveMode);
+  const setLayoutMode = usePlayerStore((s) => s.setLayoutMode);
+  const setStretchForce = usePlayerStore((s) => s.setStretchForce);
+
+  const zoom = useUiStore((s) => s.zoom);
+  const fretboardOpen = useUiStore((s) => s.fretboardOpen);
+  const toggleFretboard = useUiStore((s) => s.toggleFretboard);
+  const theme = useUiStore((s) => s.theme);
+  const notationThemePref = useUiStore((s) => s.preferences.notationTheme);
+  const effectiveNotationTheme = notationThemePref === 'match' ? theme : notationThemePref;
+
+  useEffect(() => {
+    const container = notationHostRef.current;
+    const scrollElement = scrollContainerRef.current;
+    if (!container || !scrollElement) return;
+
+    const adapter = new AlphaTabEngineAdapter();
+    adapterRef.current = adapter;
+
+    const ui = useUiStore.getState();
+    const player = usePlayerStore.getState();
+
+    adapter.mount({
+      container,
+      scrollElement,
+      theme: ui.getEffectiveNotationTheme(),
+      zoom: ui.zoom,
+      staveMode: player.staveMode,
+      layoutMode: player.layoutMode,
+      stretchForce: player.stretchForce,
+      handlers: {
+        onScoreLoaded: (loadedScore, renderedTracks) => {
+          const currentTabId = useLibraryStore.getState().activeTabId ?? '';
+          usePlayerStore.getState().handleScoreLoaded(loadedScore, renderedTracks, currentTabId);
+          pendingScrollResetRef.current = true;
+        },
+        onRenderStarted: () => usePlayerStore.getState().handleRenderStarted(),
+        onRenderFinished: () => {
+          usePlayerStore.getState().handleRenderFinished();
+          if (pendingScrollResetRef.current) {
+            pendingScrollResetRef.current = false;
+            window.setTimeout(() => {
+              if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTop = 0;
+                scrollContainerRef.current.scrollLeft = 0;
+              }
+            }, 60);
+          }
+        },
+        onSoundFontLoadProgress: (loaded, total) =>
+          usePlayerStore.getState().handleSoundFontProgress(loaded, total),
+        onSoundFontLoaded: () => usePlayerStore.getState().handleSoundFontLoaded(),
+        onPlayerReady: () => usePlayerStore.getState().handlePlayerReady(),
+        onPlayerStateChanged: (status) =>
+          usePlayerStore.getState().handlePlayerStateChanged(status),
+        onPositionChanged: (position) =>
+          usePlayerStore.getState().handlePositionChanged(position),
+        onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),
+        onPlaybackRangeChanged: (range) =>
+          usePlayerStore.getState().handlePlaybackRangeChanged(range),
+        onError: (error) => usePlayerStore.getState().handleEngineError(error),
+      },
+    });
+
+    player.attachEngine(adapter);
+
+    return () => {
+      usePlayerStore.getState().detachEngine();
+      adapter.dispose();
+      adapterRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activePayload || !adapterRef.current) return;
+    usePlayerStore.getState().clearEngineError();
+    adapterRef.current.loadScore(activePayload.bytes, [0]);
+  }, [activePayload]);
+
+  useEffect(() => {
+    adapterRef.current?.setZoom(zoom);
+  }, [zoom]);
+
+  useEffect(() => {
+    adapterRef.current?.setTheme(effectiveNotationTheme);
+  }, [effectiveNotationTheme]);
+
+  const activeError = loadError || engineError?.message;
+  const activeErrorDetails = engineError?.details;
+
+  const surfaceClass =
+    effectiveNotationTheme === 'paper'
+      ? 'notation-surface-paper'
+      : effectiveNotationTheme === 'light'
+        ? 'notation-surface-light'
+        : 'notation-surface-dark';
+
+  return (
+    <section
+      aria-label="Interactive tablature workspace"
+      className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)]"
+    >
+      {/* Ultra-quiet 36px Notation Display Toolbar */}
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Notation display mode"
+            className="flex items-center rounded-md bg-[var(--bg-app)] p-0.5"
+          >
+            {STAVE_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStaveMode(opt.id)}
+                data-testid={`stave-mode-${opt.id}`}
+                className={cn(
+                  'rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
+                  staveMode === opt.id
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Scroll layout mode"
+            className="hidden items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex"
+          >
+            {(
+              [
+                { id: 'page', label: 'Vertical', icon: AlignJustify },
+                { id: 'horizontal', label: 'Horizontal', icon: Columns2 },
+              ] as Array<{ id: NotationLayoutMode; label: string; icon: typeof AlignJustify }>
+            ).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setLayoutMode(id)}
+                data-testid={`layout-mode-${id}`}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
+                  layoutMode === id
+                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
+                )}
+              >
+                <Icon className="h-3 w-3" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+
+          <select
+            aria-label="Measure spacing"
+            value={String(stretchForce)}
+            onChange={(e) => setStretchForce(Number(e.target.value))}
+            className="hidden h-6 min-w-[134px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none md:block cursor-pointer"
+          >
+            <option value="0.8">Compact Spacing</option>
+            <option value="1">Standard Spacing</option>
+            <option value="1.3">Wide Spacing</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {(!isSoundFontLoaded || isRendering || isLoadingTab) && (
+            <span
+              data-testid="notation-status-banner"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]"
+            >
+              <Loader2 className="h-3 w-3 animate-spin text-[var(--accent)]" />
+              {isLoadingTab
+                ? 'Loading tab…'
+                : isRendering
+                  ? 'Rendering…'
+                  : `Audio ${soundFontProgress}%`}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleFretboard}
+            aria-pressed={fretboardOpen}
+            data-testid="toggle-fretboard-button"
+            className={cn(
+              'inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-[10.5px] font-medium transition-colors cursor-pointer',
+              fretboardOpen
+                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                : 'border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
+            )}
+          >
+            <Guitar className={cn('h-3 w-3', fretboardOpen && 'text-[var(--accent)]')} />
+            <span>Fretboard</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Error banner */}
+      {activeError && (
+        <div
+          role="alert"
+          data-testid="notation-error-banner"
+          className="mx-4 mt-3 flex items-start justify-between gap-4 rounded-md border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-2.5 text-xs text-[var(--text-primary)]"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]" />
+            <div>
+              <p className="font-medium text-[var(--danger)]">{activeError}</p>
+              {activeErrorDetails && (
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  {activeErrorDetails}
+                </p>
+              )}
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              clearLoadError();
+              clearEngineError();
+            }}
+          >
+            Dismiss
+          </Button>
+        </div>
+      )}
+
+      {/* Score Canvas — the central hero */}
+      <div
+        ref={scrollContainerRef}
+        data-testid="notation-scroll-container"
+        className={cn(
+          'relative flex-1 overflow-y-auto overflow-x-auto px-5 py-5 transition-colors sm:px-8',
+          surfaceClass,
+        )}
+      >
+        {!activePayload && !isLoadingTab && !score && (
+          <div className="mx-auto flex max-w-md flex-col items-center justify-center py-20 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-elevated)]">
+              <Music2 className="h-5 w-5 text-[var(--accent)]" />
+            </div>
+            <h2 className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
+              Open a Guitar Pro or MusicXML file
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Choose an original study from the library or import your own GP3, GP4, GP5, GPX, GP,
+              or MusicXML file locally.
+            </p>
+            <Button variant="accent" className="mt-4" onClick={onOpenImportPicker}>
+              <Upload className="h-3.5 w-3.5" />
+              Import Local File
+            </Button>
+          </div>
+        )}
+
+        <div
+          ref={notationHostRef}
+          data-testid="alphatab-surface"
+          className={cn(
+            'min-h-[300px] pb-20',
+            layoutMode === 'page' ? 'mx-auto max-w-[1040px]' : 'w-max',
+          )}
+        />
+      </div>
+
+      {/* Expandable Synchronized Virtual Fretboard */}
+      {fretboardOpen && <VirtualFretboard />}
+    </section>
+  );
+}

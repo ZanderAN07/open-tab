@@ -1,0 +1,483 @@
+import { create } from 'zustand';
+import { parseTabBytes } from '@/engines/scoreParser';
+import { localLibraryDb } from '@/services/localLibraryDb';
+import { BUNDLED_SAMPLES } from '@/services/sampleCatalog';
+import type {
+  LibraryFilterView,
+  LibraryTabRecord,
+  LibraryTabSummary,
+  PracticeStatus,
+  TabCollection,
+} from '@/types/library';
+import { validateTabFile } from '@/utils/fileValidation';
+
+const COLLECTIONS_KEY = 'opentab.collections.v1';
+const SEARCH_HISTORY_KEY = 'opentab.searchHistory.v1';
+
+interface ActiveTabPayload {
+  tabId: string;
+  fileName: string;
+  bytes: Uint8Array;
+  loadNonce: number;
+}
+
+export interface ImportSummary {
+  importedCount: number;
+  duplicateCount: number;
+  errors: string[];
+}
+
+interface LibraryState {
+  tabs: LibraryTabSummary[];
+  collections: TabCollection[];
+  recentSearches: string[];
+  activeTabId: string | null;
+  activePayload: ActiveTabPayload | null;
+  filterView: LibraryFilterView;
+  searchQuery: string;
+  isInitialized: boolean;
+  isLoadingTab: boolean;
+  isImporting: boolean;
+  importError: string | null;
+  loadError: string | null;
+
+  initLibrary: () => Promise<void>;
+  selectTab: (tabId: string) => Promise<void>;
+  importFiles: (files: FileList | File[]) => Promise<ImportSummary>;
+  saveGeneratedTab: (fileName: string, bytes: Uint8Array) => Promise<string | null>;
+  toggleFavorite: (tabId: string) => Promise<void>;
+  updateTabMetadata: (
+    tabId: string,
+    patch: Partial<Pick<LibraryTabSummary, 'tags' | 'practiceStatus' | 'notes' | 'genre' | 'difficulty'>>,
+  ) => Promise<void>;
+  deleteLocalTab: (tabId: string) => Promise<void>;
+  bulkDeleteLocalTabs: (tabIds: string[]) => Promise<void>;
+
+  createCollection: (name: string, description?: string) => string;
+  deleteCollection: (collectionId: string) => void;
+  toggleTabInCollection: (collectionId: string, tabId: string) => void;
+
+  setFilterView: (view: LibraryFilterView) => void;
+  setSearchQuery: (query: string) => void;
+  recordSearch: (query: string) => void;
+  clearRecentSearches: () => void;
+  clearImportError: () => void;
+  clearLoadError: () => void;
+}
+
+let loadCounter = 0;
+
+function computeFastHash(bytes: Uint8Array): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < bytes.length; i += 1) {
+    const b = bytes[i] ?? 0;
+    h1 = Math.imul(h1 ^ b, 0x01000193);
+    h2 = Math.imul(h2 ^ (b + i), 0x85ebca6b);
+  }
+  return `${bytes.length}-${(h1 >>> 0).toString(16)}-${(h2 >>> 0).toString(16)}`;
+}
+
+function loadCollections(): TabCollection[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(COLLECTIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as TabCollection[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCollections(collections: TabCollection[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadSearchHistory(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as string[];
+    return Array.isArray(parsed) ? parsed.slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSearchHistory(history: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function normalizeTab(tab: LibraryTabSummary): LibraryTabSummary {
+  return {
+    ...tab,
+    tags: Array.isArray(tab.tags) ? tab.tags : [],
+    practiceStatus: (tab.practiceStatus ?? 'not_started') as PracticeStatus,
+    notes: typeof tab.notes === 'string' ? tab.notes : '',
+  };
+}
+
+function mergeBundledWithPersisted(persisted: LibraryTabSummary[]): LibraryTabSummary[] {
+  const byId = new Map<string, LibraryTabSummary>();
+
+  for (const sample of BUNDLED_SAMPLES) {
+    byId.set(sample.id, normalizeTab({ ...sample }));
+  }
+
+  for (const record of persisted) {
+    const norm = normalizeTab(record);
+    const bundled = byId.get(norm.id);
+    if (bundled) {
+      byId.set(norm.id, {
+        ...bundled,
+        isFavorite: norm.isFavorite,
+        lastPlayedAt: norm.lastPlayedAt,
+        tags: norm.tags.length > 0 ? norm.tags : bundled.tags,
+        practiceStatus: norm.practiceStatus,
+        notes: norm.notes,
+      });
+    } else if (norm.source === 'local') {
+      byId.set(norm.id, norm);
+    }
+  }
+
+  return [...byId.values()].sort((a, b) => b.addedAt - a.addedAt);
+}
+
+export const useLibraryStore = create<LibraryState>((set, get) => ({
+  tabs: [...BUNDLED_SAMPLES],
+  collections: loadCollections(),
+  recentSearches: loadSearchHistory(),
+  activeTabId: null,
+  activePayload: null,
+  filterView: 'all',
+  searchQuery: '',
+  isInitialized: false,
+  isLoadingTab: false,
+  isImporting: false,
+  importError: null,
+  loadError: null,
+
+  initLibrary: async () => {
+    if (get().isInitialized) return;
+    const persisted = await localLibraryDb.listAllRecords();
+    const merged = mergeBundledWithPersisted(persisted);
+    set({ tabs: merged, isInitialized: true });
+
+    const recent = [...merged]
+      .filter((t) => t.lastPlayedAt !== null)
+      .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))[0];
+    const initialTab = recent ?? merged[0];
+    if (initialTab) {
+      await get().selectTab(initialTab.id);
+    }
+  },
+
+  selectTab: async (tabId: string) => {
+    const tab = get().tabs.find((t) => t.id === tabId);
+    if (!tab) return;
+
+    set({ isLoadingTab: true, loadError: null, activeTabId: tabId });
+
+    try {
+      let buffer: ArrayBuffer;
+      if (tab.source === 'bundled' && tab.sampleUrl) {
+        const res = await fetch(tab.sampleUrl);
+        if (!res.ok) {
+          throw new Error(`Could not fetch "${tab.title}" (HTTP ${res.status}).`);
+        }
+        buffer = await res.arrayBuffer();
+      } else {
+        const stored = await localLibraryDb.getRecord(tabId);
+        if (!stored?.data) {
+          throw new Error(`Local file data for "${tab.title}" was not found in browser storage.`);
+        }
+        buffer = stored.data;
+      }
+
+      const now = Date.now();
+      const updatedTabs = get().tabs.map((item) =>
+        item.id === tabId ? { ...item, lastPlayedAt: now } : item,
+      );
+      const updatedTab = updatedTabs.find((t) => t.id === tabId);
+
+      if (updatedTab) {
+        await localLibraryDb.upsertSummary(updatedTab);
+      }
+
+      loadCounter += 1;
+      set({
+        tabs: updatedTabs,
+        activeTabId: tabId,
+        activePayload: {
+          tabId,
+          fileName: tab.fileName,
+          bytes: new Uint8Array(buffer),
+          loadNonce: loadCounter,
+        },
+        isLoadingTab: false,
+        loadError: null,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to load tablature file.';
+      set({ isLoadingTab: false, loadError: message });
+    }
+  },
+
+  importFiles: async (fileList) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) return { importedCount: 0, duplicateCount: 0, errors: [] };
+
+    set({ isImporting: true, importError: null });
+    const errors: string[] = [];
+    let importedCount = 0;
+    let duplicateCount = 0;
+    let lastImportedId: string | null = null;
+
+    for (const file of files) {
+      try {
+        const buffer = await file.arrayBuffer();
+        const validation = validateTabFile(file.name, buffer);
+        if (!validation.ok) {
+          errors.push(validation.error);
+          continue;
+        }
+
+        const bytes = new Uint8Array(buffer);
+        const contentHash = computeFastHash(bytes);
+
+        // Duplicate detection among local imports
+        const existingDup = get().tabs.find(
+          (t) => t.source === 'local' && t.contentHash === contentHash,
+        );
+        if (existingDup) {
+          duplicateCount += 1;
+          lastImportedId = existingDup.id;
+          continue;
+        }
+
+        let parsed;
+        try {
+          parsed = parseTabBytes(bytes, file.name);
+        } catch (parseErr) {
+          const detail =
+            parseErr instanceof Error && parseErr.message
+              ? parseErr.message
+              : 'The file appears corrupted or uses an unsupported variant.';
+          errors.push(`Could not parse "${file.name}": ${detail}`);
+          continue;
+        }
+
+        const id =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? `local-${crypto.randomUUID()}`
+            : `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+        const now = Date.now();
+        const record: LibraryTabRecord = {
+          id,
+          source: 'local',
+          fileName: file.name,
+          format: validation.format,
+          fileSize: buffer.byteLength,
+          contentHash,
+          title: parsed.title,
+          artist: parsed.artist,
+          album: parsed.album,
+          tempo: parsed.tempo,
+          trackCount: parsed.trackCount,
+          tracksSummary: parsed.tracksSummary,
+          tuningLabel: parsed.tuningLabel,
+          license: parsed.copyright || 'Local File (Private — Not Redistributed)',
+          isFavorite: false,
+          tags: ['local'],
+          practiceStatus: 'not_started',
+          notes: '',
+          addedAt: now,
+          lastPlayedAt: now,
+          data: buffer,
+        };
+
+        await localLibraryDb.putRecord(record);
+        const { data: _data, ...summary } = record;
+        void _data;
+
+        set((state) => ({
+          tabs: [summary, ...state.tabs],
+        }));
+        importedCount += 1;
+        lastImportedId = id;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unexpected import error.';
+        errors.push(`Failed to import "${file.name}": ${msg}`);
+      }
+    }
+
+    set({
+      isImporting: false,
+      importError: errors.length > 0 ? errors.join(' ') : null,
+    });
+
+    if (lastImportedId) {
+      await get().selectTab(lastImportedId);
+    }
+
+    return { importedCount, duplicateCount, errors };
+  },
+
+  saveGeneratedTab: async (fileName, bytes) => {
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    const buffer = copy.buffer;
+    const parsed = parseTabBytes(copy, fileName);
+    const id = `local-editor-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const now = Date.now();
+    const record: LibraryTabRecord = {
+      id,
+      source: 'local',
+      fileName,
+      format: 'gp',
+      fileSize: buffer.byteLength,
+      contentHash: computeFastHash(copy),
+      title: parsed.title,
+      artist: parsed.artist || 'OpenTab Studio',
+      album: parsed.album,
+      tempo: parsed.tempo,
+      trackCount: parsed.trackCount,
+      tracksSummary: parsed.tracksSummary,
+      tuningLabel: parsed.tuningLabel,
+      license: 'User Original Composition (Local)',
+      isFavorite: false,
+      tags: ['editor', 'original'],
+      practiceStatus: 'learning',
+      notes: '',
+      addedAt: now,
+      lastPlayedAt: now,
+      data: buffer,
+    };
+
+    await localLibraryDb.putRecord(record);
+    const { data: _data, ...summary } = record;
+    void _data;
+
+    set((state) => ({ tabs: [summary, ...state.tabs] }));
+    await get().selectTab(id);
+    return id;
+  },
+
+  toggleFavorite: async (tabId: string) => {
+    const target = get().tabs.find((t) => t.id === tabId);
+    if (!target) return;
+
+    const updatedTab: LibraryTabSummary = { ...target, isFavorite: !target.isFavorite };
+    set((state) => ({
+      tabs: state.tabs.map((item) => (item.id === tabId ? updatedTab : item)),
+    }));
+    await localLibraryDb.upsertSummary(updatedTab);
+  },
+
+  updateTabMetadata: async (tabId, patch) => {
+    const target = get().tabs.find((t) => t.id === tabId);
+    if (!target) return;
+    const updatedTab: LibraryTabSummary = { ...target, ...patch };
+    set((state) => ({
+      tabs: state.tabs.map((item) => (item.id === tabId ? updatedTab : item)),
+    }));
+    await localLibraryDb.upsertSummary(updatedTab);
+  },
+
+  deleteLocalTab: async (tabId: string) => {
+    const target = get().tabs.find((t) => t.id === tabId);
+    if (!target || target.source !== 'local') return;
+
+    await localLibraryDb.deleteRecord(tabId);
+    const remaining = get().tabs.filter((item) => item.id !== tabId);
+    const wasActive = get().activeTabId === tabId;
+
+    const updatedCollections = get().collections.map((c) => ({
+      ...c,
+      tabIds: c.tabIds.filter((id) => id !== tabId),
+    }));
+    saveCollections(updatedCollections);
+
+    set({ tabs: remaining, collections: updatedCollections });
+
+    if (wasActive && remaining[0]) {
+      await get().selectTab(remaining[0].id);
+    }
+  },
+
+  bulkDeleteLocalTabs: async (tabIds) => {
+    for (const id of tabIds) {
+      await get().deleteLocalTab(id);
+    }
+  },
+
+  createCollection: (name, description = '') => {
+    const id = `col-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const next: TabCollection = {
+      id,
+      name: name.trim() || 'Untitled Collection',
+      description: description.trim(),
+      tabIds: [],
+      createdAt: Date.now(),
+    };
+    const updated = [next, ...get().collections];
+    saveCollections(updated);
+    set({ collections: updated });
+    return id;
+  },
+
+  deleteCollection: (collectionId) => {
+    const updated = get().collections.filter((c) => c.id !== collectionId);
+    saveCollections(updated);
+    set({ collections: updated });
+  },
+
+  toggleTabInCollection: (collectionId, tabId) => {
+    const updated = get().collections.map((c) => {
+      if (c.id !== collectionId) return c;
+      const exists = c.tabIds.includes(tabId);
+      return {
+        ...c,
+        tabIds: exists ? c.tabIds.filter((id) => id !== tabId) : [...c.tabIds, tabId],
+      };
+    });
+    saveCollections(updated);
+    set({ collections: updated });
+  },
+
+  setFilterView: (view) => set({ filterView: view }),
+  setSearchQuery: (query) => set({ searchQuery: query }),
+
+  recordSearch: (query) => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+    const next = [trimmed, ...get().recentSearches.filter((q) => q.toLowerCase() !== trimmed.toLowerCase())].slice(
+      0,
+      8,
+    );
+    saveSearchHistory(next);
+    set({ recentSearches: next });
+  },
+
+  clearRecentSearches: () => {
+    saveSearchHistory([]);
+    set({ recentSearches: [] });
+  },
+
+  clearImportError: () => set({ importError: null }),
+  clearLoadError: () => set({ loadError: null }),
+}));

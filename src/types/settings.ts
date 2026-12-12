@@ -1,0 +1,34 @@
+export type AppRoute =
+  | 'home'
+  | 'player'
+  | 'library'
+  | 'practice'
+  | 'tools'
+  | 'editor'
+  | 'settings';
+
+export type WorkspacePreset = 'minimal' | 'reading' | 'practice' | 'editing' | 'studio';
+
+export type AccentColor = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose';
+
+export type AppTheme = 'dark' | 'light';
+
+export type NotationThemePreference = 'match' | 'dark' | 'light' | 'paper';
+
+export type FretboardLabelMode = 'notes' | 'degrees' | 'none';
+
+export interface UserPreferences {
+  theme: AppTheme;
+  notationTheme: NotationThemePreference;
+  accentColor: AccentColor;
+  defaultWorkspace: WorkspacePreset;
+  defaultPlaybackSpeed: number;
+  defaultMetronomeVolume: number;
+  defaultCountIn: boolean;
+  fretboardLeftHanded: boolean;
+  fretboardFretCount: number;
+  fretboardEvenSpacing: boolean;
+  fretboardLabelMode: FretboardLabelMode;
+  fretboardShowUpcoming: boolean;
+  referencePitchHz: number;
+}
