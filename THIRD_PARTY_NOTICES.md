@@ -26,7 +26,7 @@ OpenTab builds on open-source software and properly licensed music typography an
 - **Authors**: S. Christian Collins (MuseScore adaptation, Copyright (c) 2018–2019), derived from FluidR3Mono by Michael Cowgill (Copyright (c) 2014–2017) and FluidR3 by Frank Wen (Copyright (c) 2000–2002, 2008), with Temple Blocks by Ethan Winer (2002) and Drumline Cymbals by Michael Schorsch (2016).
 - **Upstream**: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ (`39,900,972` bytes / ~38.1 MB compressed SF3)
 - **License**: `MIT` (full upstream license text preserved in `public/soundfont/MuseScore_General_License.md`)
-- **Notice**: Powers OpenTab's `Studio HQ (SF3)` soundbank preset with richer electric/acoustic guitars, bass, and studio drum samples, cached locally in IndexedDB after initial load.
+- **Notice**: Powers OpenTab's `Studio HQ (SF3)` soundbank preset with richer electric/acoustic guitars, bass, and studio drum samples. In Cloudflare Workers deployments, `worker/index.ts` streams `MuseScore_General.sf3` from the official OSUOSL mirror (`ftp.osuosl.org` / `ftp-chi.osuosl.org`) via Cloudflare Edge Cache (or an optional self-hosted R2 bucket), and OpenTab caches it locally in browser Cache API & IndexedDB after initial load.
 
 ### 5. OpenTab Original Audio Demo & Synthesized Cabinet IR DSP (`public/audio/`, `src/engines/guitarToneChain.ts`)
 - **License**: `CC0-1.0` / `MIT` (Original OpenTab Compositions & DSP)

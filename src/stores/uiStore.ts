@@ -180,8 +180,28 @@ function persistCurrentLayout(state: UiState): void {
   });
 }
 
+const VALID_ROUTES: ReadonlySet<AppRoute> = new Set<AppRoute>([
+  'home',
+  'player',
+  'library',
+  'books',
+  'practice',
+  'tools',
+  'editor',
+  'settings',
+]);
+
+function resolveInitialRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'player';
+  const seg = window.location.pathname.replace(/^\/+/, '').split('/')[0]?.toLowerCase() ?? '';
+  if (VALID_ROUTES.has(seg as AppRoute)) {
+    return seg as AppRoute;
+  }
+  return 'player';
+}
+
 export const useUiStore = create<UiState>((set, get) => ({
-  route: 'player',
+  route: resolveInitialRoute(),
   preferences: initialPrefs,
   language: initialPrefs.language,
   theme: initialPrefs.theme,

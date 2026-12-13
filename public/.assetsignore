@@ -1,3 +1,3 @@
 # Exclude large (>10 MB) SoundFont banks from Cloudflare Workers Static Assets (25 MiB per-file limit).
-# These are streamed directly from Cloudflare R2 (env.SOUNDFONTS) via worker/index.ts with Range + immutable caching.
+# These are streamed via worker/index.ts from verified open-source upstream mirrors (edge-cached) or optional R2.
 soundfont/MuseScore_General.sf3

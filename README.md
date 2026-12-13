@@ -2,6 +2,8 @@
 
 **OpenTab** is a free, open-source, local-first guitar tablature studio and music practice platform built with React, TypeScript, Tailwind CSS, and [alphaTab](https://alphatab.net/).
 
+- **Live Production Demo (Cloudflare Workers)**: https://opentab.opentab-studio.workers.dev
+
 > **Status**: **Phase 1, Phase 2 Personal Practice Studio, and Open Music Library Integration complete and verified.** Ships with **164 verified, alphaTab-playable open-licensed guitar scores** (Mutopia Project classical guitar, GuitarSet hexaphonic Jazz/Rock/Bossa/Funk/Singer-Songwriter performances, and OpenTab CC0 originals) plus **828 chords / 3,283 guitar voicings** (`tombatossals/chords-db`, MIT). Runs 100% locally in the browser with no account, backend, paywall, or ads. Community backend & optional AI features remain planned in [ROADMAP.md](./ROADMAP.md).
 
 ## Core Capabilities
@@ -88,26 +90,28 @@ npm run catalog:import                          # Incrementally import/refresh M
 npm run catalog:verify                          # Verify every catalog score parses cleanly in alphaTab
 npm run books:sync                              # Validate public/books/*/exercises/* via alphaTab & sync catalog.json
 npm run books:generate                          # Regenerate original CC0 study workbook .gp exercises
-npm run soundfonts:upload                       # Upload large (>=10 MB) .sf2/.sf3 soundbanks to Cloudflare R2
+npm run soundfonts:upload                       # Optional: upload >10 MB .sf2/.sf3 banks to a self-hosted R2 bucket
 npm run cf:types                                # Regenerate worker-configuration.d.ts from wrangler.jsonc
-npm run cf:deploy                               # Build Vite SPA + deploy Worker with Static Assets & R2 binding
+npm run cf:deploy                               # Build Vite SPA + deploy zero-R2 Worker to Cloudflare Workers
 ```
 
-### Cloudflare Workers + R2 Deployment
+### Cloudflare Workers Deployment (Free-Tier / Zero-R2)
 
-OpenTab uses **Cloudflare Workers Static Assets** (`dist/`) for the SPA, Web Workers, AudioWorklets, fonts, `.gp` scores, and `sonivox.sf2` (1.3 MB), paired with **Cloudflare R2** (`opentab-soundfonts`) for large high-quality SoundFonts (`MuseScore_General.sf3`, 38.1 MB, excluded from Static Assets via `public/.assetsignore`). `worker/index.ts` streams `/soundfont/*` from R2 with `HEAD`, HTTP `Range` (`206 Partial Content`), `ETag`, and immutable edge/browser caching (`Cache-Control: public, max-age=31536000, immutable`).
+OpenTab deploys directly to **Cloudflare Workers** (`*.workers.dev`) on the free tier **without requiring R2 or a payment method**:
+
+- **Workers Static Assets (`dist/`)** serves the Vite SPA, Web Workers, AudioWorklets, fonts, `.gp` scores, curated books, and `sonivox.sf2` (1.3 MB) with instant startup.
+- **Allowlisted Upstream Proxy + Edge Cache (`worker/index.ts`)**: `public/.assetsignore` excludes `soundfont/MuseScore_General.sf3` (38.1 MB, exceeding Workers Static Assets' 25 MiB per-file limit). Requests to `/soundfont/MuseScore_General.sf3` are streamed directly (`response.body`, zero Worker memory buffering) from MuseScore's official MIT-licensed OSUOSL mirror (`https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3`, with `ftp-chi.osuosl.org` fallback) with `HEAD`, HTTP `Range` (`206`), Cloudflare Edge Cache (`cacheTtl: 31536000`), and immutable browser Cache API + IndexedDB persistence.
+- **Local development** (`npm run dev` / `npm run preview`) continues serving `public/soundfont/MuseScore_General.sf3` straight from disk.
 
 ```bash
-# 1. Authenticate Wrangler once & create the R2 bucket (requires R2 enabled in Cloudflare Dashboard)
+# 1. Authenticate Wrangler once
 npx wrangler login
-npx wrangler r2 bucket create opentab-soundfonts
 
-# 2. Upload MuseScore_General.sf3 (and any future >10 MB guitar .sf3 banks) to R2
-npm run soundfonts:upload
-
-# 3. Build & deploy to Cloudflare Workers (*.workers.dev)
+# 2. Build & deploy directly to Cloudflare Workers (*.workers.dev) — no R2 required
 npm run cf:deploy
 ```
+
+> **Optional Self-Hosted R2 Mirror**: `worker/index.ts` keeps `env.SOUNDFONTS?: R2Bucket` optionally supported. If you later enable R2, add an `r2_buckets` binding named `SOUNDFONTS` in `wrangler.jsonc`, create the bucket (`npx wrangler r2 bucket create opentab-soundfonts`), run `npm run soundfonts:upload`, and redeploy with `npm run cf:deploy`.
 
 #### Optional Large-Scale PDMX / DadaGP Local Commands
 

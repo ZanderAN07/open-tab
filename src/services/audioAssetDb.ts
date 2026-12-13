@@ -18,7 +18,7 @@ export const BUILTIN_SOUNDFONT_PRESETS: readonly SoundFontProfile[] = [
     id: 'musescore-hq',
     name: 'Studio HQ · MuseScore General (SF3)',
     shortName: 'Studio HQ (SF3)',
-    description: 'Rich guitars, full bass & studio drums (streamed from R2 & cached locally)',
+    description: 'Rich guitars, full bass & studio drums (edge-cached & stored locally)',
     license: 'MIT',
     sizeBytes: 39_900_972,
     source: 'preset',
@@ -35,7 +35,7 @@ interface SoundFontManifestPayload {
     description: string;
     license: string;
     sizeBytes: number;
-    storage?: 'static-assets' | 'r2';
+    storage?: 'static-assets' | 'edge-mirror' | 'r2';
     url: string;
   }>;
 }
