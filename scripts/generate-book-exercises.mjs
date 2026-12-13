@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as alphaTab from '@coderline/alphatab';
+import { CHAPTER_PRIMERS, EXERCISE_LESSONS } from './book-lessons-content.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -1012,6 +1013,10 @@ ${ex.bassTex.trim()}
     }
 
     totalExercises += 1;
+    const lesson = EXERCISE_LESSONS[ex.id];
+    if (!lesson) {
+      throw new Error(`Missing rich lesson content for exercise "${ex.id}" in book-lessons-content.mjs`);
+    }
     chExercises.push({
       id: ex.id,
       order: i + 1,
@@ -1026,17 +1031,30 @@ ${ex.bassTex.trim()}
       techniques: ex.techniques,
       focus: ex.focus,
       tips: ex.tips,
+      summary: lesson.summary,
+      theoryExplanation: lesson.theoryExplanation,
+      mechanics: lesson.mechanics,
+      practiceSteps: lesson.practiceSteps,
+      commonMistakes: lesson.commonMistakes,
+      checklist: lesson.checklist,
+      ...(lesson.measureNotes ? { measureNotes: lesson.measureNotes } : {}),
       fileName,
       scoreUrl: `books/${bookId}/exercises/${fileName}`,
       fileSize: gpBytes.length,
     });
   }
 
+  const primer = CHAPTER_PRIMERS[ch.id];
+  if (!primer) {
+    throw new Error(`Missing chapter primer for "${ch.id}" in book-lessons-content.mjs`);
+  }
   chaptersJson.push({
     id: ch.id,
     number: ch.number,
     title: ch.title,
     summary: ch.summary,
+    overview: primer.overview,
+    keyConcepts: primer.keyConcepts,
     exercises: chExercises,
   });
 }

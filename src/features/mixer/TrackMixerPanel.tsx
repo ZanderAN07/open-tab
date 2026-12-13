@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   BookmarkPlus,
   CheckCircle2,
   Drum,
@@ -20,7 +21,9 @@ import {
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
+import { LessonGuidePanel } from '@/features/books/LessonGuidePanel';
 import { useAudioStore } from '@/stores/audioStore';
+import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { PRACTICE_STATUS_LABELS, usePracticeStore } from '@/stores/practiceStore';
@@ -57,8 +60,13 @@ export function TrackMixerPanel() {
   const startTrainer = usePlayerStore((s) => s.startTrainer);
   const stopTrainer = usePlayerStore((s) => s.stopTrainer);
 
+  const activeTabId = useLibraryStore((s) => s.activeTabId);
   const activeTab = useLibraryStore((s) => s.tabs.find((t) => t.id === s.activeTabId));
   const updateTabMetadata = useLibraryStore((s) => s.updateTabMetadata);
+  const activeStudy = useBookStore((s) => s.activeStudy);
+  const isBookMode = Boolean(
+    activeStudy && activeTabId === `book:${activeStudy.bookId}:${activeStudy.exercise.id}`,
+  );
   const audioSourceMode = useAudioStore((s) => s.audioSourceMode);
   const boundBackingTrack = useAudioStore((s) => s.boundBackingTrack);
   const setAudioSourceMode = useAudioStore((s) => s.setAudioSourceMode);
@@ -148,15 +156,28 @@ export function TrackMixerPanel() {
     Math.max(0, Math.round(((trainer.currentBpm - trainer.startBpm) / trainerSpan) * 100)),
   );
 
-  const TABS: ReadonlyArray<{ id: InspectorTab; label: string; icon: typeof Sliders }> = [
-    { id: 'mixer', label: 'Mixer', icon: Sliders },
-    { id: 'practice', label: 'Practice', icon: Gauge },
-    { id: 'info', label: 'Info', icon: Info },
-  ];
+  const TABS: ReadonlyArray<{ id: InspectorTab; label: string; icon: typeof Sliders }> = isBookMode
+    ? [
+        { id: 'lesson', label: 'Lesson', icon: BookOpen },
+        { id: 'mixer', label: 'Mixer', icon: Sliders },
+        { id: 'practice', label: 'Practice', icon: Gauge },
+      ]
+    : [
+        { id: 'mixer', label: 'Mixer', icon: Sliders },
+        { id: 'practice', label: 'Practice', icon: Gauge },
+        { id: 'info', label: 'Info', icon: Info },
+      ];
+
+  const effectiveTab: InspectorTab =
+    isBookMode && inspectorTab === 'info'
+      ? 'lesson'
+      : !isBookMode && inspectorTab === 'lesson'
+        ? 'mixer'
+        : inspectorTab;
 
   return (
     <aside
-      aria-label="Track mixer and practice inspector"
+      aria-label={isBookMode ? 'Book lesson guide and studio inspector' : 'Track mixer and practice inspector'}
       data-testid="track-mixer-panel"
       style={{ width: `${inspectorWidth}px` }}
       className="relative flex h-full shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]"
@@ -176,7 +197,7 @@ export function TrackMixerPanel() {
       {/* Quiet Underline/Segmented Inspector Tabs */}
       <div className="flex h-9 shrink-0 items-center border-b border-[var(--border-subtle)] px-2">
         {TABS.map(({ id, label, icon: Icon }) => {
-          const active = inspectorTab === id;
+          const active = effectiveTab === id;
           return (
             <button
               key={id}
@@ -200,8 +221,11 @@ export function TrackMixerPanel() {
         })}
       </div>
 
+      {/* TAB 0 (BOOK STUDY MODE): DEDICATED LESSON GUIDE READER */}
+      {isBookMode && effectiveTab === 'lesson' && <LessonGuidePanel />}
+
       {/* TAB 1: FLAT HAIRLINE ABLETON-STYLE TRACK MIXER */}
-      {inspectorTab === 'mixer' && (
+      {effectiveTab === 'mixer' && (
         <div className="flex-1 overflow-y-auto">
           {/* Master Output Strip */}
           <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-3.5 py-2.5">
@@ -427,7 +451,7 @@ export function TrackMixerPanel() {
       )}
 
       {/* TAB 2: PRACTICE TOOLS (FLAT HAIRLINE SECTIONS) */}
-      {inspectorTab === 'practice' && (
+      {effectiveTab === 'practice' && (
         <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto">
           {/* Practice Session Recorder */}
           <div className="p-3.5">
@@ -691,7 +715,7 @@ export function TrackMixerPanel() {
       )}
 
       {/* TAB 3: SONG METADATA, STATUS & PERSONAL NOTES */}
-      {inspectorTab === 'info' && (
+      {!isBookMode && effectiveTab === 'info' && (
         <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto text-xs">
           {score && (
             <dl className="space-y-2 p-3.5">

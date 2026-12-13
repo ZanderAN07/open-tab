@@ -13,6 +13,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useBookStore } from '@/stores/bookStore';
+import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { WorkspacePreset } from '@/types/settings';
@@ -28,6 +30,12 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
   const playPause = usePlayerStore((s) => s.playPause);
   const renderedTrackIndices = usePlayerStore((s) => s.renderedTrackIndices);
   const selectTrack = usePlayerStore((s) => s.selectTrack);
+
+  const activeTabId = useLibraryStore((s) => s.activeTabId);
+  const activeStudy = useBookStore((s) => s.activeStudy);
+  const isBookMode = Boolean(
+    activeStudy && activeTabId === `book:${activeStudy.bookId}:${activeStudy.exercise.id}`,
+  );
 
   const route = useUiStore((s) => s.route);
   const setRoute = useUiStore((s) => s.setRoute);
@@ -62,9 +70,10 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
             variant={sidebarOpen ? 'active' : 'ghost'}
             size="icon-sm"
             onClick={toggleSidebar}
-            aria-label="Toggle library sidebar"
-            title="Toggle Library Sidebar"
+            aria-label={isBookMode ? 'Toggle course outline sidebar' : 'Toggle library sidebar'}
+            title={isBookMode ? 'Toggle Course Outline' : 'Toggle Library Sidebar'}
             data-testid="toggle-sidebar-button"
+            className={isBookMode ? 'hidden lg:inline-flex' : undefined}
           >
             <PanelLeft className="h-3.5 w-3.5" />
           </Button>
@@ -235,9 +244,10 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
             variant={mixerOpen ? 'active' : 'ghost'}
             size="icon-sm"
             onClick={toggleMixer}
-            aria-label="Toggle studio inspector"
-            title="Track Mixer & Practice Inspector"
+            aria-label={isBookMode ? 'Toggle lesson guide panel' : 'Toggle studio inspector'}
+            title={isBookMode ? 'Lesson Guide & Studio Inspector' : 'Track Mixer & Practice Inspector'}
             data-testid="toggle-mixer-button"
+            className={isBookMode ? 'hidden lg:inline-flex' : undefined}
           >
             <Sliders className="h-3.5 w-3.5" />
           </Button>

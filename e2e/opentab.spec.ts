@@ -345,7 +345,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     expect(pageErrors).toEqual([]);
   });
 
-  test('curated Book Study Mode: browses Heavy Metal Rhythm Vol. 2 (no user upload UI), plays exercises in Player, steps Next, toggles Lesson Notes, and persists mastery', async ({
+  test('dedicated Book Study Workspace: Course Outline sidebar, Editorial Lesson Guide, persisted checklist, Complete & Next, Exit Study, and mobile Score/Lesson/Outline tabs', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -360,10 +360,11 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('books-page')).toContainText('Heavy Metal Rhythm Guitar — Vol. 2');
     await expect(page.getByTestId('books-page')).not.toContainText(/import book|upload book/i);
 
-    // 2. Open book outline -> verify Chapters 7–12 and filter by technique
+    // 2. Open book outline -> verify Chapters 7–12 with chapter primers and technique filter
     await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
     await expect(page.getByTestId('book-outline-view')).toBeVisible();
     await expect(page.getByTestId('book-chapter-ch07')).toBeVisible();
+    await expect(page.getByTestId('book-chapter-primer-ch07')).toBeVisible();
     await expect(page.getByTestId('book-chapter-ch12')).toBeVisible();
     await expect(page.getByTestId('book-outline-view')).toContainText('0 / 32 Mastered');
 
@@ -372,8 +373,14 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('book-chapter-ch07')).toHaveCount(0);
     await page.getByTestId('book-technique-filter').selectOption('all');
 
-    // 3. Launch Exercise 1 in the real alphaTab Player
+    // 3. Launch Exercise 1 -> enters dedicated Book Study Workspace
     await page.getByTestId('book-exercise-row-ch07-01-e-shape-major-minor-barre').click();
+
+    // Left sidebar swapped to Book Outline (no generic Library sidebar / Import Tab button)
+    await expect(page.getByTestId('book-outline-sidebar')).toBeVisible();
+    await expect(page.getByTestId('library-tab-list')).toHaveCount(0);
+
+    // Slim 36px breadcrumb strip & real alphaTab SVG notation
     await expect(page.getByTestId('book-study-strip')).toBeVisible();
     await expect(page.getByTestId('book-strip-counter')).toHaveText('1 / 32');
     await expect(page.getByTestId('current-song-title')).toContainText('E-Shape Major');
@@ -381,30 +388,77 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
       timeout: 15_000,
     });
 
-    // 4. Toggle Lesson Notes drawer & verify English focus + tips + Ramp to Target BPM
-    await page.getByTestId('book-notes-toggle').click();
-    await expect(page.getByTestId('book-notes-drawer')).toBeVisible();
-    await expect(page.getByTestId('book-notes-drawer')).toContainText('Focus:');
-    await page.getByTestId('book-ramp-bpm-btn').click();
-    await expect(page.getByTestId('book-ramp-bpm-btn')).toContainText('Stop Ramp');
-    await page.getByTestId('book-ramp-bpm-btn').click();
+    // Right inspector defaults to Lesson Guide with rich structured sections
+    await expect(page.getByTestId('lesson-guide-panel')).toBeVisible();
+    await expect(page.getByTestId('lesson-section-concept')).toBeVisible();
+    await expect(page.getByTestId('lesson-section-mechanics')).toContainText('Fretting Hand');
+    await expect(page.getByTestId('lesson-section-mechanics')).toContainText('Picking Hand');
+    await expect(page.getByTestId('lesson-section-practice')).toContainText('How to Practice');
+    await expect(page.getByTestId('lesson-section-mistakes')).toContainText('Watch Out For');
+    await expect(page.getByTestId('lesson-section-checklist')).toBeVisible();
 
-    // 5. Mark Mastered & step to Next Exercise (2 / 32)
-    await page.getByTestId('book-mastery-select').selectOption('mastered');
-    await page.getByTestId('book-next-exercise').click();
+    // Can switch cleanly to Mixer and back to Lesson without leaving Book Study Mode
+    await page.getByTestId('inspector-tab-mixer').click();
+    await expect(page.getByTestId('mixer-track-0')).toBeVisible();
+    await page.getByTestId('inspector-tab-lesson').click();
+    await expect(page.getByTestId('lesson-guide-panel')).toBeVisible();
+
+    // Test Ramp to Target BPM button inside Lesson Guide
+    await page.getByTestId('lesson-ramp-bpm-btn').click();
+    await expect(page.getByTestId('lesson-ramp-bpm-btn')).toContainText('Stop Ramp');
+    await page.getByTestId('lesson-ramp-bpm-btn').click();
+
+    // 4. Interactive self-check checklist -> check all 3 items -> verify Mark Mastered prompt
+    await page.getByTestId('lesson-checklist-item-0').click();
+    await page.getByTestId('lesson-checklist-item-1').click();
+    await page.getByTestId('lesson-checklist-item-2').click();
+    await expect(page.getByTestId('lesson-all-checked-prompt')).toBeVisible();
+
+    // 5. Click Complete & Next -> marks Ex 1 Mastered & advances smoothly to Exercise 2 (2 / 32)
+    await page.getByTestId('lesson-complete-next-btn').click();
     await expect(page.getByTestId('book-strip-counter')).toHaveText('2 / 32');
-    await expect(page.getByTestId('current-song-title')).toContainText('A-Shape');
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('A-Shape');
+    await expect(page.getByTestId('book-outline-sidebar')).toContainText('1 / 32 Mastered');
     await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
       timeout: 15_000,
     });
 
-    // 6. Reload browser -> verify mastery progress (1 / 32 Mastered) persists cleanly
+    // 6. Reload browser -> verify Exercise 1 checklist & mastery persist cleanly
     await page.waitForTimeout(150);
     await page.reload();
     await page.getByTestId('nav-books').click();
     await expect(page.getByTestId('books-page')).toBeVisible();
     await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
     await expect(page.getByTestId('book-outline-view')).toContainText('1 / 32 Mastered');
+    await page.getByTestId('book-exercise-row-ch07-01-e-shape-major-minor-barre').click();
+    await expect(page.getByTestId('lesson-guide-panel')).toBeVisible();
+    await expect(page.getByTestId('lesson-section-checklist')).toContainText('3 / 3');
+
+    // 7. Click Exit Study -> cleanly restores standard Library + Mixer Player
+    await page.getByTestId('book-exit-study-btn').click();
+    await expect(page.getByTestId('book-study-strip')).toHaveCount(0);
+    await expect(page.getByTestId('book-outline-sidebar')).toHaveCount(0);
+    await expect(page.getByTestId('library-tab-list')).toBeVisible();
+    await expect(page.getByTestId('inspector-tab-info')).toBeVisible();
+
+    // 8. Mobile 390px Book Study UX: Score | Lesson | Outline segmented tabs
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId('mobile-nav-books').click();
+    await page.getByTestId('book-continue-study-btn').click();
+    await expect(page.getByTestId('mobile-book-switcher')).toBeVisible();
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.getByTestId('mobile-book-tab-lesson').click();
+    await expect(page.getByTestId('mobile-book-lesson-pane')).toBeVisible();
+    await expect(page.getByTestId('mobile-book-lesson-pane')).toContainText('How to Practice');
+
+    await page.getByTestId('mobile-book-tab-outline').click();
+    await expect(page.getByTestId('mobile-book-outline-pane')).toBeVisible();
+    await page.getByTestId('outline-exercise-ch07-03-alternate-strumming-syncopation').click();
+    // Selecting an exercise from mobile outline auto-returns cleanly to Score view
+    await expect(page.getByTestId('book-strip-counter')).toHaveText('3 / 32');
 
     expect(pageErrors).toEqual([]);
   });

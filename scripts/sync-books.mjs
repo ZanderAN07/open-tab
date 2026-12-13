@@ -146,11 +146,14 @@ function syncAllBooks() {
           number: chNum,
           title: chMatch ? `Chapter ${chNum}` : 'Additional Exercises',
           summary: 'Curated study exercises.',
+          overview: 'Structured guitar rhythm exercises verified for OpenTab Book Study Mode.',
+          keyConcepts: ['Practice slowly with a metronome before building speed.'],
           exercises: [],
         };
         nextChapters.push(targetChapter);
       }
       const id = fileName.replace(/\.[^.]+$/, '');
+      const recStart = Math.max(55, Math.round((info.tempo * 0.7) / 5) * 5);
       targetChapter.exercises.push({
         id,
         order: targetChapter.exercises.length + 1,
@@ -158,13 +161,36 @@ function syncAllBooks() {
         type: 'exercise',
         difficulty: 'Intermediate',
         targetBpm: info.tempo,
-        recommendedStartBpm: Math.max(55, Math.round((info.tempo * 0.7) / 5) * 5),
+        recommendedStartBpm: recStart,
         tuning: 'E Standard',
         measureCount: info.measureCount,
         trackCount: info.trackCount,
         techniques: ['Rhythm Guitar'],
         focus: 'Practice slowly with a metronome before ramping to target BPM.',
         tips: ['Keep picking hand relaxed and lock tightly to the beat.'],
+        summary: 'Develop clean fretting accuracy and locked rhythmic timing through gradual tempo progression.',
+        theoryExplanation:
+          'Play this study slowly at first so both hands synchronize cleanly across chord changes and rests before ramping toward the target tempo.',
+        mechanics: {
+          frettingHand: 'Keep fingers arched close to the fret wires and mute unused strings cleanly.',
+          pickingHand: 'Maintain a relaxed wrist with consistent pick depth and even dynamic control.',
+        },
+        practiceSteps: [
+          `Start at ${recStart} BPM with the metronome enabled and verify every note rings clearly.`,
+          'Loop tricky measures in 2-bar blocks until transitions feel automatic.',
+          `Use Progressive BPM Ramp (+5 BPM increments) to reach ${info.tempo} BPM cleanly.`,
+        ],
+        commonMistakes: [
+          {
+            mistake: 'Rushing chord transitions or tensing the picking wrist.',
+            fix: 'Slow the tempo by 15% and focus on relaxed, economical motion.',
+          },
+        ],
+        checklist: [
+          'All notes and chords ring cleanly with no unwanted string buzz',
+          'Steady timing locked to the metronome throughout every bar',
+          `Played cleanly through 4 consecutive loops at ${info.tempo} BPM`,
+        ],
         fileName,
         scoreUrl: `books/${bookId}/exercises/${fileName}`,
         fileSize: info.fileSize,

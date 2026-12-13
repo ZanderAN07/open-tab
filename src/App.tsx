@@ -1,4 +1,4 @@
-import { Loader2, Upload } from 'lucide-react';
+import { BookOpen, ListTree, Loader2, Music2, Upload } from 'lucide-react';
 import {
   Suspense,
   lazy,
@@ -13,14 +13,17 @@ import { TopBar } from '@/components/layout/TopBar';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import { ShortcutsModal } from '@/components/ui/ShortcutsModal';
 import { ToastContainer } from '@/components/ui/ToastContainer';
+import { BookOutlineSidebar } from '@/features/books/BookOutlineSidebar';
+import { LessonGuidePanel } from '@/features/books/LessonGuidePanel';
 import { LibrarySidebar } from '@/features/library/LibrarySidebar';
 import { TrackMixerPanel } from '@/features/mixer/TrackMixerPanel';
 import { NotationViewport } from '@/features/notation/NotationViewport';
 import { TransportBar } from '@/features/player/TransportBar';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useThemeSync } from '@/hooks/useThemeSync';
+import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
-import { useUiStore } from '@/stores/uiStore';
+import { useUiStore, type MobileBookPane } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import { FILE_ACCEPT_STRING } from '@/utils/fileValidation';
 
@@ -69,6 +72,11 @@ export function App() {
 
   const initLibrary = useLibraryStore((s) => s.initLibrary);
   const importFiles = useLibraryStore((s) => s.importFiles);
+  const activeTabId = useLibraryStore((s) => s.activeTabId);
+  const activeStudy = useBookStore((s) => s.activeStudy);
+  const isBookMode = Boolean(
+    activeStudy && activeTabId === `book:${activeStudy.bookId}:${activeStudy.exercise.id}`,
+  );
 
   const route = useUiStore((s) => s.route);
   const setRoute = useUiStore((s) => s.setRoute);
@@ -76,6 +84,8 @@ export function App() {
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
   const mixerOpen = useUiStore((s) => s.mixerOpen);
   const setMixerOpen = useUiStore((s) => s.setMixerOpen);
+  const mobileBookPane = useUiStore((s) => s.mobileBookPane);
+  const setMobileBookPane = useUiStore((s) => s.setMobileBookPane);
   const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const isFullscreen = useUiStore((s) => s.isFullscreen);
@@ -214,6 +224,48 @@ export function App() {
       {/* Contextual Studio Top Bar */}
       <TopBar onToggleFullscreen={toggleFullscreen} />
 
+      {/* Mobile Book Study Segmented Switcher (< 1024px): Score | Lesson | Outline */}
+      {route === 'player' && isBookMode && !isFullscreen && (
+        <div
+          role="tablist"
+          aria-label="Book study workspace view"
+          data-testid="mobile-book-switcher"
+          className="flex h-9 shrink-0 items-center border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 lg:hidden"
+        >
+          {(
+            [
+              { id: 'score', label: 'Score', icon: Music2 },
+              { id: 'lesson', label: 'Lesson', icon: BookOpen },
+              { id: 'outline', label: 'Outline', icon: ListTree },
+            ] as ReadonlyArray<{ id: MobileBookPane; label: string; icon: typeof Music2 }>
+          ).map(({ id, label, icon: Icon }) => {
+            const active = mobileBookPane === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileBookPane(id)}
+                data-testid={`mobile-book-tab-${id}`}
+                className={cn(
+                  'relative flex flex-1 items-center justify-center gap-1.5 py-2 text-[11.5px] font-medium transition-colors cursor-pointer',
+                  active
+                    ? 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
+                )}
+              >
+                <Icon className={cn('h-3.5 w-3.5', active && 'text-[var(--accent)]')} />
+                <span>{label}</span>
+                {active && (
+                  <span className="absolute inset-x-4 bottom-0 h-[2px] rounded-t bg-[var(--accent)]" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Main Workspace Area */}
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Compact Primary Navigation Rail */}
@@ -226,37 +278,80 @@ export function App() {
             route === 'player' ? 'flex' : 'hidden',
           )}
         >
+          {/* Left Panel: Course Outline in Book Study Mode, or Personal Library in standard Player */}
           {!isFullscreen && sidebarOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-                onClick={() => setSidebarOpen(false)}
-              />
-              <div className="fixed inset-y-12 left-0 z-40 lg:static lg:inset-auto lg:z-auto">
-                <LibrarySidebar
-                  onOpenImportPicker={openImportPicker}
-                  onSelectComplete={() => {
-                    if (window.innerWidth < 1024) {
-                      setSidebarOpen(false);
-                    }
-                  }}
-                />
+            isBookMode ? (
+              <div className="hidden h-full lg:flex">
+                <BookOutlineSidebar />
               </div>
-            </>
+            ) : (
+              <>
+                <div
+                  className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+                  onClick={() => setSidebarOpen(false)}
+                />
+                <div className="fixed inset-y-12 left-0 z-40 lg:static lg:inset-auto lg:z-auto">
+                  <LibrarySidebar
+                    onOpenImportPicker={openImportPicker}
+                    onSelectComplete={() => {
+                      if (window.innerWidth < 1024) {
+                        setSidebarOpen(false);
+                      }
+                    }}
+                  />
+                </div>
+              </>
+            )
           )}
 
-          <NotationViewport onOpenImportPicker={openImportPicker} />
+          {/* Central Tablature Workspace (always mounted; hidden on mobile when viewing Lesson/Outline tabs) */}
+          <div
+            className={cn(
+              'min-h-0 min-w-0 flex-1 overflow-hidden',
+              isBookMode && mobileBookPane !== 'score' ? 'hidden lg:flex' : 'flex',
+            )}
+          >
+            <NotationViewport onOpenImportPicker={openImportPicker} />
+          </div>
 
-          {!isFullscreen && mixerOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-30 bg-black/40 xl:hidden"
-                onClick={() => setMixerOpen(false)}
+          {/* Dedicated Mobile Book Panes (< 1024px) — clean zero-overlap reading & outline */}
+          {isBookMode && mobileBookPane === 'lesson' && (
+            <div
+              data-testid="mobile-book-lesson-pane"
+              className="flex min-h-0 min-w-0 flex-1 overflow-hidden lg:hidden"
+            >
+              <LessonGuidePanel />
+            </div>
+          )}
+          {isBookMode && mobileBookPane === 'outline' && (
+            <div
+              data-testid="mobile-book-outline-pane"
+              className="flex min-h-0 min-w-0 flex-1 overflow-hidden lg:hidden"
+            >
+              <BookOutlineSidebar
+                fullWidth
+                onSelectExercise={() => setMobileBookPane('score')}
               />
-              <div className="fixed inset-y-12 right-0 z-40 xl:static xl:inset-auto xl:z-auto">
+            </div>
+          )}
+
+          {/* Right Panel: Lesson Guide + Mixer + Practice in Book Study Mode, or standard Mixer Inspector */}
+          {!isFullscreen && mixerOpen && (
+            isBookMode ? (
+              <div className="hidden h-full lg:flex">
                 <TrackMixerPanel />
               </div>
-            </>
+            ) : (
+              <>
+                <div
+                  className="fixed inset-0 z-30 bg-black/40 xl:hidden"
+                  onClick={() => setMixerOpen(false)}
+                />
+                <div className="fixed inset-y-12 right-0 z-40 xl:static xl:inset-auto xl:z-auto">
+                  <TrackMixerPanel />
+                </div>
+              </>
+            )
           )}
         </div>
 

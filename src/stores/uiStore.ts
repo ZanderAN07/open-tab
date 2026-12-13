@@ -21,7 +21,8 @@ export interface ToastItem {
   variant: 'info' | 'success' | 'error';
 }
 
-export type InspectorTab = 'mixer' | 'practice' | 'info';
+export type InspectorTab = 'lesson' | 'mixer' | 'practice' | 'info';
+export type MobileBookPane = 'score' | 'lesson' | 'outline';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: 'dark',
@@ -96,7 +97,7 @@ function loadLayout(): PersistedLayout {
     return {
       ...defaults,
       ...parsed,
-      inspectorWidth: clamp(parsed.inspectorWidth ?? defaults.inspectorWidth, 260, 440),
+      inspectorWidth: clamp(parsed.inspectorWidth ?? defaults.inspectorWidth, 260, 480),
       zoom: clampZoom(parsed.zoom ?? defaults.zoom),
     };
   } catch {
@@ -122,6 +123,7 @@ interface UiState {
   mixerOpen: boolean;
   inspectorTab: InspectorTab;
   inspectorWidth: number;
+  mobileBookPane: MobileBookPane;
   fretboardOpen: boolean;
   shortcutsOpen: boolean;
   commandPaletteOpen: boolean;
@@ -143,6 +145,7 @@ interface UiState {
   toggleMixer: () => void;
   setInspectorTab: (tab: InspectorTab) => void;
   setInspectorWidth: (width: number) => void;
+  setMobileBookPane: (pane: MobileBookPane) => void;
   setFretboardOpen: (open: boolean) => void;
   toggleFretboard: () => void;
   setFretboardLabelMode: (mode: FretboardLabelMode) => void;
@@ -181,6 +184,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   mixerOpen: initialLayout.mixerOpen,
   inspectorTab: 'mixer',
   inspectorWidth: initialLayout.inspectorWidth,
+  mobileBookPane: 'score',
   fretboardOpen: initialLayout.fretboardOpen,
   shortcutsOpen: false,
   commandPaletteOpen: false,
@@ -301,10 +305,12 @@ export const useUiStore = create<UiState>((set, get) => ({
   setInspectorTab: (inspectorTab) => set({ inspectorTab, mixerOpen: true }),
 
   setInspectorWidth: (width) => {
-    const clamped = Math.round(clamp(width, 260, 440));
+    const clamped = Math.round(clamp(width, 260, 480));
     set({ inspectorWidth: clamped });
     persistCurrentLayout(get());
   },
+
+  setMobileBookPane: (mobileBookPane) => set({ mobileBookPane }),
 
   setFretboardOpen: (open) => {
     set({ fretboardOpen: open });

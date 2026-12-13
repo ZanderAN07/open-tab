@@ -293,7 +293,32 @@ export function BooksPage() {
                     </button>
 
                     {!isCollapsed && (
-                      <div className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+                      <div className="mt-3 space-y-3">
+                        {/* Chapter Theory Primer (Overview + Key Concepts) */}
+                        {(chapter.overview || (chapter.keyConcepts && chapter.keyConcepts.length > 0)) && (
+                          <div
+                            data-testid={`book-chapter-primer-${chapter.id}`}
+                            className="space-y-2 border-l-2 border-[var(--border-strong)] pl-3.5 text-xs"
+                          >
+                            {chapter.overview && (
+                              <p className="max-w-3xl leading-relaxed text-[var(--text-secondary)]">
+                                {chapter.overview}
+                              </p>
+                            )}
+                            {chapter.keyConcepts && chapter.keyConcepts.length > 0 && (
+                              <ul className="grid gap-1 text-[11.5px] leading-relaxed text-[var(--text-muted)] sm:grid-cols-2 sm:gap-x-6">
+                                {chapter.keyConcepts.map((concept) => (
+                                  <li key={concept} className="flex items-start gap-1.5">
+                                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]" />
+                                    <span>{concept}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
                         {chapter.exercises.map((ex) => {
                           const prog = progress[makeProgressKey(activeBook.id, ex.id)];
                           const status = prog?.mastery ?? 'not_started';
@@ -365,6 +390,7 @@ export function BooksPage() {
                             </button>
                           );
                         })}
+                        </div>
                       </div>
                     )}
                   </section>

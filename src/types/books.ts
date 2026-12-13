@@ -23,6 +23,21 @@ export interface BookCatalogPayload {
   books: BookCatalogEntry[];
 }
 
+export interface ExerciseMechanics {
+  frettingHand: string;
+  pickingHand: string;
+}
+
+export interface ExerciseMistake {
+  mistake: string;
+  fix: string;
+}
+
+export interface MeasureNote {
+  bars: string;
+  note: string;
+}
+
 export interface BookExercise {
   id: string;
   order: number;
@@ -35,8 +50,18 @@ export interface BookExercise {
   measureCount: number;
   trackCount: number;
   techniques: string[];
+  /** Concise 1-sentence focus cue (retained for quick scanning & backward compatibility) */
   focus: string;
+  /** Short quick tips (retained for backward compatibility) */
   tips: string[];
+  /** Rich structured lesson content */
+  summary: string;
+  theoryExplanation: string;
+  mechanics: ExerciseMechanics;
+  practiceSteps: string[];
+  commonMistakes: ExerciseMistake[];
+  checklist: string[];
+  measureNotes?: MeasureNote[];
   fileName: string;
   scoreUrl: string;
   fileSize: number;
@@ -47,6 +72,8 @@ export interface BookChapter {
   number: number;
   title: string;
   summary: string;
+  overview: string;
+  keyConcepts: string[];
   exercises: BookExercise[];
 }
 
@@ -72,6 +99,7 @@ export interface ExerciseStudyProgress {
   bestBpm: number;
   lastPracticedAt: number | null;
   practiceCount: number;
+  checkedItems: number[];
 }
 
 export interface ActiveBookStudyContext {
@@ -80,6 +108,8 @@ export interface ActiveBookStudyContext {
   chapterId: string;
   chapterTitle: string;
   chapterNumber: number;
+  chapterOverview: string;
+  chapterKeyConcepts: string[];
   exercise: BookExercise;
   flatIndex: number;
   totalExercises: number;

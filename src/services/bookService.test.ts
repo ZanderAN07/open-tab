@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   computeBookProgress,
@@ -29,6 +31,8 @@ const MOCK_BOOK: CuratedBook = {
       number: 7,
       title: 'Chapter 7 — Barre Chords',
       summary: 'Movable shapes.',
+      overview: 'Build movable barre chords and clean syncopation.',
+      keyConcepts: ['E-shape roots', 'Clean rests'],
       exercises: [
         {
           id: 'ch07-01-barre',
@@ -44,6 +48,15 @@ const MOCK_BOOK: CuratedBook = {
           techniques: ['Barre Chords'],
           focus: 'Clean index roll.',
           tips: ['Keep wrist relaxed.'],
+          summary: 'Master E-shape barre shapes across frets 1–5.',
+          theoryExplanation: 'E-shape barres transpose the open E chord up the neck.',
+          mechanics: {
+            frettingHand: 'Roll index slightly onto its firmer side.',
+            pickingHand: 'Even quarter-note downstrokes.',
+          },
+          practiceSteps: ['Play cleanly at 70 BPM.', 'Ramp to 100 BPM.'],
+          commonMistakes: [{ mistake: 'Muted G string.', fix: 'Move closer to fret wire.' }],
+          checklist: ['All 6 strings ring clearly', 'Clean shifts at 100 BPM'],
           fileName: 'ch07-01-barre.gp',
           scoreUrl: 'books/test-metal-book/exercises/ch07-01-barre.gp',
           fileSize: 4096,
@@ -62,6 +75,15 @@ const MOCK_BOOK: CuratedBook = {
           techniques: ['Syncopation'],
           focus: 'Lock with snare.',
           tips: ['Count 1-e-&-a.'],
+          summary: 'Lock offbeat accents cleanly.',
+          theoryExplanation: 'Syncopated upstrokes create forward groove.',
+          mechanics: {
+            frettingHand: 'Relax pressure on rests.',
+            pickingHand: 'Keep an unbroken down-up pendulum.',
+          },
+          practiceSteps: ['Count aloud at 85 BPM.', 'Ramp to 120 BPM.'],
+          commonMistakes: [{ mistake: 'Ringing rests.', fix: 'Mute immediately.' }],
+          checklist: ['Dead silent rests', 'Locked at 120 BPM'],
           fileName: 'ch07-02-riff.gp',
           scoreUrl: 'books/test-metal-book/exercises/ch07-02-riff.gp',
           fileSize: 4096,
@@ -73,6 +95,8 @@ const MOCK_BOOK: CuratedBook = {
       number: 8,
       title: 'Chapter 8 — Major Progressions',
       summary: 'Diatonic rock harmony.',
+      overview: 'Connect diatonic major triads and bVII cadences.',
+      keyConcepts: ['I–ii–iii–IV–V–vi–vii°', 'bVII rock chord'],
       exercises: [
         {
           id: 'ch08-01-triads',
@@ -88,6 +112,15 @@ const MOCK_BOOK: CuratedBook = {
           techniques: ['Diatonic Chords'],
           focus: 'Smooth voice leading.',
           tips: ['Keep common tones ringing.'],
+          summary: 'Play all seven major-key diatonic triads.',
+          theoryExplanation: 'Stacking thirds yields the universal major chord formula.',
+          mechanics: {
+            frettingHand: 'Move shapes as a unit.',
+            pickingHand: 'Balanced four-string strums.',
+          },
+          practiceSteps: ['Name Roman numerals aloud.', 'Build to 110 BPM.'],
+          commonMistakes: [{ mistake: 'Gaps between chords.', fix: 'Prepare shape mid-air.' }],
+          checklist: ['Recite I–vii° cleanly', 'Smooth transitions at 110 BPM'],
           fileName: 'ch08-01-triads.gp',
           scoreUrl: 'books/test-metal-book/exercises/ch08-01-triads.gp',
           fileSize: 4096,
@@ -106,6 +139,15 @@ const MOCK_BOOK: CuratedBook = {
           techniques: ['Barre Chords', 'bVII Rock Cadence'],
           focus: 'Full-song stamina.',
           tips: ['Loop transitions.'],
+          summary: 'Perform the Chapter 8 study etude.',
+          theoryExplanation: 'Combines Mixolydian rock hooks with half-time contrast.',
+          mechanics: {
+            frettingHand: 'Smooth barre pivots.',
+            pickingHand: 'Clean alternate 16th pickups.',
+          },
+          practiceSteps: ['Loop 4-bar halves.', 'Ramp to 132 BPM.'],
+          commonMistakes: [{ mistake: 'Rushing pickups.', fix: 'Count 3-e-&-a.' }],
+          checklist: ['Clean half-time drop', 'Played twice through at 132 BPM'],
           fileName: 'ch08-02-etude.gp',
           scoreUrl: 'books/test-metal-book/exercises/ch08-02-etude.gp',
           fileSize: 5120,
@@ -151,14 +193,16 @@ describe('bookService utilities', () => {
       [makeProgressKey('test-metal-book', 'ch07-01-barre')]: {
         mastery: 'mastered',
         bestBpm: 105,
-        practiceSeconds: 300,
-        lastPracticedAt: '2026-12-12T10:00:00.000Z',
+        lastPracticedAt: Date.now(),
+        practiceCount: 2,
+        checkedItems: [0, 1],
       },
       [makeProgressKey('test-metal-book', 'ch07-02-riff')]: {
         mastery: 'practicing',
         bestBpm: 95,
-        practiceSeconds: 180,
-        lastPracticedAt: '2026-12-12T10:05:00.000Z',
+        lastPracticedAt: Date.now(),
+        practiceCount: 1,
+        checkedItems: [0],
       },
     };
 
@@ -178,6 +222,33 @@ describe('bookService utilities', () => {
       percent: 25,
     });
   });
+
+  it('ships complete rich English instructional content for all 6 chapters and 32 exercises in Heavy Metal Rhythm Vol. 2', () => {
+    const bookPath = path.resolve(
+      import.meta.dirname,
+      '../../public/books/heavy-metal-rhythm-2/book.json',
+    );
+    const book = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as CuratedBook;
+    expect(book.chapters).toHaveLength(6);
+
+    const flat = flattenBookExercises(book);
+    expect(flat).toHaveLength(32);
+
+    for (const ch of book.chapters) {
+      expect(ch.overview.length).toBeGreaterThan(80);
+      expect(ch.keyConcepts.length).toBeGreaterThanOrEqual(3);
+    }
+
+    for (const { exercise } of flat) {
+      expect(exercise.summary.length).toBeGreaterThan(30);
+      expect(exercise.theoryExplanation.length).toBeGreaterThan(80);
+      expect(exercise.mechanics.frettingHand.length).toBeGreaterThan(30);
+      expect(exercise.mechanics.pickingHand.length).toBeGreaterThan(30);
+      expect(exercise.practiceSteps.length).toBeGreaterThanOrEqual(3);
+      expect(exercise.commonMistakes.length).toBeGreaterThanOrEqual(2);
+      expect(exercise.checklist.length).toBeGreaterThanOrEqual(3);
+    }
+  });
 });
 
 describe('bookStore persistence', () => {
@@ -185,26 +256,30 @@ describe('bookStore persistence', () => {
     window.localStorage.clear();
     useBookStore.setState({
       progress: {},
-      lastStudiedExerciseByBook: {},
+      lastExerciseByBook: {},
       activeStudy: null,
     });
   });
 
-  it('persists exercise mastery status and monotonic best BPM in localStorage', () => {
+  it('persists exercise mastery status, monotonic best BPM, and self-check checklist items in localStorage', () => {
     const store = useBookStore.getState();
 
     store.setExerciseMastery('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 'learning');
     store.recordExerciseBpm('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 88);
     // Recording a lower BPM should preserve the higher personal best
     store.recordExerciseBpm('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 76);
+    store.toggleChecklistItem('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 2);
+    store.toggleChecklistItem('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 0);
+    // Toggling index 2 again removes it while keeping index 0
+    store.toggleChecklistItem('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 2);
 
     const prog = useBookStore
       .getState()
       .getExerciseProgress('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre');
     expect(prog.mastery).toBe('learning');
     expect(prog.bestBpm).toBe(88);
+    expect(prog.checkedItems).toEqual([0]);
 
-    // Promote to mastered and check localStorage JSON payload directly
     store.setExerciseMastery('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre', 'mastered');
     const raw = window.localStorage.getItem('opentab.bookProgress.v1');
     expect(raw).toBeTruthy();
@@ -212,5 +287,6 @@ describe('bookStore persistence', () => {
     const key = makeProgressKey('heavy-metal-rhythm-2', 'ch07-01-e-shape-major-minor-barre');
     expect(parsed[key]?.mastery).toBe('mastered');
     expect(parsed[key]?.bestBpm).toBe(88);
+    expect(parsed[key]?.checkedItems).toEqual([0]);
   });
 });
