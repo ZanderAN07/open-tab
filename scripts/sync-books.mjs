@@ -212,6 +212,7 @@ function syncAllBooks() {
 
     catalogBooks.push({
       id: updatedBook.id,
+      ...(typeof updatedBook.order === 'number' ? { order: updatedBook.order } : {}),
       title: updatedBook.title,
       subtitle: updatedBook.subtitle,
       author: updatedBook.author,
@@ -225,6 +226,13 @@ function syncAllBooks() {
       tags: updatedBook.tags || [],
     });
   }
+
+  catalogBooks.sort((a, b) => {
+    const ao = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
+    const bo = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
+    if (ao !== bo) return ao - bo;
+    return naturalCompare(a.title, b.title);
+  });
 
   const catalog = {
     version: 1,

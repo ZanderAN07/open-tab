@@ -5,23 +5,18 @@ import {
   ChevronRight,
   Circle,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   computeBookProgress,
   computeChapterProgress,
+  localizeBook,
   makeProgressKey,
 } from '@/services/bookService';
 import { useBookStore } from '@/stores/bookStore';
 import { useUiStore } from '@/stores/uiStore';
-import type { BookExerciseType } from '@/types/books';
 import type { PracticeStatus } from '@/types/library';
 import { cn } from '@/utils/cn';
-
-const SHORT_TYPE_LABEL: Record<BookExerciseType, string> = {
-  exercise: 'Exercise',
-  riff: 'Riff',
-  etude: 'Etude',
-};
 
 function StatusMarker({ status, isActive }: { status: PracticeStatus; isActive: boolean }) {
   if (status === 'mastered') {
@@ -51,18 +46,33 @@ interface BookOutlineSidebarProps {
 }
 
 export function BookOutlineSidebar({ fullWidth = false, onSelectExercise }: BookOutlineSidebarProps) {
+  const { t, language } = useTranslation();
   const activeStudy = useBookStore((s) => s.activeStudy);
   const booksById = useBookStore((s) => s.booksById);
+  const zhOverlaysByBook = useBookStore((s) => s.zhOverlaysByBook);
   const progress = useBookStore((s) => s.progress);
   const openExercise = useBookStore((s) => s.openExercise);
   const selectBook = useBookStore((s) => s.selectBook);
+  const ensureBookLocalization = useBookStore((s) => s.ensureBookLocalization);
 
   const setRoute = useUiStore((s) => s.setRoute);
 
   const [collapsedAt, setCollapsedAt] = useState<Record<string, string | undefined>>({});
   const activeItemRef = useRef<HTMLButtonElement | null>(null);
 
-  const book = activeStudy ? booksById[activeStudy.bookId] : null;
+  const rawBook = activeStudy ? booksById[activeStudy.bookId] : null;
+
+  useEffect(() => {
+    if (language === 'zh-CN' && activeStudy?.bookId) {
+      void ensureBookLocalization(activeStudy.bookId, language);
+    }
+  }, [language, activeStudy?.bookId, ensureBookLocalization]);
+
+  const book = useMemo(() => {
+    if (!rawBook) return null;
+    if (language !== 'zh-CN') return rawBook;
+    return localizeBook(rawBook, zhOverlaysByBook[rawBook.id]);
+  }, [rawBook, language, zhOverlaysByBook]);
 
   // Scroll the active exercise smoothly into view when stepping exercises
   useEffect(() => {
@@ -115,7 +125,7 @@ export function BookOutlineSidebar({ fullWidth = false, onSelectExercise }: Book
           className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
         >
           <ArrowLeft className="h-3 w-3" />
-          <span>All Books</span>
+          <span>{t('books.allBooksShort')}</span>
         </button>
 
         <div>
@@ -125,7 +135,10 @@ export function BookOutlineSidebar({ fullWidth = false, onSelectExercise }: Book
           <div className="mt-2 space-y-1">
             <div className="flex items-center justify-between font-mono text-[10px] tabular-nums">
               <span className="text-[var(--text-secondary)]">
-                {bookStats.mastered} / {bookStats.total} Mastered
+                {t('books.masteredProgress', {
+                  mastered: bookStats.mastered,
+                  total: bookStats.total,
+                })}
               </span>
               <span className="text-[var(--accent)]">{bookStats.percent}%</span>
             </div>
@@ -170,7 +183,9 @@ export function BookOutlineSidebar({ fullWidth = false, onSelectExercise }: Book
                       containsActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]',
                     )}
                   >
-                    Ch. {chapter.number} · {chapter.title.replace(/^Chapter\s+\d+\s*[—–-]\s*/i, '')}
+                    {language === 'zh-CN'
+                      ? chapter.title
+                      : `Ch. ${chapter.number} · ${chapter.title.replace(/^Chapter\s+\d+\s*[—–-]\s*/i, '')}`}
                   </span>
                 </div>
                 <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
@@ -227,7 +242,7 @@ export function BookOutlineSidebar({ fullWidth = false, onSelectExercise }: Book
                                 ex.type === 'etude' && 'text-[var(--accent)]',
                               )}
                             >
-                              {SHORT_TYPE_LABEL[ex.type]}
+                              {t(`books.type.${ex.type}`)}
                             </span>
                             <span>·</span>
                             <span>{ex.targetBpm} BPM</span>

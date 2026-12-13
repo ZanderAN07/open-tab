@@ -21,6 +21,7 @@ import { NotationViewport } from '@/features/notation/NotationViewport';
 import { TransportBar } from '@/features/player/TransportBar';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useThemeSync } from '@/hooks/useThemeSync';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useUiStore, type MobileBookPane } from '@/stores/uiStore';
@@ -54,16 +55,18 @@ const SongDetailPage = lazy(() =>
 );
 
 function RouteLoadingFallback() {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-1 items-center justify-center bg-[var(--bg-app)] text-xs text-[var(--text-muted)]">
       <Loader2 className="mr-2 h-4 w-4 animate-spin text-[var(--accent)]" />
-      Loading workspace…
+      {t('common.loadingWorkspace')}
     </div>
   );
 }
 
 export function App() {
   useThemeSync();
+  const { t } = useTranslation();
 
   const shellRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -234,9 +237,9 @@ export function App() {
         >
           {(
             [
-              { id: 'score', label: 'Score', icon: Music2 },
-              { id: 'lesson', label: 'Lesson', icon: BookOpen },
-              { id: 'outline', label: 'Outline', icon: ListTree },
+              { id: 'score', label: t('books.mobile.score'), icon: Music2 },
+              { id: 'lesson', label: t('books.mobile.lesson'), icon: BookOpen },
+              { id: 'outline', label: t('books.mobile.outline'), icon: ListTree },
             ] as ReadonlyArray<{ id: MobileBookPane; label: string; icon: typeof Music2 }>
           ).map(({ id, label, icon: Icon }) => {
             const active = mobileBookPane === id;
@@ -387,10 +390,10 @@ export function App() {
           <div className="flex flex-col items-center rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--bg-surface)] px-10 py-8 text-center shadow-lg">
             <Upload className="h-7 w-7 text-[var(--accent)]" />
             <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
-              Drop tablature files to open locally
+              {t('common.dropToOpen')}
             </p>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Supports Guitar Pro (GP3, GP4, GP5, GPX, GP) and MusicXML · Private in browser
+              {t('common.dropHint')}
             </p>
           </div>
         </div>

@@ -18,13 +18,55 @@ export const BUILTIN_SOUNDFONT_PRESETS: readonly SoundFontProfile[] = [
     id: 'musescore-hq',
     name: 'Studio HQ · MuseScore General (SF3)',
     shortName: 'Studio HQ (SF3)',
-    description: 'Rich guitars, full bass & studio drums (cached locally)',
+    description: 'Rich guitars, full bass & studio drums (streamed from R2 & cached locally)',
     license: 'MIT',
     sizeBytes: 39_900_972,
     source: 'preset',
     url: `${BASE}soundfont/MuseScore_General.sf3`,
   },
 ];
+
+interface SoundFontManifestPayload {
+  version: number;
+  soundfonts: Array<{
+    id: string;
+    name: string;
+    shortName: string;
+    description: string;
+    license: string;
+    sizeBytes: number;
+    storage?: 'static-assets' | 'r2';
+    url: string;
+  }>;
+}
+
+let manifestCache: SoundFontProfile[] | null = null;
+
+export async function loadSoundFontManifest(): Promise<readonly SoundFontProfile[]> {
+  if (manifestCache) return manifestCache;
+  if (typeof fetch === 'undefined') return BUILTIN_SOUNDFONT_PRESETS;
+  try {
+    const res = await fetch(`${BASE}soundfont/manifest.json`);
+    if (!res.ok) return BUILTIN_SOUNDFONT_PRESETS;
+    const payload = (await res.json()) as SoundFontManifestPayload;
+    if (!Array.isArray(payload.soundfonts) || payload.soundfonts.length === 0) {
+      return BUILTIN_SOUNDFONT_PRESETS;
+    }
+    manifestCache = payload.soundfonts.map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      shortName: entry.shortName,
+      description: entry.description,
+      license: entry.license,
+      sizeBytes: entry.sizeBytes,
+      source: 'preset',
+      url: entry.url.startsWith('http') ? entry.url : `${BASE}${entry.url.replace(/^\/+/, '')}`,
+    }));
+    return manifestCache;
+  } catch {
+    return BUILTIN_SOUNDFONT_PRESETS;
+  }
+}
 
 export interface StoredSoundFontRecord {
   id: string;
@@ -271,9 +313,11 @@ export class AudioAssetDb {
 
 export const audioAssetDb = new AudioAssetDb();
 
+const SOUNDFONT_CACHE_NAME = 'opentab-soundfonts-v1';
+
 /**
- * Fetches a preset SoundFont with real streaming byte progress and caches it locally in IndexedDB
- * so subsequent sessions never re-download the 38 MB Studio HQ soundbank.
+ * Fetches a preset SoundFont with real streaming byte progress and caches it locally in both
+ * the browser Cache API and IndexedDB so subsequent sessions never re-download large R2 soundbanks.
  */
 export async function fetchAndCacheSoundFontPreset(
   preset: SoundFontProfile,
@@ -289,9 +333,28 @@ export async function fetchAndCacheSoundFontPreset(
     throw new Error(`SoundFont "${preset.name}" is missing a valid source URL.`);
   }
 
-  const res = await fetch(preset.url);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch SoundFont "${preset.name}" (HTTP ${res.status}).`);
+  // Check browser Cache API before hitting the network (ideal for immutable R2-hosted SF3 files)
+  const canUseCacheApi = typeof caches !== 'undefined' && typeof caches.open === 'function';
+  let res: Response | undefined;
+  if (canUseCacheApi) {
+    try {
+      const cache = await caches.open(SOUNDFONT_CACHE_NAME);
+      const hit = await cache.match(preset.url);
+      if (hit && hit.ok) {
+        res = hit;
+      }
+    } catch {
+      // Ignore Cache API restriction (e.g. insecure/private contexts)
+    }
+  }
+
+  let fetchedFromNetwork = false;
+  if (!res) {
+    res = await fetch(preset.url);
+    if (!res.ok) {
+      throw new Error(`Failed to fetch SoundFont "${preset.name}" (HTTP ${res.status}).`);
+    }
+    fetchedFromNetwork = true;
   }
 
   const contentLength = Number(res.headers.get('content-length') ?? '0') || preset.sizeBytes;
@@ -324,8 +387,31 @@ export async function fetchAndCacheSoundFontPreset(
     onProgress?.(bytes.byteLength, bytes.byteLength);
   }
 
-  // Persist into IndexedDB cache (slice clean ArrayBuffer copy)
-  const bufferCopy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const bufferCopy = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
+  ) as ArrayBuffer;
+
+  // Store in Cache API for instant offline/refresh hits
+  if (fetchedFromNetwork && canUseCacheApi) {
+    try {
+      const cache = await caches.open(SOUNDFONT_CACHE_NAME);
+      await cache.put(
+        preset.url,
+        new Response(bufferCopy, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          },
+        }),
+      );
+    } catch {
+      // Ignore Cache API quota errors
+    }
+  }
+
+  // Persist into IndexedDB cache as well
   await audioAssetDb.putSoundFont({
     id: preset.id,
     name: preset.name,

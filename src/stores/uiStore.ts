@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { NotationTheme } from '@/types/music';
 import type {
   AccentColor,
+  AppLanguage,
   AppRoute,
   AppTheme,
   FretboardLabelMode,
@@ -25,6 +26,7 @@ export type InspectorTab = 'lesson' | 'mixer' | 'practice' | 'info';
 export type MobileBookPane = 'score' | 'lesson' | 'outline';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
+  language: 'en',
   theme: 'dark',
   notationTheme: 'match',
   accentColor: 'emerald',
@@ -117,6 +119,7 @@ function saveLayout(layout: PersistedLayout): void {
 interface UiState {
   route: AppRoute;
   preferences: UserPreferences;
+  language: AppLanguage;
   theme: AppTheme;
   workspacePreset: WorkspacePreset;
   sidebarOpen: boolean;
@@ -132,6 +135,8 @@ interface UiState {
   toasts: ToastItem[];
 
   setRoute: (route: AppRoute) => void;
+  setLanguage: (language: AppLanguage) => void;
+  toggleLanguage: () => void;
   setTheme: (theme: AppTheme) => void;
   toggleTheme: () => void;
   setNotationTheme: (pref: NotationThemePreference) => void;
@@ -178,6 +183,7 @@ function persistCurrentLayout(state: UiState): void {
 export const useUiStore = create<UiState>((set, get) => ({
   route: 'player',
   preferences: initialPrefs,
+  language: initialPrefs.language,
   theme: initialPrefs.theme,
   workspacePreset: initialLayout.workspacePreset,
   sidebarOpen: initialLayout.sidebarOpen,
@@ -193,6 +199,17 @@ export const useUiStore = create<UiState>((set, get) => ({
   toasts: [],
 
   setRoute: (route) => set({ route }),
+
+  setLanguage: (language) => {
+    const nextPrefs: UserPreferences = { ...get().preferences, language };
+    savePreferences(nextPrefs);
+    set({ language, preferences: nextPrefs });
+  },
+
+  toggleLanguage: () => {
+    const next: AppLanguage = get().language === 'en' ? 'zh-CN' : 'en';
+    get().setLanguage(next);
+  },
 
   setTheme: (theme) => {
     const nextPrefs: UserPreferences = { ...get().preferences, theme };
@@ -218,6 +235,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     savePreferences(nextPrefs);
     set({
       preferences: nextPrefs,
+      language: nextPrefs.language,
       theme: nextPrefs.theme,
     });
   },
@@ -227,6 +245,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     savePreferences(fresh);
     set({
       preferences: fresh,
+      language: fresh.language,
       theme: fresh.theme,
       zoom: 1.0,
       workspacePreset: 'studio',

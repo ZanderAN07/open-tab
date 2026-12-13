@@ -15,7 +15,10 @@
     "catalog:import": "python3 -m pipeline.cli import --dataset all --limit 80",
     "catalog:verify": "node scripts/verify-catalog.mjs",
     "books:generate": "node scripts/generate-book-exercises.mjs",
-    "books:sync": "node scripts/sync-books.mjs"
+    "books:sync": "node scripts/sync-books.mjs",
+    "soundfonts:upload": "node scripts/upload-soundfonts-r2.mjs",
+    "cf:types": "wrangler types",
+    "cf:deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0",
@@ -31,6 +34,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@coderline/alphatab-vite": "^1.9.0",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -47,6 +51,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.86.0"
   }
 }

@@ -6,6 +6,7 @@ import {
   positionToAbsoluteFrets,
   type ChordsDbPayload,
 } from '@/services/chordsDbService';
+import { useTranslation } from '@/i18n/useTranslation';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
@@ -69,6 +70,7 @@ function computeFretPositions(
 }
 
 export function VirtualFretboard() {
+  const { t } = useTranslation();
   const score = usePlayerStore((s) => s.score);
   const renderedTrackIndices = usePlayerStore((s) => s.renderedTrackIndices);
   const activeBeat = usePlayerStore((s) => s.activeBeat);
@@ -193,7 +195,9 @@ export function VirtualFretboard() {
       {/* Single-Row Ultra-Compact 34px Fretboard Header */}
       <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-1">
         <div className="flex min-w-0 items-center gap-2 text-[11px]">
-          <span className="hidden font-medium text-[var(--text-primary)] xl:inline">Fretboard</span>
+          <span className="hidden font-medium text-[var(--text-primary)] xl:inline">
+            {t('fretboard.title')}
+          </span>
           <span className="truncate font-mono text-[10.5px] text-[var(--text-muted)]">
             {activeTrack ? `${activeTrack.name} · ${activeTrack.tuningLabel}` : 'E Standard'}
             {capo > 0 ? ` · Capo ${capo}` : ''}
@@ -255,9 +259,9 @@ export function VirtualFretboard() {
             }
             className="hidden h-6 min-w-[84px] rounded border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:outline-none sm:block cursor-pointer"
           >
-            <option value="notes">Notes</option>
-            <option value="degrees">Degrees</option>
-            <option value="none">Frets</option>
+            <option value="notes">{t('fretboard.notes')}</option>
+            <option value="degrees">{t('fretboard.degrees')}</option>
+            <option value="none">{t('fretboard.dots')}</option>
           </select>
 
           <select

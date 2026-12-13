@@ -22,6 +22,7 @@ import {
   type EditorScoreDocument,
   type EditorTrack,
 } from '@/features/editor/editorModel';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
@@ -54,6 +55,7 @@ function loadDraft(): EditorScoreDocument {
 }
 
 export function TabEditorPage() {
+  const { t } = useTranslation();
   const [doc, setDoc] = useState<EditorScoreDocument>(loadDraft);
   const [undoStack, setUndoStack] = useState<EditorScoreDocument[]>([]);
   const [redoStack, setRedoStack] = useState<EditorScoreDocument[]>([]);
@@ -260,10 +262,10 @@ export function TabEditorPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Tablature Editor
+              {t('editor.title')}
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Click any string cell and type 0–24 (Backspace to clear) · Autosaves locally
+              {t('editor.subtitle')}
             </p>
           </div>
 
@@ -276,7 +278,7 @@ export function TabEditorPage() {
               title="Undo (Cmd/Ctrl+Z)"
               data-testid="editor-undo-button"
             >
-              <Undo2 className="h-3.5 w-3.5" /> Undo
+              <Undo2 className="h-3.5 w-3.5" /> {t('editor.undo')}
             </Button>
             <Button
               variant="default"
@@ -286,10 +288,10 @@ export function TabEditorPage() {
               title="Redo (Cmd/Ctrl+Shift+Z)"
               data-testid="editor-redo-button"
             >
-              <Redo2 className="h-3.5 w-3.5" /> Redo
+              <Redo2 className="h-3.5 w-3.5" /> {t('editor.redo')}
             </Button>
             <Button variant="default" size="sm" onClick={handleExportGp} data-testid="editor-export-gp">
-              <Download className="h-3.5 w-3.5" /> Export .GP
+              <Download className="h-3.5 w-3.5" /> {t('editor.exportGp')}
             </Button>
             <Button
               variant="accent"
@@ -297,7 +299,7 @@ export function TabEditorPage() {
               onClick={() => void handleOpenInPlayer()}
               data-testid="editor-play-in-player"
             >
-              <Play className="h-3.5 w-3.5 fill-current" /> Save &amp; Play in Player
+              <Play className="h-3.5 w-3.5 fill-current" /> {t('editor.playInPlayer')}
             </Button>
           </div>
         </div>

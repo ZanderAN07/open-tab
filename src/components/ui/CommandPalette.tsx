@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   FileEdit,
+  Globe,
   Guitar,
   Home,
   LayoutTemplate,
@@ -19,6 +20,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -39,6 +41,7 @@ interface CommandItem {
 }
 
 export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
+  const { t, toggleLanguage } = useTranslation();
   const open = useUiStore((s) => s.commandPaletteOpen);
   const setOpen = useUiStore((s) => s.setCommandPaletteOpen);
   const theme = useUiStore((s) => s.theme);
@@ -80,28 +83,36 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
     }));
 
     const navItems: CommandItem[] = [
-      { id: 'nav-home', group: 'Navigate', label: 'Go to Home', icon: Home, run: () => setRoute('home') },
-      { id: 'nav-player', group: 'Navigate', label: 'Go to Tab Player', icon: Play, run: () => setRoute('player') },
-      { id: 'nav-library', group: 'Navigate', label: 'Go to Library & Search', icon: Library, run: () => setRoute('library') },
-      { id: 'nav-books', group: 'Navigate', label: 'Go to Study Books', icon: BookOpen, run: () => setRoute('books') },
-      { id: 'nav-practice', group: 'Navigate', label: 'Go to Practice Dashboard & Planner', icon: BarChart3, run: () => setRoute('practice') },
-      { id: 'nav-tools', group: 'Navigate', label: 'Open Tuner, Metronome & Theory Tools', icon: Wrench, run: () => setRoute('tools') },
-      { id: 'nav-editor', group: 'Navigate', label: 'Open Tablature Editor', icon: FileEdit, run: () => setRoute('editor') },
-      { id: 'nav-settings', group: 'Navigate', label: 'Open Settings', icon: Settings, run: () => setRoute('settings') },
-      { id: 'act-import', group: 'Navigate', label: 'Import Local Tab File (.gp, .musicxml)', icon: Upload, run: onOpenImportPicker },
+      { id: 'nav-home', group: 'Navigate', label: t('cmd.goHome'), icon: Home, run: () => setRoute('home') },
+      { id: 'nav-player', group: 'Navigate', label: t('cmd.goPlayer'), icon: Play, run: () => setRoute('player') },
+      { id: 'nav-library', group: 'Navigate', label: t('cmd.goLibrary'), icon: Library, run: () => setRoute('library') },
+      { id: 'nav-books', group: 'Navigate', label: t('cmd.goBooks'), icon: BookOpen, run: () => setRoute('books') },
+      { id: 'nav-practice', group: 'Navigate', label: t('cmd.goPractice'), icon: BarChart3, run: () => setRoute('practice') },
+      { id: 'nav-tools', group: 'Navigate', label: t('cmd.goTools'), icon: Wrench, run: () => setRoute('tools') },
+      { id: 'nav-editor', group: 'Navigate', label: t('cmd.goEditor'), icon: FileEdit, run: () => setRoute('editor') },
+      { id: 'nav-settings', group: 'Navigate', label: t('cmd.goSettings'), icon: Settings, run: () => setRoute('settings') },
+      { id: 'act-import', group: 'Navigate', label: t('cmd.importFile'), icon: Upload, run: onOpenImportPicker },
     ];
 
     const actionItems: CommandItem[] = [
-      { id: 'act-play', group: 'Practice & Playback', label: 'Play / Pause Playback', meta: 'Space', icon: Play, run: playPause },
-      { id: 'act-fretboard', group: 'Practice & Playback', label: 'Toggle Virtual Fretboard', icon: Guitar, run: () => { setRoute('player'); toggleFretboard(); } },
-      { id: 'act-loop', group: 'Practice & Playback', label: 'Toggle Loop Playback', meta: 'L', icon: Repeat, run: toggleLoop },
-      { id: 'act-metro', group: 'Practice & Playback', label: 'Toggle Metronome Click', meta: 'M', icon: Timer, run: toggleMetronome },
-      { id: 'act-speed-75', group: 'Practice & Playback', label: 'Set Playback Speed to 75%', icon: Timer, run: () => setPlaybackSpeed(0.75) },
-      { id: 'act-speed-100', group: 'Practice & Playback', label: 'Reset Playback Speed to 100%', icon: Timer, run: () => setPlaybackSpeed(1.0) },
+      { id: 'act-play', group: 'Practice & Playback', label: t('cmd.playPause'), meta: 'Space', icon: Play, run: playPause },
+      { id: 'act-fretboard', group: 'Practice & Playback', label: t('cmd.toggleFretboard'), icon: Guitar, run: () => { setRoute('player'); toggleFretboard(); } },
+      { id: 'act-loop', group: 'Practice & Playback', label: t('cmd.toggleLoop'), meta: 'L', icon: Repeat, run: toggleLoop },
+      { id: 'act-metro', group: 'Practice & Playback', label: t('cmd.toggleMetronome'), meta: 'M', icon: Timer, run: toggleMetronome },
+      { id: 'act-speed-75', group: 'Practice & Playback', label: t('cmd.speed75'), icon: Timer, run: () => setPlaybackSpeed(0.75) },
+      { id: 'act-speed-100', group: 'Practice & Playback', label: t('cmd.speed100'), icon: Timer, run: () => setPlaybackSpeed(1.0) },
+      {
+        id: 'act-language',
+        group: 'Practice & Playback',
+        label: t('cmd.switchLanguage'),
+        meta: 'EN / 中文',
+        icon: Globe,
+        run: toggleLanguage,
+      },
       {
         id: 'act-theme',
         group: 'Practice & Playback',
-        label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        label: theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark'),
         icon: theme === 'dark' ? Sun : Moon,
         run: toggleTheme,
       },
@@ -112,7 +123,7 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
     ).map((preset) => ({
       id: `ws-${preset}`,
       group: 'Workspaces',
-      label: `Switch Workspace: ${preset[0]?.toUpperCase()}${preset.slice(1)} Mode`,
+      label: t('cmd.switchWorkspace', { preset: t(`topbar.workspace.${preset}`) }),
       icon: LayoutTemplate,
       run: () => applyWorkspacePreset(preset),
     }));
@@ -130,6 +141,8 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
     setPlaybackSpeed,
     theme,
     toggleTheme,
+    toggleLanguage,
+    t,
     applyWorkspacePreset,
   ]);
 
@@ -197,7 +210,7 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
                   execute(filtered[safeIdx]);
                 }
               }}
-              placeholder="Search songs, tools, workspaces, actions…"
+              placeholder={t('cmd.placeholder')}
               data-testid="command-palette-input"
               className="flex-1 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
@@ -209,7 +222,7 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
           <div className="max-h-80 overflow-y-auto p-1.5">
             {filtered.length === 0 ? (
               <p className="py-8 text-center text-xs text-[var(--text-muted)]">
-                No matching songs or commands
+                {t('cmd.noResults')}
               </p>
             ) : (
               filtered.map((item, idx) => {

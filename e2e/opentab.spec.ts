@@ -462,4 +462,47 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('bilingual EN <-> 简体中文 toggle translates UI & Book Lesson Guide live without interrupting notation and persists across reload', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
+
+    // Open Book Study Mode in English
+    await page.getByTestId('nav-books').click();
+    await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
+    await page.getByTestId('book-exercise-row-ch07-01-e-shape-major-minor-barre').click();
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('E-Shape Major');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Toggle to Simplified Chinese live in Player without unmounting notation
+    await page.getByTestId('language-toggle-button').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.getByTestId('nav-books')).toContainText('书籍');
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('E 指型大小调大横按转换');
+    await expect(page.getByTestId('lesson-section-concept')).toContainText('学习目标与核心乐理');
+    await expect(page.getByTestId('lesson-section-mechanics')).toContainText('左手按弦与换把');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
+
+    // Verify Settings language select reflects zh-CN and persists after reload
+    await page.getByTestId('nav-settings').click();
+    await expect(page.getByTestId('settings-language-select')).toHaveValue('zh-CN');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(page.getByTestId('nav-books')).toContainText('书籍');
+
+    // Toggle back to English cleanly
+    await page.getByTestId('language-toggle-button').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('nav-books')).toContainText('Books');
+
+    expect(pageErrors).toEqual([]);
+  });
 });

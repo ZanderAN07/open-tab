@@ -1,0 +1,1 @@
+This folder contains the built output assets for the worker "opentab" generated at 2026-12-13T00:23:20.900Z.

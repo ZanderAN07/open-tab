@@ -1061,6 +1061,7 @@ ${ex.bassTex.trim()}
 
 const bookJson = {
   id: bookId,
+  order: 2,
   title: 'Heavy Metal Rhythm Guitar — Vol. 2',
   subtitle: 'Riff & Technique Workbook (Chapters 7–12)',
   author: 'OpenTab Curated Curriculum',

@@ -17,11 +17,14 @@ export type AccentColor = 'emerald' | 'sky' | 'amber' | 'violet' | 'rose';
 
 export type AppTheme = 'dark' | 'light';
 
+export type AppLanguage = 'en' | 'zh-CN';
+
 export type NotationThemePreference = 'match' | 'dark' | 'light' | 'paper';
 
 export type FretboardLabelMode = 'notes' | 'degrees' | 'none';
 
 export interface UserPreferences {
+  language: AppLanguage;
   theme: AppTheme;
   notationTheme: NotationThemePreference;
   accentColor: AccentColor;

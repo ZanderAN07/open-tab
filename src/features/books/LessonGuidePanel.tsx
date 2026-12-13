@@ -9,13 +9,12 @@ import {
   Square,
   Trophy,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { makeProgressKey } from '@/services/bookService';
 import { useBookStore } from '@/stores/bookStore';
 import { usePlayerStore } from '@/stores/playerStore';
-import { PRACTICE_STATUS_LABELS } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
-import type { BookExerciseType } from '@/types/books';
 import type { PracticeStatus } from '@/types/library';
 import { cn } from '@/utils/cn';
 import { speedToBpm } from '@/utils/musicMath';
@@ -28,16 +27,13 @@ const MASTERY_OPTIONS: ReadonlyArray<PracticeStatus> = [
   'mastered',
 ];
 
-const TYPE_LABELS: Record<BookExerciseType, string> = {
-  exercise: 'Exercise',
-  riff: 'Riff',
-  etude: 'Etude',
-};
-
 export function LessonGuidePanel() {
+  const { t, masteryLabel, language } = useTranslation();
   const scrollBodyRef = useRef<HTMLDivElement>(null);
 
   const activeStudy = useBookStore((s) => s.activeStudy);
+  const zhOverlaysByBook = useBookStore((s) => s.zhOverlaysByBook);
+  const ensureBookLocalization = useBookStore((s) => s.ensureBookLocalization);
   const progress = useBookStore((s) => s.progress);
   const isLoadingExercise = useBookStore((s) => s.isLoadingExercise);
   const stepExercise = useBookStore((s) => s.stepExercise);
@@ -57,6 +53,12 @@ export function LessonGuidePanel() {
 
   const pushToast = useUiStore((s) => s.pushToast);
 
+  useEffect(() => {
+    if (language === 'zh-CN' && activeStudy?.bookId) {
+      void ensureBookLocalization(activeStudy.bookId, language);
+    }
+  }, [language, activeStudy?.bookId, ensureBookLocalization]);
+
   // Scroll lesson reader back to top smoothly whenever the active exercise changes
   useEffect(() => {
     if (scrollBodyRef.current) {
@@ -64,9 +66,38 @@ export function LessonGuidePanel() {
     }
   }, [activeStudy?.exercise.id]);
 
-  if (!activeStudy) return null;
+  const exercise = useMemo(() => {
+    if (!activeStudy) return null;
+    const base = activeStudy.exercise;
+    if (language !== 'zh-CN') return base;
+    const exLoc = zhOverlaysByBook[activeStudy.bookId]?.exercises?.[base.id];
+    if (!exLoc) return base;
+    return {
+      ...base,
+      title: exLoc.title || base.title,
+      focus: exLoc.focus || exLoc.summary || base.focus,
+      summary: exLoc.summary || base.summary,
+      theoryExplanation: exLoc.theoryExplanation || base.theoryExplanation,
+      mechanics: exLoc.mechanics ?? base.mechanics,
+      practiceSteps:
+        exLoc.practiceSteps && exLoc.practiceSteps.length > 0
+          ? exLoc.practiceSteps
+          : base.practiceSteps,
+      commonMistakes:
+        exLoc.commonMistakes && exLoc.commonMistakes.length > 0
+          ? exLoc.commonMistakes
+          : base.commonMistakes,
+      checklist:
+        exLoc.checklist && exLoc.checklist.length > 0 ? exLoc.checklist : base.checklist,
+      measureNotes:
+        exLoc.measureNotes && exLoc.measureNotes.length > 0
+          ? exLoc.measureNotes
+          : base.measureNotes,
+    };
+  }, [activeStudy, language, zhOverlaysByBook]);
 
-  const { exercise } = activeStudy;
+  if (!activeStudy || !exercise) return null;
+
   const exProg = progress[makeProgressKey(activeStudy.bookId, exercise.id)];
   const currentMastery: PracticeStatus = exProg?.mastery ?? 'not_started';
   const bestBpm = exProg?.bestBpm ?? 0;
@@ -84,7 +115,10 @@ export function LessonGuidePanel() {
   const handleRampToTarget = () => {
     if (trainerEnabled) {
       stopTrainer();
-      pushToast({ title: 'Stopped BPM speed ramp', variant: 'info' });
+      pushToast({
+        title: language === 'zh-CN' ? '已停止渐进变速训练' : 'Stopped BPM speed ramp',
+        variant: 'info',
+      });
       return;
     }
     const barCount = Math.max(1, score?.measures.length ?? exercise.measureCount);
@@ -98,8 +132,14 @@ export function LessonGuidePanel() {
     });
     startTrainer();
     pushToast({
-      title: `Ramping ${exercise.recommendedStartBpm} → ${exercise.targetBpm} BPM`,
-      description: 'Looping full exercise (+5 BPM every 2 reps).',
+      title:
+        language === 'zh-CN'
+          ? `开始渐进变速 ${exercise.recommendedStartBpm} → ${exercise.targetBpm} BPM`
+          : `Ramping ${exercise.recommendedStartBpm} → ${exercise.targetBpm} BPM`,
+      description:
+        language === 'zh-CN'
+          ? '循环整首练习（每 2 遍自动递增 +5 BPM）。'
+          : 'Looping full exercise (+5 BPM every 2 reps).',
       variant: 'success',
     });
   };
@@ -108,10 +148,20 @@ export function LessonGuidePanel() {
     const result = await completeAndNext(liveBpm);
     if (!result) return;
     pushToast({
-      title: result.advanced ? 'Exercise completed' : 'Workbook completed',
+      title: result.advanced
+        ? language === 'zh-CN'
+          ? '已完成本课'
+          : 'Exercise completed'
+        : language === 'zh-CN'
+          ? '已完成整本教材！'
+          : 'Workbook completed',
       description: result.advanced
-        ? `Marked "${result.completedTitle}" Mastered and loaded next lesson.`
-        : `Marked "${result.completedTitle}" Mastered — you finished the workbook!`,
+        ? language === 'zh-CN'
+          ? `已标记“${exercise.title}”为已掌握，并进入下一课。`
+          : `Marked "${result.completedTitle}" Mastered and loaded next lesson.`
+        : language === 'zh-CN'
+          ? `已标记“${exercise.title}”为已掌握，恭喜通关！`
+          : `Marked "${result.completedTitle}" Mastered — you finished the workbook!`,
       variant: 'success',
     });
   };
@@ -128,15 +178,16 @@ export function LessonGuidePanel() {
           <header className="space-y-2.5 border-b border-[var(--border-subtle)] pb-4">
             <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">
               <span className="font-semibold text-[var(--accent)]">
-                Chapter {activeStudy.chapterNumber}
+                {t('lesson.chapterPrefix', { num: activeStudy.chapterNumber })}
               </span>
               <span>·</span>
               <span>
-                {TYPE_LABELS[exercise.type]} {activeStudy.flatIndex + 1} of{' '}
-                {activeStudy.totalExercises}
+                {t('lesson.positionOf', {
+                  type: t(`books.type.${exercise.type}`),
+                  index: activeStudy.flatIndex + 1,
+                  total: activeStudy.totalExercises,
+                })}
               </span>
-              <span>·</span>
-              <span>{exercise.difficulty}</span>
               <span>·</span>
               <span>{exercise.tuning}</span>
             </div>
@@ -152,10 +203,12 @@ export function LessonGuidePanel() {
             <div className="space-y-1 pt-0.5">
               <div className="flex items-center justify-between font-mono text-[10.5px] tabular-nums">
                 <span className="text-[var(--text-muted)]" data-testid="lesson-best-bpm">
-                  Best: {bestBpm > 0 ? `${bestBpm} BPM` : 'Not recorded'}
+                  {t('lesson.bestBpm', {
+                    bpm: bestBpm > 0 ? `${bestBpm} BPM` : t('lesson.notRecorded'),
+                  })}
                 </span>
                 <span className="font-medium text-[var(--text-secondary)]">
-                  Target {exercise.targetBpm} BPM
+                  {t('lesson.targetBpm', { bpm: exercise.targetBpm })}
                 </span>
               </div>
               <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
@@ -173,7 +226,7 @@ export function LessonGuidePanel() {
                   type="button"
                   onClick={handleRampToTarget}
                   data-testid="lesson-ramp-bpm-btn"
-                  title={`Progressive BPM Ramp: ${exercise.recommendedStartBpm} → ${exercise.targetBpm} BPM`}
+                  title={`${exercise.recommendedStartBpm} → ${exercise.targetBpm} BPM`}
                   className={cn(
                     'inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium transition-colors cursor-pointer',
                     trainerEnabled
@@ -187,7 +240,12 @@ export function LessonGuidePanel() {
                     <Gauge className="h-3.5 w-3.5" />
                   )}
                   <span className="tabular-nums">
-                    {trainerEnabled ? 'Stop Ramp' : `Ramp ${exercise.recommendedStartBpm} → ${exercise.targetBpm}`}
+                    {trainerEnabled
+                      ? t('lesson.stopRamp')
+                      : t('lesson.rampRange', {
+                          start: exercise.recommendedStartBpm,
+                          target: exercise.targetBpm,
+                        })}
                   </span>
                 </button>
 
@@ -205,7 +263,7 @@ export function LessonGuidePanel() {
                       );
                     }
                     pushToast({
-                      title: `Marked as ${PRACTICE_STATUS_LABELS[next]}`,
+                      title: `${masteryLabel(next)}`,
                       variant: 'success',
                     });
                   }}
@@ -214,7 +272,7 @@ export function LessonGuidePanel() {
                 >
                   {MASTERY_OPTIONS.map((st) => (
                     <option key={st} value={st}>
-                      {PRACTICE_STATUS_LABELS[st]}
+                      {masteryLabel(st)}
                     </option>
                   ))}
                 </select>
@@ -225,14 +283,16 @@ export function LessonGuidePanel() {
                   type="button"
                   onClick={() => {
                     recordExerciseBpm(activeStudy.bookId, exercise.id, liveBpm);
-                    pushToast({ title: `Saved personal best: ${liveBpm} BPM`, variant: 'success' });
+                    pushToast({
+                      title: t('lesson.saveBpm', { bpm: liveBpm }),
+                      variant: 'success',
+                    });
                   }}
                   data-testid="lesson-save-bpm-btn"
-                  title={`Record current speed (${liveBpm} BPM) as personal best`}
                   className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)] cursor-pointer tabular-nums"
                 >
                   <Trophy className="h-3 w-3 text-[var(--accent)]" />
-                  <span>Save {liveBpm} BPM</span>
+                  <span>{t('lesson.saveBpm', { bpm: liveBpm })}</span>
                 </button>
                 <span className="text-[var(--border-strong)]">·</span>
                 <button
@@ -240,17 +300,15 @@ export function LessonGuidePanel() {
                   onClick={() => {
                     logBookPracticeMinutes(activeStudy.bookId, exercise.id, 5, liveBpm);
                     pushToast({
-                      title: 'Logged 5 min study session',
-                      description: 'Added to your Practice Dashboard.',
+                      title: t('lesson.log5m'),
                       variant: 'success',
                     });
                   }}
                   data-testid="lesson-log-session-btn"
-                  title="Log 5 minutes of practice to Practice Dashboard"
                   className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)] cursor-pointer"
                 >
                   <Clock className="h-3 w-3 text-[var(--accent)]" />
-                  <span>Log 5m session</span>
+                  <span>{t('lesson.log5m')}</span>
                 </button>
               </div>
             </div>
@@ -259,7 +317,7 @@ export function LessonGuidePanel() {
           {/* 2. WHAT YOU'LL MASTER & CONCEPT */}
           <section data-testid="lesson-section-concept" className="space-y-2.5">
             <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              What You&apos;ll Master &amp; Concept
+              {t('lesson.section.concept')}
             </h3>
             <p className="text-[13px] font-medium leading-[1.6] text-[var(--text-primary)]">
               {exercise.summary || exercise.focus}
@@ -278,12 +336,12 @@ export function LessonGuidePanel() {
               className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Fretting &amp; Picking Mechanics
+                {t('lesson.section.mechanics')}
               </h3>
               <dl className="space-y-3 text-[12.5px] leading-[1.6]">
                 <div>
                   <dt className="text-[11px] font-semibold text-[var(--text-primary)]">
-                    Fretting Hand
+                    {t('lesson.frettingHand')}
                   </dt>
                   <dd className="mt-0.5 text-[var(--text-secondary)]">
                     {exercise.mechanics.frettingHand}
@@ -291,7 +349,7 @@ export function LessonGuidePanel() {
                 </div>
                 <div>
                   <dt className="text-[11px] font-semibold text-[var(--text-primary)]">
-                    Picking Hand
+                    {t('lesson.pickingHand')}
                   </dt>
                   <dd className="mt-0.5 text-[var(--text-secondary)]">
                     {exercise.mechanics.pickingHand}
@@ -308,7 +366,7 @@ export function LessonGuidePanel() {
               className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                How to Practice
+                {t('lesson.section.practice')}
               </h3>
               <ol className="space-y-2.5 text-[12.5px] leading-[1.6] text-[var(--text-secondary)]">
                 {exercise.practiceSteps.map((step, idx) => (
@@ -324,7 +382,7 @@ export function LessonGuidePanel() {
               {exercise.measureNotes && exercise.measureNotes.length > 0 && (
                 <div className="space-y-1.5 pt-2">
                   <h4 className="text-[10.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Bar-by-Bar Map
+                    {t('lesson.barByBar')}
                   </h4>
                   <ul className="divide-y divide-[var(--border-subtle)]/70 border-y border-[var(--border-subtle)]/70 text-[12px] leading-[1.55]">
                     {exercise.measureNotes.map((mn) => (
@@ -350,7 +408,7 @@ export function LessonGuidePanel() {
               className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Watch Out For
+                {t('lesson.section.mistakes')}
               </h3>
               <ul className="space-y-3 text-[12.5px] leading-[1.6]">
                 {exercise.commonMistakes.map((item) => (
@@ -360,7 +418,9 @@ export function LessonGuidePanel() {
                       <span>{item.mistake}</span>
                     </p>
                     <p className="pl-5 text-[var(--text-secondary)]">
-                      <span className="font-medium text-[var(--accent)]">Fix: </span>
+                      <span className="font-medium text-[var(--accent)]">
+                        {t('lesson.fixPrefix')}
+                      </span>
                       {item.fix}
                     </p>
                   </li>
@@ -377,7 +437,7 @@ export function LessonGuidePanel() {
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Self-Check Checklist
+                  {t('lesson.section.checklist')}
                 </h3>
                 <span className="font-mono text-[10.5px] text-[var(--text-muted)] tabular-nums">
                   {checkedItems.filter((i) => i < checklist.length).length} / {checklist.length}
@@ -431,7 +491,7 @@ export function LessonGuidePanel() {
                   className="flex items-center justify-between gap-2 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2 text-[11.5px]"
                 >
                   <span className="font-medium text-[var(--text-primary)]">
-                    All self-checks complete!
+                    {t('lesson.allChecked')}
                   </span>
                   <button
                     type="button"
@@ -443,7 +503,7 @@ export function LessonGuidePanel() {
                         Math.max(liveBpm, exercise.targetBpm),
                       );
                       pushToast({
-                        title: `Marked "${exercise.title}" as Mastered`,
+                        title: masteryLabel('mastered'),
                         variant: 'success',
                       });
                     }}
@@ -451,7 +511,7 @@ export function LessonGuidePanel() {
                     className="inline-flex items-center gap-1 rounded bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
                   >
                     <CheckCircle2 className="h-3 w-3" />
-                    Mark Mastered
+                    {t('lesson.markMastered')}
                   </button>
                 </div>
               )}
@@ -470,7 +530,7 @@ export function LessonGuidePanel() {
           className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
-          <span>Prev</span>
+          <span>{t('lesson.prev')}</span>
         </button>
 
         <button
@@ -482,13 +542,13 @@ export function LessonGuidePanel() {
         >
           {activeStudy.nextExerciseId ? (
             <>
-              <span>Complete &amp; Next</span>
+              <span>{t('lesson.completeAndNext')}</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </>
           ) : (
             <>
               <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Complete Workbook</span>
+              <span>{t('lesson.completeWorkbook')}</span>
             </>
           )}
         </button>

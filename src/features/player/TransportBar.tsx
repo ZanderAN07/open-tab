@@ -16,6 +16,7 @@ import {
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
+import { useTranslation } from '@/i18n/useTranslation';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
@@ -30,6 +31,7 @@ import {
 const SPEED_PRESETS = [0.5, 0.75, 1.0, 1.25] as const;
 
 export function TransportBar() {
+  const { t } = useTranslation();
   const status = usePlayerStore((s) => s.status);
   const isPlayerReady = usePlayerStore((s) => s.isPlayerReady);
   const score = usePlayerStore((s) => s.score);
@@ -237,9 +239,9 @@ export function TransportBar() {
               className="text-[10px] text-[var(--text-muted)] tabular-nums"
             >
               {totalBars > 0
-                ? `Bar ${currentBar}/${totalBars} · Beat ${currentBeat}`
+                ? t('transport.barBeat', { bar: currentBar, total: totalBars, beat: currentBeat })
                 : 'Ready'}
-              {trainer.enabled ? ` · Ramp ${trainer.currentBpm}→${trainer.targetBpm}` : ''}
+              {trainer.enabled ? ` · ${trainer.currentBpm}→${trainer.targetBpm}` : ''}
             </span>
           </div>
         </div>
@@ -334,7 +336,7 @@ export function TransportBar() {
               className="h-6 border-0 px-2"
             >
               <Repeat className="h-3 w-3" />
-              <span className="hidden md:inline">Loop</span>
+              <span className="hidden md:inline">{t('transport.loop')}</span>
             </Button>
 
             <button
@@ -366,7 +368,7 @@ export function TransportBar() {
 
             {totalBars > 0 && (
               <div className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-1.5 pr-0.5 xl:flex">
-                <span className="text-[10px] text-[var(--text-secondary)]">Bars</span>
+                <span className="text-[10px] text-[var(--text-secondary)]">{t('transport.bars')}</span>
                 <input
                   type="number"
                   min={1}
@@ -396,7 +398,7 @@ export function TransportBar() {
                   data-testid="apply-bar-loop-button"
                   className="h-5 rounded px-1.5 text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
-                  Set
+                  {t('transport.set')}
                 </button>
               </div>
             )}
@@ -425,7 +427,7 @@ export function TransportBar() {
               className="h-6 border-0 px-2"
             >
               <Timer className="h-3 w-3" />
-              <span className="hidden md:inline">Click</span>
+              <span className="hidden md:inline">{t('transport.click')}</span>
             </Button>
             {metronomeEnabled && (
               <div className="flex w-14 items-center gap-1 pr-1">
@@ -451,7 +453,7 @@ export function TransportBar() {
             data-testid="count-in-toggle-button"
             className="h-7 px-2 font-mono text-[10.5px]"
           >
-            Count-in
+            {t('transport.countIn')}
           </Button>
 
           <Button

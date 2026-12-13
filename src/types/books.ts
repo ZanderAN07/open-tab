@@ -1,9 +1,11 @@
 import type { PracticeStatus } from '@/types/library';
+import type { AppLanguage } from '@/types/settings';
 
 export type BookExerciseType = 'exercise' | 'riff' | 'etude';
 
 export interface BookCatalogEntry {
   id: string;
+  order?: number;
   title: string;
   subtitle: string;
   author: string;
@@ -79,6 +81,7 @@ export interface BookChapter {
 
 export interface CuratedBook {
   id: string;
+  order?: number;
   title: string;
   subtitle: string;
   author: string;
@@ -122,4 +125,36 @@ export interface BookProgressStats {
   mastered: number;
   inProgress: number;
   percent: number;
+}
+
+export interface BookExerciseLocalization {
+  title: string;
+  focus?: string;
+  tips?: string[];
+  summary: string;
+  theoryExplanation: string;
+  mechanics: ExerciseMechanics;
+  practiceSteps: string[];
+  commonMistakes: ExerciseMistake[];
+  checklist: string[];
+  measureNotes?: MeasureNote[];
+}
+
+export interface BookChapterLocalization {
+  title: string;
+  summary: string;
+  overview: string;
+  keyConcepts: string[];
+}
+
+export interface BookLocalizationOverlay {
+  language: AppLanguage;
+  title: string;
+  subtitle: string;
+  author: string;
+  description: string;
+  difficulty: string;
+  tags?: string[];
+  chapters: Record<string, BookChapterLocalization>;
+  exercises: Record<string, BookExerciseLocalization>;
 }

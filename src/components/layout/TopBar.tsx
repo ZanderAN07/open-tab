@@ -13,6 +13,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -25,6 +26,8 @@ interface TopBarProps {
 }
 
 export function TopBar({ onToggleFullscreen }: TopBarProps) {
+  const { t, language, toggleLanguage } = useTranslation();
+
   const score = usePlayerStore((s) => s.score);
   const status = usePlayerStore((s) => s.status);
   const playPause = usePlayerStore((s) => s.playPause);
@@ -168,11 +171,11 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           data-testid="command-palette-trigger"
-          title="Command Palette (Cmd/Ctrl + K)"
+          title={`${t('topbar.quickSearch')} (Cmd/Ctrl + K)`}
           className="hidden h-7 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:inline-flex cursor-pointer"
         >
           <Search className="h-3 w-3" />
-          <span className="hidden xl:inline">Quick search</span>
+          <span className="hidden xl:inline">{t('topbar.quickSearch')}</span>
           <kbd className="font-mono text-[10px] text-[var(--text-muted)]">⌘K</kbd>
         </button>
 
@@ -185,11 +188,11 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
               onChange={(e) => applyWorkspacePreset(e.target.value as WorkspacePreset)}
               className="hidden h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
             >
-              <option value="studio">Studio</option>
-              <option value="practice">Practice</option>
-              <option value="reading">Reading</option>
-              <option value="minimal">Minimal</option>
-              <option value="editing">Editing</option>
+              <option value="studio">{t('topbar.workspace.studio')}</option>
+              <option value="practice">{t('topbar.workspace.practice')}</option>
+              <option value="reading">{t('topbar.workspace.reading')}</option>
+              <option value="minimal">{t('topbar.workspace.minimal')}</option>
+              <option value="editing">{t('topbar.workspace.editing')}</option>
             </select>
 
             <div className="hidden h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
@@ -228,12 +231,23 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           </>
         )}
 
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label={t('topbar.languageSwitch')}
+          title={t('topbar.languageSwitch')}
+          data-testid="language-toggle-button"
+          className="inline-flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 font-mono text-[10.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          {language === 'en' ? '中文' : 'EN'}
+        </button>
+
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          aria-label={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
+          title={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
           data-testid="theme-toggle-button"
         >
           {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}

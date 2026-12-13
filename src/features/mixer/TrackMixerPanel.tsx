@@ -22,6 +22,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
 import { LessonGuidePanel } from '@/features/books/LessonGuidePanel';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAudioStore } from '@/stores/audioStore';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
@@ -40,6 +41,7 @@ function TrackInstrumentIcon({ program, isPercussion }: { program: number; isPer
 }
 
 export function TrackMixerPanel() {
+  const { t, masteryLabel } = useTranslation();
   const score = usePlayerStore((s) => s.score);
   const renderedTrackIndices = usePlayerStore((s) => s.renderedTrackIndices);
   const masterVolume = usePlayerStore((s) => s.masterVolume);
@@ -158,14 +160,14 @@ export function TrackMixerPanel() {
 
   const TABS: ReadonlyArray<{ id: InspectorTab; label: string; icon: typeof Sliders }> = isBookMode
     ? [
-        { id: 'lesson', label: 'Lesson', icon: BookOpen },
-        { id: 'mixer', label: 'Mixer', icon: Sliders },
-        { id: 'practice', label: 'Practice', icon: Gauge },
+        { id: 'lesson', label: t('inspector.lesson'), icon: BookOpen },
+        { id: 'mixer', label: t('inspector.mixer'), icon: Sliders },
+        { id: 'practice', label: t('inspector.practice'), icon: Gauge },
       ]
     : [
-        { id: 'mixer', label: 'Mixer', icon: Sliders },
-        { id: 'practice', label: 'Practice', icon: Gauge },
-        { id: 'info', label: 'Info', icon: Info },
+        { id: 'mixer', label: t('inspector.mixer'), icon: Sliders },
+        { id: 'practice', label: t('inspector.practice'), icon: Gauge },
+        { id: 'info', label: t('inspector.info'), icon: Info },
       ];
 
   const effectiveTab: InspectorTab =
@@ -231,7 +233,7 @@ export function TrackMixerPanel() {
           <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/50 px-3.5 py-2.5">
             <div className="flex items-center justify-between text-[10.5px]">
               <span className="font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Master
+                {t('mixer.master')}
               </span>
               <span className="font-mono text-[var(--text-secondary)] tabular-nums">
                 {Math.round(masterVolume * 100)}%
@@ -267,10 +269,9 @@ export function TrackMixerPanel() {
               data-testid="mixer-original-audio-notice"
               className="border-b border-[var(--border-subtle)] bg-[var(--accent-soft)]/60 px-3.5 py-2 text-[11px]"
             >
-              <p className="font-medium text-[var(--text-primary)]">Original Audio Active</p>
+              <p className="font-medium text-[var(--text-primary)]">{t('mixer.originalActive')}</p>
               <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
-                Per-track Solo, Mute, Volume, and Transpose apply to Synth tracks, not stereo
-                original audio.
+                {t('mixer.originalNotice')}
               </p>
               <div className="mt-1.5 flex items-center gap-2">
                 {boundBackingTrack && (
@@ -279,7 +280,7 @@ export function TrackMixerPanel() {
                     onClick={() => setAudioSourceMode('mix')}
                     className="font-medium text-[var(--accent)] hover:underline cursor-pointer"
                   >
-                    Switch to Mix
+                    {t('mixer.switchToMix')}
                   </button>
                 )}
                 <button
@@ -287,7 +288,7 @@ export function TrackMixerPanel() {
                   onClick={() => setAudioSourceMode('synth')}
                   className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
                 >
-                  Switch to Synth
+                  {t('mixer.switchToSynth')}
                 </button>
               </div>
             </div>
@@ -418,7 +419,7 @@ export function TrackMixerPanel() {
 
                     {!track.isPercussion && (
                       <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--text-muted)]">
-                        <span>Pitch Transpose</span>
+                        <span>{t('mixer.transpose')}</span>
                         <div className="flex items-center gap-1 font-mono">
                           <button
                             type="button"
@@ -457,7 +458,7 @@ export function TrackMixerPanel() {
           <div className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Practice Session
+                {t('mixer.practiceSession')}
               </span>
               {activeSession && (
                 <span className="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
@@ -469,7 +470,7 @@ export function TrackMixerPanel() {
             {!activeSession ? (
               <div className="mt-2">
                 <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                  Track duration and peak BPM directly to your Practice Dashboard.
+                  {t('mixer.sessionHint')}
                 </p>
                 <Button
                   variant="accent"
@@ -484,11 +485,11 @@ export function TrackMixerPanel() {
                       artist: score?.artist ?? activeTab?.artist ?? 'OpenTab',
                       bpm,
                     });
-                    pushToast({ title: 'Practice session started', variant: 'info' });
+                    pushToast({ title: t('mixer.startSession'), variant: 'info' });
                   }}
                 >
                   <Play className="h-3 w-3 fill-current" />
-                  Start Session
+                  {t('mixer.startSession')}
                 </Button>
               </div>
             ) : (
@@ -692,9 +693,9 @@ export function TrackMixerPanel() {
                       }
                       className="mt-1.5 h-6 w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)]"
                     >
-                      {Object.entries(PRACTICE_STATUS_LABELS).map(([val, lbl]) => (
+                      {Object.keys(PRACTICE_STATUS_LABELS).map((val) => (
                         <option key={val} value={val}>
-                          {lbl}
+                          {masteryLabel(val as PracticeStatus)}
                         </option>
                       ))}
                     </select>

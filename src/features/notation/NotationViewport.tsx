@@ -13,6 +13,8 @@ import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
 import { AudioSourceControl } from '@/features/player/AudioSourceControl';
+import type { MessageKey } from '@/i18n/messages';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAudioStore } from '@/stores/audioStore';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
@@ -25,13 +27,14 @@ interface NotationViewportProps {
   onOpenImportPicker: () => void;
 }
 
-const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; label: string }> = [
-  { id: 'scoreTab', label: 'Tab + Score' },
-  { id: 'tab', label: 'Tab' },
-  { id: 'score', label: 'Score' },
+const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; labelKey: MessageKey }> = [
+  { id: 'scoreTab', labelKey: 'notation.tabAndScore' },
+  { id: 'tab', labelKey: 'notation.tabOnly' },
+  { id: 'score', labelKey: 'notation.scoreOnly' },
 ];
 
 export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) {
+  const { t } = useTranslation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const notationHostRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<AlphaTabEngineAdapter | null>(null);
@@ -189,7 +192,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
                 )}
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -201,15 +204,15 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
           >
             {(
               [
-                { id: 'page', label: 'Vertical', icon: AlignJustify },
-                { id: 'horizontal', label: 'Horizontal', icon: Columns2 },
+                { id: 'page', label: t('notation.vertical'), icon: AlignJustify },
+                { id: 'horizontal', label: t('notation.horizontal'), icon: Columns2 },
               ] as Array<{ id: NotationLayoutMode; label: string; icon: typeof AlignJustify }>
             ).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
-                title={`${label} scroll layout`}
-                aria-label={`${label} layout`}
+                title={label}
+                aria-label={label}
                 onClick={() => setLayoutMode(id)}
                 data-testid={`layout-mode-${id}`}
                 className={cn(
@@ -231,9 +234,9 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             onChange={(e) => setStretchForce(Number(e.target.value))}
             className="hidden h-6 min-w-[88px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none xl:block cursor-pointer"
           >
-            <option value="0.8">Compact</option>
-            <option value="1">Standard</option>
-            <option value="1.3">Wide</option>
+            <option value="0.8">{t('notation.compact')}</option>
+            <option value="1">{t('notation.standard')}</option>
+            <option value="1.3">{t('notation.wide')}</option>
           </select>
         </div>
 
@@ -245,10 +248,10 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             >
               <Loader2 className="h-3 w-3 animate-spin text-[var(--accent)]" />
               {isLoadingTab
-                ? 'Loading tab…'
+                ? t('notation.loadingTab')
                 : isRendering
-                  ? 'Rendering…'
-                  : `Audio ${soundFontProgress}%`}
+                  ? t('notation.rendering')
+                  : t('notation.audioProgress', { percent: soundFontProgress })}
             </span>
           )}
 
@@ -267,7 +270,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             )}
           >
             <Guitar className={cn('h-3 w-3', fretboardOpen && 'text-[var(--accent)]')} />
-            <span>Fretboard</span>
+            <span>{t('notation.fretboard')}</span>
           </button>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   fetchBookExerciseBytes,
   flattenBookExercises,
+  loadBookLocalization,
   loadBooksCatalog,
   loadCuratedBook,
   makeProgressKey,
@@ -12,10 +13,12 @@ import { useUiStore } from '@/stores/uiStore';
 import type {
   ActiveBookStudyContext,
   BookCatalogEntry,
+  BookLocalizationOverlay,
   CuratedBook,
   ExerciseStudyProgress,
 } from '@/types/books';
 import type { PracticeStatus } from '@/types/library';
+import type { AppLanguage } from '@/types/settings';
 
 const PROGRESS_STORAGE_KEY = 'opentab.bookProgress.v1';
 const LAST_STUDY_STORAGE_KEY = 'opentab.bookLastStudy.v1';
@@ -84,6 +87,7 @@ interface BookStoreState {
   isLoadingCatalog: boolean;
   catalog: BookCatalogEntry[];
   booksById: Record<string, CuratedBook>;
+  zhOverlaysByBook: Record<string, BookLocalizationOverlay | null>;
   selectedBookId: string | null;
   progress: Record<string, ExerciseStudyProgress>;
   lastExerciseByBook: Record<string, string>;
@@ -92,6 +96,7 @@ interface BookStoreState {
   error: string | null;
 
   initBooksCatalog: () => Promise<void>;
+  ensureBookLocalization: (bookId: string, language: AppLanguage) => Promise<void>;
   selectBook: (bookId: string | null) => Promise<CuratedBook | null>;
   openExercise: (bookId: string, exerciseId: string) => Promise<boolean>;
   continueBook: (bookId: string) => Promise<boolean>;
@@ -112,6 +117,7 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
   isLoadingCatalog: false,
   catalog: [],
   booksById: {},
+  zhOverlaysByBook: {},
   selectedBookId: null,
   progress: loadProgressMap(),
   lastExerciseByBook: loadLastStudyByBook(),
@@ -139,6 +145,19 @@ export const useBookStore = create<BookStoreState>((set, get) => ({
       isCatalogLoaded: true,
       isLoadingCatalog: false,
     });
+    const lang = useUiStore.getState().language;
+    if (lang === 'zh-CN') {
+      await Promise.all(catalog.map((entry) => get().ensureBookLocalization(entry.id, lang)));
+    }
+  },
+
+  ensureBookLocalization: async (bookId, language) => {
+    if (language === 'en') return;
+    if (bookId in get().zhOverlaysByBook) return;
+    const overlay = await loadBookLocalization(bookId, language);
+    set((s) => ({
+      zhOverlaysByBook: { ...s.zhOverlaysByBook, [bookId]: overlay },
+    }));
   },
 
   selectBook: async (bookId) => {

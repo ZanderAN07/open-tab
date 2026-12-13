@@ -23,6 +23,7 @@ import {
   type ChordsDbPayload,
   type ChordsDbPosition,
 } from '@/services/chordsDbService';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import {
@@ -244,6 +245,7 @@ const COMMON_CHORD_SUFFIXES = [
 ] as const;
 
 export function ToolsPage() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<ToolTab>('tuner');
   const referencePitchHz = useUiStore((s) => s.preferences.referencePitchHz);
   const updatePreferences = useUiStore((s) => s.updatePreferences);
@@ -673,20 +675,20 @@ export function ToolsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Guitar Utilities &amp; Music Theory
+              {t('tools.title')}
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Chromatic microphone tuner, precision metronome, chord/scale explorer, and harmony
+              {t('tools.subtitle')}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5">
             {(
               [
-                { id: 'tuner', label: 'Tuner', icon: Mic },
-                { id: 'metronome', label: 'Metronome', icon: Timer },
-                { id: 'chords', label: 'Chords & Scales', icon: Guitar },
-                { id: 'theory', label: 'Circle of Fifths', icon: Compass },
+                { id: 'tuner', label: t('tools.tabTuner'), icon: Mic },
+                { id: 'metronome', label: t('tools.tabMetronome'), icon: Timer },
+                { id: 'chords', label: t('tools.tabChords'), icon: Guitar },
+                { id: 'theory', label: t('tools.tabTheory'), icon: Compass },
               ] as Array<{ id: ToolTab; label: string; icon: typeof Mic }>
             ).map(({ id, label, icon: Icon }) => (
               <button

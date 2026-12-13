@@ -3,6 +3,7 @@ import { useUiStore } from '@/stores/uiStore';
 
 export function useThemeSync(): void {
   const theme = useUiStore((s) => s.theme);
+  const language = useUiStore((s) => s.language);
   const accentColor = useUiStore((s) => s.preferences.accentColor);
 
   useEffect(() => {
@@ -15,5 +16,6 @@ export function useThemeSync(): void {
       root.style.colorScheme = 'light';
     }
     root.setAttribute('data-accent', accentColor);
-  }, [theme, accentColor]);
+    root.lang = language;
+  }, [theme, language, accentColor]);
 }

@@ -6,6 +6,9 @@
 
 ## Core Capabilities
 
+- **Full Bilingual Support (English ↔ 简体中文)**:
+  - Instant live language toggle (`EN / 中文`) in the Top Bar (desktop + `390px` mobile), Settings, and `Cmd/Ctrl + K` Command Palette — persists in `localStorage` and syncs `<html lang="...">` without unmounting the score or interrupting playback
+  - Complete Simplified Chinese localization for all studio UI screens plus an on-demand `public/books/heavy-metal-rhythm-2/book.zh.json` overlay covering all 6 chapters and 32 lessons with authentic Chinese guitar terminology
 - **Curated Study Books Mode (`public/books/`)**:
   - Maintainer-curated structured guitar workbooks (zero user upload UI) with chapter theory primers (`overview` + `keyConcepts`), 32 original CC0 `.gp` exercises/riffs/etudes in **"Heavy Metal Rhythm Guitar — Vol. 2"** (English edition, Chapters 7–12), editorial cover, technique/mastery filtering, and persisted progress (`localStorage`)
   - **Dedicated Interactive Lesson Workspace**: Entering a book exercise adapts the Player into a 3-column course workspace—left **Book Outline Sidebar** (replaces generic Library), central alphaTab score with a slim 36px breadcrumb strip (`Exit Study` restores normal Player), and right **Editorial Lesson Guide** (`Lesson | Mixer | Practice` tabs) featuring concept theory, fretting/picking mechanics, step-by-step practice guide, bar-by-bar map, mistake-to-fix tips, interactive persisted self-check checklist, 1-click **Ramp to Target BPM**, and sticky `Complete & Next` progression (plus dedicated `Score | Lesson | Outline` tabs on mobile `< 1024px`)
@@ -82,6 +85,25 @@ npm run catalog:import                          # Incrementally import/refresh M
 npm run catalog:verify                          # Verify every catalog score parses cleanly in alphaTab
 npm run books:sync                              # Validate public/books/*/exercises/* via alphaTab & sync catalog.json
 npm run books:generate                          # Regenerate original CC0 study workbook .gp exercises
+npm run soundfonts:upload                       # Upload large (>=10 MB) .sf2/.sf3 soundbanks to Cloudflare R2
+npm run cf:types                                # Regenerate worker-configuration.d.ts from wrangler.jsonc
+npm run cf:deploy                               # Build Vite SPA + deploy Worker with Static Assets & R2 binding
+```
+
+### Cloudflare Workers + R2 Deployment
+
+OpenTab uses **Cloudflare Workers Static Assets** (`dist/`) for the SPA, Web Workers, AudioWorklets, fonts, `.gp` scores, and `sonivox.sf2` (1.3 MB), paired with **Cloudflare R2** (`opentab-soundfonts`) for large high-quality SoundFonts (`MuseScore_General.sf3`, 38.1 MB, excluded from Static Assets via `public/.assetsignore`). `worker/index.ts` streams `/soundfont/*` from R2 with `HEAD`, HTTP `Range` (`206 Partial Content`), `ETag`, and immutable edge/browser caching (`Cache-Control: public, max-age=31536000, immutable`).
+
+```bash
+# 1. Authenticate Wrangler once & create the R2 bucket (requires R2 enabled in Cloudflare Dashboard)
+npx wrangler login
+npx wrangler r2 bucket create opentab-soundfonts
+
+# 2. Upload MuseScore_General.sf3 (and any future >10 MB guitar .sf3 banks) to R2
+npm run soundfonts:upload
+
+# 3. Build & deploy to Cloudflare Workers (*.workers.dev)
+npm run cf:deploy
 ```
 
 #### Optional Large-Scale PDMX / DadaGP Local Commands

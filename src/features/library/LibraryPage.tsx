@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { PRACTICE_STATUS_LABELS } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -98,6 +99,7 @@ const CATEGORY_TABS: ReadonlyArray<{ id: DiscoveryCategory; label: string }> = [
 ];
 
 export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
+  const { t } = useTranslation();
   const tabs = useLibraryStore((s) => s.tabs);
   const collections = useLibraryStore((s) => s.collections);
   const recentSearches = useLibraryStore((s) => s.recentSearches);
@@ -363,7 +365,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Open Music Library
+              {t('library.title')}
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               {tabs.length} verified guitar scores ({filteredTabs.length} matching) · Lazy-loaded on demand
@@ -383,7 +385,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
                 )}
               >
-                Catalog ({tabs.length})
+                {t('library.tabCatalog')} ({tabs.length})
               </button>
               <button
                 type="button"
@@ -397,13 +399,13 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                 )}
               >
                 <Database className="h-3 w-3" />
-                Datasets &amp; Imports
+                {t('library.tabManagement')}
               </button>
             </div>
 
             <Button variant="accent" size="sm" onClick={onOpenImportPicker}>
               <Upload className="h-3.5 w-3.5" />
-              Import Local File
+              {t('library.importFiles')}
             </Button>
           </div>
         </div>

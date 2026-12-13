@@ -5,6 +5,8 @@ import {
   LogOut,
   PanelRight,
 } from 'lucide-react';
+import { useEffect } from 'react';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -16,8 +18,11 @@ import { cn } from '@/utils/cn';
  * the dedicated right Lesson Guide panel (never stealing vertical score height).
  */
 export function BookStudyStrip() {
+  const { t, language } = useTranslation();
   const activeTabId = useLibraryStore((s) => s.activeTabId);
   const activeStudy = useBookStore((s) => s.activeStudy);
+  const zhOverlaysByBook = useBookStore((s) => s.zhOverlaysByBook);
+  const ensureBookLocalization = useBookStore((s) => s.ensureBookLocalization);
   const isLoadingExercise = useBookStore((s) => s.isLoadingExercise);
   const stepExercise = useBookStore((s) => s.stepExercise);
   const exitBookMode = useBookStore((s) => s.exitBookMode);
@@ -30,9 +35,18 @@ export function BookStudyStrip() {
   const setMobileBookPane = useUiStore((s) => s.setMobileBookPane);
   const setRoute = useUiStore((s) => s.setRoute);
 
+  useEffect(() => {
+    if (language === 'zh-CN' && activeStudy?.bookId) {
+      void ensureBookLocalization(activeStudy.bookId, language);
+    }
+  }, [language, activeStudy?.bookId, ensureBookLocalization]);
+
   if (!activeStudy) return null;
   const expectedTabId = `book:${activeStudy.bookId}:${activeStudy.exercise.id}`;
   if (activeTabId !== expectedTabId) return null;
+
+  const zhOverlay = language === 'zh-CN' ? zhOverlaysByBook[activeStudy.bookId] : null;
+  const displayBookTitle = zhOverlay?.title || activeStudy.bookTitle;
 
   const isLessonOpenDesktop = mixerOpen && inspectorTab === 'lesson';
 
@@ -68,11 +82,13 @@ export function BookStudyStrip() {
         >
           <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
           <span className="hidden max-w-[200px] truncate font-medium text-[var(--text-primary)] md:inline xl:max-w-[280px]">
-            {activeStudy.bookTitle}
+            {displayBookTitle}
           </span>
           <span className="hidden text-[var(--text-muted)] md:inline">›</span>
           <span className="shrink-0 font-mono text-[10.5px]">
-            Ch. {activeStudy.chapterNumber}
+            {language === 'zh-CN'
+              ? `第 ${activeStudy.chapterNumber} 章`
+              : `Ch. ${activeStudy.chapterNumber}`}
           </span>
           <span className="text-[var(--text-muted)]">›</span>
           <span
@@ -124,18 +140,18 @@ export function BookStudyStrip() {
           )}
         >
           <PanelRight className="h-3 w-3" />
-          <span>Lesson Guide</span>
+          <span>{t('books.strip.lessonGuide')}</span>
         </button>
 
         <button
           type="button"
           onClick={() => void exitBookMode()}
           data-testid="book-exit-study-btn"
-          title="Exit Book Study Mode and return to regular Player"
+          title={t('books.strip.exitStudy')}
           className="inline-flex h-6 items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[10.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
         >
           <LogOut className="h-3 w-3" />
-          <span className="hidden sm:inline">Exit Study</span>
+          <span className="hidden sm:inline">{t('books.strip.exitStudy')}</span>
         </button>
       </div>
     </div>

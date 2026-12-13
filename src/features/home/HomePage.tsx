@@ -12,8 +12,9 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
-import { PRACTICE_STATUS_LABELS, usePracticeStore } from '@/stores/practiceStore';
+import { usePracticeStore } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { LibraryTabSummary } from '@/types/library';
 import { computePracticeAnalytics } from '@/utils/practiceAnalytics';
@@ -23,6 +24,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ onOpenImportPicker }: HomePageProps) {
+  const { t, masteryLabel } = useTranslation();
   const tabs = useLibraryStore((s) => s.tabs);
   const collections = useLibraryStore((s) => s.collections);
   const catalogReport = useLibraryStore((s) => s.catalogReport);
@@ -166,7 +168,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
           <div className="flex flex-col justify-between lg:col-span-2">
             <div>
               <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
-                Continue Practicing
+                {t('home.continuePracticing')}
               </span>
 
               {continueTab ? (
@@ -185,13 +187,13 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
                     <span className="font-mono text-[var(--text-muted)]">
                       {continueTab.tempo} BPM · {continueTab.tuningLabel} ·{' '}
                       {continueTab.licenseSpdx ?? continueTab.format.toUpperCase()} ·{' '}
-                      {PRACTICE_STATUS_LABELS[continueTab.practiceStatus]}
+                      {masteryLabel(continueTab.practiceStatus)}
                     </span>
                   </p>
                 </div>
               ) : (
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                  Explore the verified open library or import your own Guitar Pro / MusicXML files.
+                  {t('home.subtitle')}
                 </p>
               )}
             </div>
@@ -204,16 +206,16 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
                   data-testid="home-continue-button"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
-                  Resume in Player
+                  {t('home.openPlayer')}
                 </Button>
               )}
               <Button variant="default" onClick={onOpenImportPicker}>
                 <Upload className="h-3.5 w-3.5" />
-                Import Tab File
+                {t('home.importTab')}
               </Button>
               <Button variant="default" onClick={() => setRoute('tools')}>
                 <Sliders className="h-3.5 w-3.5" />
-                Tuner &amp; Chords
+                {t('nav.tools')}
               </Button>
             </div>
           </div>

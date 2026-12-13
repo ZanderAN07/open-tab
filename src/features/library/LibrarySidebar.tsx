@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useMemo, useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/Button';
+import type { MessageKey } from '@/i18n/messages';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
 import type { LibraryFilterView, LibraryTabSummary } from '@/types/library';
 import { cn } from '@/utils/cn';
@@ -21,14 +23,15 @@ interface LibrarySidebarProps {
   onSelectComplete?: () => void;
 }
 
-const FILTER_ITEMS: ReadonlyArray<{ id: LibraryFilterView; label: string; icon: typeof Library }> = [
-  { id: 'all', label: 'All', icon: Library },
-  { id: 'favorites', label: 'Saved', icon: Star },
-  { id: 'recent', label: 'Recent', icon: Clock },
-  { id: 'local', label: 'Local', icon: HardDrive },
+const FILTER_ITEMS: ReadonlyArray<{ id: LibraryFilterView; labelKey: MessageKey; icon: typeof Library }> = [
+  { id: 'all', labelKey: 'library.sidebar.all', icon: Library },
+  { id: 'favorites', labelKey: 'library.sidebar.favorites', icon: Star },
+  { id: 'recent', labelKey: 'library.sidebar.recent', icon: Clock },
+  { id: 'local', labelKey: 'library.sidebar.local', icon: HardDrive },
 ];
 
 export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: LibrarySidebarProps) {
+  const { t } = useTranslation();
   const tabs = useLibraryStore((s) => s.tabs);
   const activeTabId = useLibraryStore((s) => s.activeTabId);
   const filterView = useLibraryStore((s) => s.filterView);
@@ -101,7 +104,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
       <div className="space-y-2.5 border-b border-[var(--border-subtle)] p-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="pl-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Library
+            {t('library.sidebar.title')}
           </span>
           <Button
             variant="default"
@@ -112,7 +115,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
             className="h-7 px-2.5 text-[11px]"
           >
             <Upload className="h-3 w-3" />
-            {isImporting ? 'Importing…' : 'Import Tab'}
+            {isImporting ? '…' : t('library.sidebar.import')}
           </Button>
         </div>
 
@@ -122,7 +125,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter songs, tunings…"
+            placeholder={t('library.sidebar.searchPlaceholder')}
             aria-label="Search library"
             data-testid="library-search-input"
             className="h-7 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] pl-8 pr-2.5 text-[11.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
@@ -130,7 +133,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
         </div>
 
         <nav aria-label="Library filters" className="grid grid-cols-4 gap-0.5 rounded-md bg-[var(--bg-app)] p-0.5">
-          {FILTER_ITEMS.map(({ id, label }) => {
+          {FILTER_ITEMS.map(({ id, labelKey }) => {
             const active = filterView === id;
             return (
               <button
@@ -145,7 +148,7 @@ export function LibrarySidebar({ onOpenImportPicker, onSelectComplete }: Library
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
                 )}
               >
-                {label}
+                {t(labelKey)}
               </button>
             );
           })}

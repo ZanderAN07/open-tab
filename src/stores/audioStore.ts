@@ -4,6 +4,7 @@ import {
   BUILTIN_SOUNDFONT_PRESETS,
   audioAssetDb,
   fetchAndCacheSoundFontPreset,
+  loadSoundFontManifest,
 } from '@/services/audioAssetDb';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -110,10 +111,13 @@ function probeAudioDurationMs(blobUrl: string): Promise<number> {
 }
 
 async function buildSoundFontList(): Promise<SoundFontProfile[]> {
-  const storedMeta = await audioAssetDb.listSoundFontMeta();
+  const [storedMeta, manifestPresets] = await Promise.all([
+    audioAssetDb.listSoundFontMeta(),
+    loadSoundFontManifest(),
+  ]);
   const cachedIds = new Set(storedMeta.map((m) => m.id));
 
-  const presets: SoundFontProfile[] = BUILTIN_SOUNDFONT_PRESETS.map((p) => ({
+  const presets: SoundFontProfile[] = manifestPresets.map((p) => ({
     ...p,
     cached: p.id === 'sonivox-lite' ? true : cachedIds.has(p.id),
   }));

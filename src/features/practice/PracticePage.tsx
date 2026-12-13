@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { PRACTICE_STATUS_LABELS, usePracticeStore } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -32,6 +33,7 @@ const LEVEL_CLASSES = [
 ] as const;
 
 export function PracticePage() {
+  const { t } = useTranslation();
   const [subTab, setSubTab] = useState<'dashboard' | 'planner'>('dashboard');
 
   const tabs = useLibraryStore((s) => s.tabs);
@@ -158,10 +160,10 @@ export function PracticePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Practice Studio
+              {t('practice.title')}
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Recorded practice telemetry, 12-week consistency heatmap, goals, and structured routines
+              {t('practice.subtitle')}
             </p>
           </div>
 
@@ -178,7 +180,7 @@ export function PracticePage() {
               )}
             >
               <BarChart3 className="h-3.5 w-3.5" />
-              Dashboard
+              {t('practice.tabDashboard')}
             </button>
             <button
               type="button"
@@ -192,7 +194,7 @@ export function PracticePage() {
               )}
             >
               <CalendarClock className="h-3.5 w-3.5" />
-              Routine Planner
+              {t('practice.tabPlanner')}
             </button>
           </div>
         </div>
@@ -203,10 +205,10 @@ export function PracticePage() {
             {/* Clean 4-Column Flat KPI Strip */}
             <div className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
               {[
-                { label: 'Today', value: `${analytics.todayMinutes} min`, icon: Clock },
-                { label: 'Past 7 Days', value: `${analytics.weekMinutes} min`, icon: Clock },
-                { label: 'Total Logged', value: `${analytics.totalMinutes} min`, icon: BarChart3 },
-                { label: 'Current Streak', value: `${analytics.currentStreakDays} days`, icon: Flame },
+                { label: t('practice.today'), value: `${analytics.todayMinutes} min`, icon: Clock },
+                { label: t('practice.thisWeek'), value: `${analytics.weekMinutes} min`, icon: Clock },
+                { label: t('practice.totalTime'), value: `${analytics.totalMinutes} min`, icon: BarChart3 },
+                { label: t('practice.streak'), value: `${analytics.currentStreakDays} d`, icon: Flame },
               ].map(({ label, value, icon: Icon }, i) => (
                 <div key={label} className={cn('py-2 sm:py-0', i > 0 && 'sm:pl-5')}>
                   <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">

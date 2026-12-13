@@ -11,23 +11,19 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   computeBookProgress,
   computeChapterProgress,
+  localizeBook,
+  localizeCatalogEntry,
   makeProgressKey,
   resolveBookAssetUrl,
 } from '@/services/bookService';
 import { useBookStore } from '@/stores/bookStore';
-import { PRACTICE_STATUS_LABELS } from '@/stores/practiceStore';
 import type { BookExerciseType, CuratedBook } from '@/types/books';
 import type { PracticeStatus } from '@/types/library';
 import { cn } from '@/utils/cn';
-
-const TYPE_LABELS: Record<BookExerciseType, string> = {
-  exercise: 'Exercise',
-  riff: 'Riff',
-  etude: 'Etude',
-};
 
 function MasteryDot({ status }: { status: PracticeStatus }) {
   if (status === 'mastered') {
@@ -44,8 +40,10 @@ function MasteryDot({ status }: { status: PracticeStatus }) {
 }
 
 export function BooksPage() {
+  const { t, masteryLabel, language } = useTranslation();
   const catalog = useBookStore((s) => s.catalog);
   const booksById = useBookStore((s) => s.booksById);
+  const zhOverlaysByBook = useBookStore((s) => s.zhOverlaysByBook);
   const selectedBookId = useBookStore((s) => s.selectedBookId);
   const progress = useBookStore((s) => s.progress);
   const isLoadingCatalog = useBookStore((s) => s.isLoadingCatalog);
@@ -53,6 +51,7 @@ export function BooksPage() {
   const error = useBookStore((s) => s.error);
 
   const initBooksCatalog = useBookStore((s) => s.initBooksCatalog);
+  const ensureBookLocalization = useBookStore((s) => s.ensureBookLocalization);
   const selectBook = useBookStore((s) => s.selectBook);
   const openExercise = useBookStore((s) => s.openExercise);
   const continueBook = useBookStore((s) => s.continueBook);
@@ -66,7 +65,25 @@ export function BooksPage() {
     void initBooksCatalog();
   }, [initBooksCatalog]);
 
-  const activeBook: CuratedBook | null = selectedBookId ? (booksById[selectedBookId] ?? null) : null;
+  useEffect(() => {
+    if (language === 'zh-CN') {
+      for (const entry of catalog) {
+        void ensureBookLocalization(entry.id, language);
+      }
+      if (selectedBookId) {
+        void ensureBookLocalization(selectedBookId, language);
+      }
+    }
+  }, [language, catalog, selectedBookId, ensureBookLocalization]);
+
+  const typeLabel = (type: BookExerciseType) => t(`books.type.${type}`);
+
+  const rawActiveBook: CuratedBook | null = selectedBookId ? (booksById[selectedBookId] ?? null) : null;
+  const activeBook: CuratedBook | null = useMemo(() => {
+    if (!rawActiveBook) return null;
+    if (language !== 'zh-CN') return rawActiveBook;
+    return localizeBook(rawActiveBook, zhOverlaysByBook[rawActiveBook.id]);
+  }, [rawActiveBook, language, zhOverlaysByBook]);
 
   const availableTechniques = useMemo(() => {
     if (!activeBook) return [];
@@ -131,7 +148,7 @@ export function BooksPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            All Study Books
+            {t('books.allBooks')}
           </button>
 
           {/* Editorial Book Header */}
@@ -146,8 +163,10 @@ export function BooksPage() {
                 <span>{activeBook.difficulty}</span>
                 <span>·</span>
                 <span>
-                  {activeBook.chapterCount} Chapters · {activeBook.exerciseCount} Exercises &amp;
-                  Riffs
+                  {t('books.chaptersCount', {
+                    chapters: activeBook.chapterCount,
+                    exercises: activeBook.exerciseCount,
+                  })}
                 </span>
                 <span>·</span>
                 <span>{activeBook.author}</span>
@@ -173,13 +192,16 @@ export function BooksPage() {
                   ) : (
                     <Play className="h-3.5 w-3.5 fill-current" />
                   )}
-                  Continue Study
+                  {t('books.continueStudy')}
                 </Button>
 
                 <div className="min-w-[180px] flex-1 max-w-xs space-y-1">
                   <div className="flex justify-between font-mono text-[10.5px] tabular-nums">
                     <span className="text-[var(--text-secondary)]">
-                      {bookStats.mastered} / {bookStats.total} Mastered
+                      {t('books.masteredProgress', {
+                        mastered: bookStats.mastered,
+                        total: bookStats.total,
+                      })}
                     </span>
                     <span className="text-[var(--accent)]">{bookStats.percent}%</span>
                   </div>
@@ -209,7 +231,7 @@ export function BooksPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 data-testid="book-exercise-search"
-                placeholder="Filter exercises, riffs, tunings, techniques…"
+                placeholder={t('books.searchPlaceholder')}
                 className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
               />
             </div>
@@ -225,10 +247,10 @@ export function BooksPage() {
               data-testid="book-mastery-filter"
               className="h-8 min-w-[132px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] cursor-pointer"
             >
-              <option value="all">All Mastery</option>
-              <option value="not_started">Not Started</option>
-              <option value="in_progress">In Progress</option>
-              <option value="mastered">Mastered</option>
+              <option value="all">{t('books.allMastery')}</option>
+              <option value="not_started">{masteryLabel('not_started')}</option>
+              <option value="in_progress">{t('books.inProgress')}</option>
+              <option value="mastered">{masteryLabel('mastered')}</option>
             </select>
 
             <select
@@ -238,7 +260,7 @@ export function BooksPage() {
               data-testid="book-technique-filter"
               className="h-8 min-w-[164px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] cursor-pointer"
             >
-              <option value="all">All Techniques</option>
+              <option value="all">{t('books.allTechniques')}</option>
               {availableTechniques.map((tech) => (
                 <option key={tech} value={tech}>
                   {tech}
@@ -250,7 +272,7 @@ export function BooksPage() {
           {/* Collapsible Chapter & Exercise List */}
           {filteredChapters.length === 0 ? (
             <div className="py-12 text-center text-xs text-[var(--text-muted)]">
-              No exercises match your current filter.
+              {t('books.noFilterMatches')}
             </div>
           ) : (
             <div className="space-y-5">
@@ -353,7 +375,7 @@ export function BooksPage() {
                                           : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]',
                                       )}
                                     >
-                                      {TYPE_LABELS[ex.type]}
+                                      {typeLabel(ex.type)}
                                     </span>
                                   </div>
                                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
@@ -384,7 +406,7 @@ export function BooksPage() {
                                 </span>
                                 <span className="inline-flex w-24 items-center justify-end gap-1.5 text-[11px] text-[var(--text-secondary)]">
                                   <MasteryDot status={status} />
-                                  <span className="truncate">{PRACTICE_STATUS_LABELS[status]}</span>
+                                  <span className="truncate">{masteryLabel(status)}</span>
                                 </span>
                               </div>
                             </button>
@@ -412,26 +434,29 @@ export function BooksPage() {
       <div className="mx-auto max-w-5xl space-y-6 pb-12">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-            Study Books
+            {t('books.title')}
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Curated guitar workbooks &amp; structured chapter progressions · Click any exercise to
-            practice with audio, fretboard, and tempo ramping
+            {t('books.subtitle')}
           </p>
         </div>
 
         {isLoadingCatalog ? (
           <div className="flex items-center gap-2 py-12 text-xs text-[var(--text-muted)]">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
-            Loading curated study books…
+            {t('books.loading')}
           </div>
         ) : catalog.length === 0 ? (
           <div className="border-t border-[var(--border-subtle)] py-12 text-center text-xs text-[var(--text-muted)]">
-            No curated study books available yet.
+            {t('books.empty')}
           </div>
         ) : (
           <div className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-            {catalog.map((entry) => {
+            {catalog.map((rawEntry) => {
+              const entry =
+                language === 'zh-CN'
+                  ? localizeCatalogEntry(rawEntry, zhOverlaysByBook[rawEntry.id])
+                  : rawEntry;
               const fullBook = booksById[entry.id];
               const stats = fullBook
                 ? computeBookProgress(fullBook, progress)
@@ -460,8 +485,10 @@ export function BooksPage() {
                       <span>{entry.difficulty}</span>
                       <span>·</span>
                       <span>
-                        {entry.chapterCount} Chapters · {entry.exerciseCount} Playable Riffs &amp;
-                        Exercises
+                        {t('books.chaptersCount', {
+                          chapters: entry.chapterCount,
+                          exercises: entry.exerciseCount,
+                        })}
                       </span>
                     </div>
 
@@ -502,8 +529,8 @@ export function BooksPage() {
                       >
                         <Play className="h-3.5 w-3.5 fill-current" />
                         {stats.mastered > 0 || stats.inProgress > 0
-                          ? 'Continue Study'
-                          : 'Start Workbook'}
+                          ? t('books.continueStudy')
+                          : t('books.startWorkbook')}
                       </Button>
 
                       <Button
@@ -513,13 +540,16 @@ export function BooksPage() {
                         data-testid={`browse-book-${entry.id}`}
                       >
                         <BookOpen className="h-3.5 w-3.5" />
-                        Browse Chapters
+                        {t('books.browseChapters')}
                       </Button>
 
                       <div className="min-w-[160px] flex-1 max-w-[220px] space-y-1">
                         <div className="flex justify-between font-mono text-[10.5px] tabular-nums">
                           <span className="text-[var(--text-secondary)]">
-                            {stats.mastered} / {stats.total} Mastered
+                            {t('books.masteredProgress', {
+                              mastered: stats.mastered,
+                              total: stats.total,
+                            })}
                           </span>
                           <span className="text-[var(--accent)]">{stats.percent}%</span>
                         </div>

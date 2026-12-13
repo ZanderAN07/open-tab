@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
 import { TONE_PRESETS } from '@/engines/guitarToneChain';
 import { VIBRATO_PRESETS, getVibratoPreset } from '@/engines/vibratoPresets';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAudioStore } from '@/stores/audioStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -33,6 +34,7 @@ import { cn } from '@/utils/cn';
 import { formatTimeMs } from '@/utils/musicMath';
 
 export function AudioSourceControl() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [toneFineTuneOpen, setToneFineTuneOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -148,9 +150,9 @@ export function AudioSourceControl() {
   };
 
   const modeOptions: Array<{ id: AudioSourceMode; label: string; disabled: boolean }> = [
-    { id: 'synth', label: 'Synth', disabled: false },
-    { id: 'original', label: 'Original', disabled: !hasOriginalAudio },
-    { id: 'mix', label: 'Mix', disabled: !boundBackingTrack },
+    { id: 'synth', label: t('audio.synth'), disabled: false },
+    { id: 'original', label: t('audio.original'), disabled: !hasOriginalAudio },
+    { id: 'mix', label: t('audio.mix'), disabled: !boundBackingTrack },
   ];
 
   const activeError = soundFontError || backingTrackError;

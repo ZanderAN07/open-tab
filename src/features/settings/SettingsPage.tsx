@@ -12,12 +12,14 @@ import { Button } from '@/components/ui/Button';
 import { Slider } from '@/components/ui/Slider';
 import { TONE_PRESETS } from '@/engines/guitarToneChain';
 import { VIBRATO_PRESETS } from '@/engines/vibratoPresets';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAudioStore } from '@/stores/audioStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePracticeStore } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
 import type {
   AccentColor,
+  AppLanguage,
   AppTheme,
   FretboardLabelMode,
   NotationThemePreference,
@@ -43,6 +45,7 @@ const PRESETS: ReadonlyArray<{ id: WorkspacePreset; label: string }> = [
 ];
 
 export function SettingsPage() {
+  const { t, language, setLanguage } = useTranslation();
   const preferences = useUiStore((s) => s.preferences);
   const updatePreferences = useUiStore((s) => s.updatePreferences);
   const resetPreferences = useUiStore((s) => s.resetPreferences);
@@ -104,35 +107,53 @@ export function SettingsPage() {
       <div className="mx-auto max-w-3xl space-y-8 pb-12">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-            Settings
+            {t('settings.title')}
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Preferences persist locally in your browser and take effect immediately
+            {t('settings.subtitle')}
           </p>
         </div>
 
-        {/* Section 1: Appearance */}
+        {/* Section 1: Appearance & Language */}
         <section className="space-y-5 border-t border-[var(--border-subtle)] pt-6">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Appearance &amp; Workspace
+            {t('settings.appearance')}
           </h2>
 
           <div className="divide-y divide-[var(--border-subtle)]">
             <div className="flex flex-wrap items-center justify-between gap-4 py-3 text-xs">
               <div>
-                <p className="font-medium text-[var(--text-primary)]">Application Theme</p>
+                <p className="font-medium text-[var(--text-primary)]">{t('settings.language')}</p>
                 <p className="text-[11px] text-[var(--text-muted)]">
-                  Controls overall interface chrome and contrast
+                  {t('settings.languageDesc')}
+                </p>
+              </div>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as AppLanguage)}
+                data-testid="settings-language-select"
+                className="h-8 w-44 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] cursor-pointer"
+              >
+                <option value="en">English</option>
+                <option value="zh-CN">简体中文</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 py-3 text-xs">
+              <div>
+                <p className="font-medium text-[var(--text-primary)]">{t('settings.theme')}</p>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {language === 'zh-CN' ? '控制整体界面配色与对比度' : 'Controls overall interface chrome and contrast'}
                 </p>
               </div>
               <select
                 value={preferences.theme}
                 onChange={(e) => updatePreferences({ theme: e.target.value as AppTheme })}
                 data-testid="settings-theme-select"
-                className="h-8 w-44 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+                className="h-8 w-44 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)] cursor-pointer"
               >
-                <option value="dark">Studio Dark</option>
-                <option value="light">Studio Light</option>
+                <option value="dark">{t('settings.dark')}</option>
+                <option value="light">{t('settings.light')}</option>
               </select>
             </div>
 
