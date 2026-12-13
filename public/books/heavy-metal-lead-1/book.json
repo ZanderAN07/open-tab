@@ -1,0 +1,2272 @@
+{
+  "id": "heavy-metal-lead-1",
+  "order": 3,
+  "title": "Heavy Metal Lead Guitar — Vol. 1",
+  "subtitle": "Pentatonic Phrasing, Speed Picking, Bends & Solo Studies (Chapters 1–6)",
+  "author": "OpenTab Curated Curriculum",
+  "description": "A comprehensive 6-chapter heavy metal lead guitar workbook with full multi-track Rhythm Guitar & Electric Bass backing—progressing from Box-1 pentatonics, bends, vibrato, and blues phrasing to 16th-note speed picking, Natural Minor, Dorian mode, sequences, overbends, harmonics, whammy dips, and two-hand tapping.",
+  "difficulty": "Beginner – Intermediate",
+  "language": "en",
+  "license": "CC0-1.0 (Original OpenTab Study Exercises)",
+  "coverUrl": "books/heavy-metal-lead-1/cover.svg",
+  "chapterCount": 6,
+  "exerciseCount": 33,
+  "tags": [
+    "Lead Guitar",
+    "Pentatonic",
+    "Bends",
+    "Speed Picking",
+    "Natural Minor",
+    "Dorian",
+    "Two-Hand Tapping"
+  ],
+  "updatedAt": "2026-12-13T00:47:47.571Z",
+  "chapters": [
+    {
+      "id": "ch01",
+      "number": 1,
+      "title": "Chapter 1 — Minor Pentatonic & Core Lead Techniques",
+      "summary": "Master Box-1 minor pentatonic, hammer-ons and pull-offs, full-step bends, classic rock clichés, controlled vibrato, phrasing rests, and your first lead solo study.",
+      "overview": "Chapter 1 equips you with the unmistakable voice of rock and heavy metal lead guitar. Starting from the classic Box-1 A minor pentatonic shape at the 5th fret, you will build fluid hammer-ons and pull-offs, pitch-accurate full-step bends, expressive finger vibrato, vocal phrasing with rests and slides, and fuse them into an 8-bar multi-track solo study.",
+      "keyConcepts": [
+        "Memorize Box-1 A minor pentatonic (5–8, 5–7, 5–7, 5–7, 5–8, 5–8) with crisp alternate picking.",
+        "Deliver smooth hammer-ons, pull-offs, and two-fret whole-step bends supported by multi-finger wrist rotation.",
+        "Add singing finger vibrato and deliberate rests so lead lines breathe like a vocalist rather than running endlessly.",
+        "Connect slides, palm-muted lead accents, and rhythmic motifs into your first full band solo study."
+      ],
+      "exercises": [
+        {
+          "id": "ch01-01-minor-pentatonic-box1",
+          "order": 1,
+          "title": "A Minor Pentatonic Box 1 (5th Position)",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Minor Pentatonic",
+            "Box 1",
+            "Alternate Picking"
+          ],
+          "focus": "Ascend and descend the essential 5th-fret A minor pentatonic box with strict alternate picking and clean root-note awareness.",
+          "tips": [
+            "Play Bars 1–3 slowly at 68 BPM while visualizing the three A root locations (6th-5, 4th-7, 1st-5).",
+            "Keep your pinky firmly arched on fret 8 (strings 6, 2, and 1) rather than substituting your ring finger."
+          ],
+          "summary": "Ascend and descend the essential 5th-fret A minor pentatonic box with strict alternate picking and clean root-note awareness.",
+          "theoryExplanation": "Box 1 of the A minor pentatonic scale holds five notes (A–C–D–E–G) arranged with exactly two notes per string across all six strings. Knowing where the three root notes live—6th string fret 5, 4th string fret 7, and 1st string fret 5—gives you instant home bases for landing memorable solo phrases.",
+          "mechanics": {
+            "frettingHand": "Assign index to fret 5, ring finger to fret 7, and pinky to fret 8; keep fingers curved and close to the fretboard for effortless vertical travel.",
+            "pickingHand": "Use strict alternate picking (down on downbeats, up on \"&\") with tiny wrist strokes and light palm resting near the bridge to quiet unused low strings."
+          },
+          "practiceSteps": [
+            "Play Bars 1–3 slowly at 68 BPM while visualizing the three A root locations (6th-5, 4th-7, 1st-5).",
+            "Keep your pinky firmly arched on fret 8 (strings 6, 2, and 1) rather than substituting your ring finger.",
+            "In Bar 4, climb the upper four strings and hold the high A root (1st string fret 5) with subtle vibrato.",
+            "Ramp smoothly from 68 BPM up to 96 BPM with crisp, even note spacing."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Avoiding the pinky on fret 8 and stretching the ring finger clumsily instead.",
+              "fix": "Commit early to pinky = fret 8 so your hand remains balanced for fast runs later in the book."
+            },
+            {
+              "mistake": "Letting the previous string ring after crossing to the next string.",
+              "fix": "Slide your right palm gently downward as you ascend strings 6 → 1 to damp lower strings passively."
+            }
+          ],
+          "checklist": [
+            "Consistent finger assignment (index=5, ring=7, pinky=8) across all 6 strings",
+            "Strict down-up alternate picking with zero accidental string noise",
+            "Clean execution across all 4 bars at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Full Box-1 ascent from low A (5.6) to high C (8.1) and initial turn downward."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Complete descent resolving squarely onto the 6th-string A root."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Upper-register climb landing with vibrato on the high A root (5.1)."
+            }
+          ],
+          "fileName": "ch01-01-minor-pentatonic-box1.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-01-minor-pentatonic-box1.gp",
+          "fileSize": 4015
+        },
+        {
+          "id": "ch01-02-lead-hammer-ons-pull-offs",
+          "order": 2,
+          "title": "Pentatonic Hammer-Ons & Pull-Offs",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Hammer-On",
+            "Pull-Off",
+            "Legato"
+          ],
+          "focus": "Build fluid, singing lead lines by chaining crisp Box-1 hammer-ons and snap pull-offs across the top four strings.",
+          "tips": [
+            "Practice Bar 1 ascending hammer-ons (5h7 on G, 5h8 on B, 5h8 on high E) at 70 BPM focusing on pinky accuracy at fret 8.",
+            "In Bar 2, pre-anchor your index finger on fret 5 BEFORE picking fret 8 so the pull-off snaps cleanly onto a firmly fretted note."
+          ],
+          "summary": "Build fluid, singing lead lines by chaining crisp Box-1 hammer-ons and snap pull-offs across the top four strings.",
+          "theoryExplanation": "Legato (hammer-ons and pull-offs) softens the sharp pick attack into a vocal, liquid tone that lets lead guitarists glide effortlessly through fast pentatonic figures. Equalizing the volume between your picked first note and unpicked second note is the hallmark of a pro lead touch.",
+          "mechanics": {
+            "frettingHand": "Keep your index finger anchored at fret 5 before executing pull-offs (8p5 and 7p5); pull slightly downward across the string so your pinky and ring finger pluck the string with authority.",
+            "pickingHand": "Pick only the first note of each slurred pair cleanly; hover relaxed over the strings without extra tension."
+          },
+          "practiceSteps": [
+            "Practice Bar 1 ascending hammer-ons (5h7 on G, 5h8 on B, 5h8 on high E) at 70 BPM focusing on pinky accuracy at fret 8.",
+            "In Bar 2, pre-anchor your index finger on fret 5 BEFORE picking fret 8 so the pull-off snaps cleanly onto a firmly fretted note.",
+            "In Bars 3–4, combine legato pairs with single picked notes into a melodic phrase ending on the 4th-string A root (7.4).",
+            "Ramp from 70 BPM to 100 BPM until every slurred note matches picked volume."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Weak pinky hammer-ons/pull-offs on 5h8 and 8p5.",
+              "fix": "Curl the pinky slightly and strike squarely with the tip right behind the 8th fret wire."
+            },
+            {
+              "mistake": "Accidentally bending the string sharp during downward pull-offs.",
+              "fix": "Anchor the index finger firmly at fret 5 and snap off the string in one quick micro-motion without dragging it sideways."
+            }
+          ],
+          "checklist": [
+            "Pinky 5h8 hammer-ons and 8p5 pull-offs ring at full volume",
+            "Every legato pair sits strictly in even eighth-note rhythm",
+            "Clean vibrato resolution on the 4th-string A root (7.4) at 100 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Systematic ascending hammer-ons and descending pull-offs across strings 3–1."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Melodic pentatonic legato motif resolving smoothly to the A root."
+            }
+          ],
+          "fileName": "ch01-02-lead-hammer-ons-pull-offs.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-02-lead-hammer-ons-pull-offs.gp",
+          "fileSize": 4208
+        },
+        {
+          "id": "ch01-03-full-step-bends",
+          "order": 3,
+          "title": "Pitch-Accurate Full-Step (2-Fret) Bends",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 92,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Full-Step Bend",
+            "Bend & Release",
+            "Intonation"
+          ],
+          "focus": "Nail the three cornerstone rock guitar bends—G-string fret 7, B-string fret 8, and high-E fret 8—both ascending and with controlled bend-and-release.",
+          "tips": [
+            "Play the unbent reference note first (G-string fret 9, B-string fret 10, high-E fret 10), then bend two frets lower until the pitch matches identically.",
+            "Practice Bar 1 at 65 BPM: bend G-string fret 7 up a full step, silence it briefly at the peak before striking it again or releasing."
+          ],
+          "summary": "Nail the three cornerstone rock guitar bends—G-string fret 7, B-string fret 8, and high-E fret 8—both ascending and with controlled bend-and-release.",
+          "theoryExplanation": "Nothing screams rock guitar faster than an in-tune full-step (two-fret) bend—and nothing breaks a solo faster than a flat bend. Bending G-string fret 7 (D) up to E, B-string fret 8 (G) up to A, and E-string fret 8 (C) up to D puts the most dramatic notes in A minor right under your ring finger.",
+          "mechanics": {
+            "frettingHand": "Never bend with one finger alone! Anchor your thumb over the top edge of the neck as a fulcrum, stack index + middle behind your ring finger on the same string, and rotate your forearm like turning a doorknob.",
+            "pickingHand": "Lightly touch the neighboring lower string with the side of your pick or thumb edge so adjacent strings never twang as you push across them."
+          },
+          "practiceSteps": [
+            "Play the unbent reference note first (G-string fret 9, B-string fret 10, high-E fret 10), then bend two frets lower until the pitch matches identically.",
+            "Practice Bar 1 at 65 BPM: bend G-string fret 7 up a full step, silence it briefly at the peak before striking it again or releasing.",
+            "In Bars 3–4, control the bend-and-release `{b (0 4 0)}` smoothly on the way down without letting the string snap back uncontrollably.",
+            "Bring all 4 bars up to 92 BPM with rock-solid intonation on every peak."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Pushing only with finger muscles instead of rotating the wrist/forearm, resulting in flat pitch and sore fingertips.",
+              "fix": "Hook your thumb over the neck and twist your wrist smoothly upward—let leverage do the heavy lifting."
+            },
+            {
+              "mistake": "Hearing the adjacent D or G string pop noisily when releasing a bend.",
+              "fix": "Let the tip of your index finger lightly touch the adjacent lower string to keep it completely muted during the push and release."
+            }
+          ],
+          "checklist": [
+            "G-7 (D→E), B-8 (G→A), and E-8 (C→D) full-step bends lock cleanly onto exact target pitch",
+            "Multi-finger support + wrist rotation used on every bend with zero adjacent string bleed",
+            "Smooth controlled bend-and-release phrasing in Bars 3–4 at 92 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "G-string fret 7 full-step bends answered by Box-1 upper notes."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "B-string fret 8 and high-E fret 8 screaming full-step peaks."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Controlled bend-and-release arcs resolving gracefully into Box-1 vibrato."
+            }
+          ],
+          "fileName": "ch01-03-full-step-bends.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-03-full-step-bends.gp",
+          "fileSize": 4093
+        },
+        {
+          "id": "ch01-04-rock-cliches-and-vibrato",
+          "order": 4,
+          "title": "Classic Rock Lead Clichés & Singing Vibrato",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Rock Clichés",
+            "Vibrato",
+            "Full-Step Bend"
+          ],
+          "focus": "Internalize timeless Chuck Berry / hard-rock pentatonic bend clichés and finish every phrase with wide, even finger vibrato.",
+          "tips": [
+            "Loop Bar 1 at 70 BPM, separating the 5.2 and 5.1 notes cleanly by rolling your index finger pad rather than barring them flat.",
+            "On every sustained note with vibrato (`8.2{v}`, `5.1{v}`, `7.3{v}`), let the straight pitch ring briefly before oscillating in steady waves."
+          ],
+          "summary": "Internalize timeless Chuck Berry / hard-rock pentatonic bend clichés and finish every phrase with wide, even finger vibrato.",
+          "theoryExplanation": "Classic rock and metal lead vocabulary shares iconic repeating shapes—most famously bending G-string fret 7 up a full step and rolling your index finger cleanly across B-string fret 5 and high-E fret 5. Finishing each phrase with rhythmic wrist vibrato turns simple notes into a signature personal voice.",
+          "mechanics": {
+            "frettingHand": "Roll your index finger slightly from the B string to the high E string on the 5–5 double-stop so the two notes separate crisply rather than blurring together; for vibrato, pivot from your thumb knuckle in even, unhurried pitch waves.",
+            "pickingHand": "Use crisp down-up-down (or down-down-up) strokes through the bend → 5.2 → 5.1 three-note cycle so the rhythm locks tightly to the groove."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 70 BPM, separating the 5.2 and 5.1 notes cleanly by rolling your index finger pad rather than barring them flat.",
+            "On every sustained note with vibrato (`8.2{v}`, `5.1{v}`, `7.3{v}`), let the straight pitch ring briefly before oscillating in steady waves.",
+            "Practice Bar 2’s classic pull-off turnaround (7b9 → 5.2 → 8p5) until it rolls effortlessly.",
+            "Ramp smoothly to 100 BPM and savor the sustained B-string bend climax at the end of Bar 4."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing erratic, nervous \"mosquito vibrato\" that wobbles wildly sharp and out of time.",
+              "fix": "Slow your vibrato pulse down to match eighth notes or triplets, pulling cleanly downward and returning accurately to center pitch."
+            },
+            {
+              "mistake": "Letting the bent G-string note bleed over the 5.2 and 5.1 notes.",
+              "fix": "Mute the G string with your pick hand or index fingertip the instant you land on B-string fret 5."
+            }
+          ],
+          "checklist": [
+            "G-7 bend → B-5 → E-5 classic cliché plays cleanly with zero string bleed",
+            "Finger vibrato sounds controlled, even, and musical rather than hurried",
+            "All 4 bars groove cleanly over the Am–G–F–G–Am backing at 100 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Signature 3-note rock bend cliché (7b9 → 5.2 → 5.1) ending on vibrato G (8.2)."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Bend-to-pull-off cliché resolving brightly onto high A (5.1)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "High-register cliché descending and launching into a sustained B-8 full-step bend."
+            }
+          ],
+          "fileName": "ch01-04-rock-cliches-and-vibrato.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-04-rock-cliches-and-vibrato.gp",
+          "fileSize": 4106
+        },
+        {
+          "id": "ch01-05-phrasing-rests-and-accents",
+          "order": 5,
+          "title": "Rests, Slides & Lead Phrasing Dynamics",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 102,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Phrasing",
+            "Slides",
+            "Rests",
+            "Palm Muting"
+          ],
+          "focus": "Shape memorable lead sentences by pairing palm-muted pickups, expressive slides, sustained vibrato, and intentional silent rests.",
+          "tips": [
+            "Listen to how the rhythm guitar fills the empty beat-4 rests in Bars 1 and 2—treat your solo like a conversation with the band.",
+            "Practice Bar 2’s upbeat entry (`:8 r 8.2`) at 72 BPM so you enter confidently on the \"&\" of beat 1 instead of beat 1."
+          ],
+          "summary": "Shape memorable lead sentences by pairing palm-muted pickups, expressive slides, sustained vibrato, and intentional silent rests.",
+          "theoryExplanation": "Beginner soloists often play nonstop strings of notes; veteran guitarists use silence as their sharpest expressive tool. Leaving deliberate rests at the end of Bars 1, 2, and 4—and launching Bar 2 on the \"&\" of beat 1—lets each melodic motif breathe and land with dramatic weight.",
+          "mechanics": {
+            "frettingHand": "Maintain steady fingertip pressure throughout every slide (`5.3{sl} 7.3`, `8.2{sl} 10.2`, `8.2{sl} 5.2`) so the pitch glides seamlessly without dying out halfway.",
+            "pickingHand": "Mute the first two pickup notes in Bar 1 (`5.4{pm} 7.4{pm}`) lightly at the bridge, then open up dynamically into the ringing slide and silence rests cleanly with your palm."
+          },
+          "practiceSteps": [
+            "Listen to how the rhythm guitar fills the empty beat-4 rests in Bars 1 and 2—treat your solo like a conversation with the band.",
+            "Practice Bar 2’s upbeat entry (`:8 r 8.2`) at 72 BPM so you enter confidently on the \"&\" of beat 1 instead of beat 1.",
+            "In Bar 3, glide cleanly from B-string fret 8 up to the A root at fret 10 and hold steady vibrato.",
+            "Ramp smoothly to 102 BPM focusing on dynamic storytelling rather than raw speed."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Letting notes ring right through the quarter-note rests on beat 4.",
+              "fix": "Drop both your fretting hand (light release) and picking palm onto the strings right on beat 4 for total silence."
+            },
+            {
+              "mistake": "Overshooting the 8 → 10 slide on the B string in Bar 3.",
+              "fix": "Keep your eyes locked directly on fret 10 before you even begin sliding—your finger will stop automatically where your eyes look."
+            }
+          ],
+          "checklist": [
+            "Clear dynamic contrast between palm-muted pickup notes and singing slides",
+            "Beat-4 rests and Bar 2 beat-1 upbeat entry execute with crisp rhythmic poise",
+            "Accurate 8→10 and 8→5 slides in Bars 3–4 at 102 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Call phrase with muted pickup + slide, answered by an upbeat entry after a crisp rest."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Climactic slide up to the B-10 A root and smooth downward slide home to 7.4."
+            }
+          ],
+          "fileName": "ch01-05-phrasing-rests-and-accents.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-05-phrasing-rests-and-accents.gp",
+          "fileSize": 4857
+        },
+        {
+          "id": "ch01-06-ch01-solo-study",
+          "order": 6,
+          "title": "Chapter 1 Solo Study: Midnight Spark",
+          "type": "etude",
+          "difficulty": "Beginner",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 3,
+          "techniques": [
+            "Minor Pentatonic",
+            "Full-Step Bend",
+            "Vibrato",
+            "Legato",
+            "Solo Etude"
+          ],
+          "focus": "Perform a complete 8-bar A-minor heavy metal solo uniting Box-1 pentatonic phrasing, legato, rock bend clichés, rests, and a soaring high-register finish over Rhythm Guitar + Electric Bass.",
+          "tips": [
+            "Learn Bars 1–4 first at 76 BPM using A–B loop, making sure Bar 3’s classic rock bend cliché locks tightly over the F5 backing.",
+            "Isolate Bars 5–8 at 76 BPM, focusing on pitch accuracy on both B-8 and high-E 8 full-step bends."
+          ],
+          "summary": "Perform a complete 8-bar A-minor heavy metal solo uniting Box-1 pentatonic phrasing, legato, rock bend clichés, rests, and a soaring high-register finish over Rhythm Guitar + Electric Bass.",
+          "theoryExplanation": "Built over the classic heavy metal descending chord progression Am → G → F → E, this 8-bar study follows a real solo arc: Bars 1–2 open low and melodic, Bars 3–4 fire classic rock bend clichés and breathe on beat 4, Bars 5–6 lift into screaming B-string bends, and Bars 7–8 climb via hammer-ons to a high-E bend climax resolving on the 10th-fret A root.",
+          "mechanics": {
+            "frettingHand": "Stay anchored in 5th-position Box 1 throughout Bars 1–7, then glide smoothly up to fret 10 on the B string for the triumphant final vibrato in Bar 8.",
+            "pickingHand": "Balance crisp picking on bends and clichés with relaxed restraint on legato bars; try switching tracks in the Mixer to hear the Rhythm Guitar and Bass backing too!"
+          },
+          "practiceSteps": [
+            "Learn Bars 1–4 first at 76 BPM using A–B loop, making sure Bar 3’s classic rock bend cliché locks tightly over the F5 backing.",
+            "Isolate Bars 5–8 at 76 BPM, focusing on pitch accuracy on both B-8 and high-E 8 full-step bends.",
+            "Chain all 8 bars together and listen to how your lead phrasing builds energy from Bar 1 to Bar 8.",
+            "Ramp smoothly from 76 BPM to 104 BPM—try muting the Lead track in the Mixer once memorized to jam live over the backing band!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing Bar 1 at full maximum intensity, leaving no emotional room to climb in Bars 7–8.",
+              "fix": "Start warm and controlled in Bars 1–2, then dig in progressively harder on Bars 5–8."
+            },
+            {
+              "mistake": "Rushing the hammer-on climb in Bar 7 and arriving early at the high-E bend.",
+              "fix": "Keep each 5h7 / 5h8 pair strictly in eighth-note time so beat 4’s bend explodes right on the beat."
+            }
+          ],
+          "checklist": [
+            "Every full-step bend (G-7, B-8, E-8) hits exact pitch with clean muting",
+            "Deliberate rests in Bars 1, 4, and 5 give the solo clear vocal breathing room",
+            "Full 8-bar solo flows effortlessly over Rhythm + Bass at 104 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Melodic opening with muted pickup, slide, legato, and G-7 bend."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Classic rock bend clichés cascading via pull-offs to a clean rest."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Upbeat re-entry launching twin B-string bends and descending legato."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Ascending hammer-on surge into high-E bend-and-release climax onto B-10 A."
+            }
+          ],
+          "fileName": "ch01-06-ch01-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch01-06-ch01-solo-study.gp",
+          "fileSize": 6577
+        }
+      ]
+    },
+    {
+      "id": "ch02",
+      "number": 2,
+      "title": "Chapter 2 — Fretboard Notes & Speed Building",
+      "summary": "Map 6th-string roots to transpose solos to any key, unlock the 12th-fret upper octave, slide through diagonal extended boxes, build 16th-note alternate-picking speed, and conquer the Chapter 2 solo study.",
+      "overview": "Chapter 2 breaks you out of a single 5th-fret cage and unlocks the entire neck. You will learn 6th-string root navigation to transpose Box-1 licks effortlessly across G, A, B, C, D, and E minor, scream in the 12th-fret upper octave, glide diagonally across three connected pentatonic zones, drill strict 16th-note alternate picking, and showcase every skill in an electrifying E-minor solo study.",
+      "keyConcepts": [
+        "Locate every natural root on the 6th string (E=0/12, F=1, G=3, A=5, B=7, C=8, D=10) to move Box 1 into any key instantly.",
+        "Adapt fretting spacing and finger precision to the narrower frets at the 12th-fret upper octave.",
+        "Connect adjacent pentatonic positions smoothly along a diagonal path spanning frets 3 to 12.",
+        "Synchronize left-hand fretting and right-hand alternate picking for clean 16th-note speed bursts."
+      ],
+      "exercises": [
+        {
+          "id": "ch02-01-sixth-string-roots-transposing",
+          "order": 1,
+          "title": "6th-String Root Mapping & Key Transposition",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 98,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Transposing",
+            "Fretboard Mapping",
+            "Minor Pentatonic"
+          ],
+          "focus": "Transpose one identical Box-1 pentatonic riff cleanly through four keys—G minor (fret 3), A minor (fret 5), B minor (fret 7), and D minor (fret 10).",
+          "tips": [
+            "Say each key name and 6th-string root fret aloud before playing its bar: \"G minor = 3, A minor = 5, B minor = 7, D minor = 10\".",
+            "Practice at 70 BPM focusing on instant, decisive shifts from each bar’s beat-4 vibrato directly to the next key’s beat-1 root."
+          ],
+          "summary": "Transpose one identical Box-1 pentatonic riff cleanly through four keys—G minor (fret 3), A minor (fret 5), B minor (fret 7), and D minor (fret 10).",
+          "theoryExplanation": "Because the guitar fretboard is completely symmetric across frets, every single lick you learn in A minor works instantaneously in all 12 keys simply by anchoring your index finger on the new 6th-string root: fret 3 = G, fret 5 = A, fret 7 = B, fret 10 = D. Knowing these markers turns one lick into twelve.",
+          "mechanics": {
+            "frettingHand": "Keep your index-ring-pinky spacing proportional as frets narrow higher up the neck (from wide fret 3–6 stretch to compact fret 10–13 spacing).",
+            "pickingHand": "Maintain identical strict alternate picking across every transposition so your speed and tone feel completely consistent in every key."
+          },
+          "practiceSteps": [
+            "Say each key name and 6th-string root fret aloud before playing its bar: \"G minor = 3, A minor = 5, B minor = 7, D minor = 10\".",
+            "Practice at 70 BPM focusing on instant, decisive shifts from each bar’s beat-4 vibrato directly to the next key’s beat-1 root.",
+            "Notice how the 4th-string octave root always lands two strings thinner and two frets higher than the 6th-string root!",
+            "Ramp up to 98 BPM without looking down frantically—use the fretboard side dots (3, 5, 7, 9/10) as visual guides."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Forgetting to compress finger spacing at fret 10, causing the pinky to land sharp on fret 14.",
+              "fix": "Look ahead to the fret-12 double dot and let your hand naturally narrow as you enter the upper neck."
+            },
+            {
+              "mistake": "Cutting beat 4 short to panic-jump to the next key.",
+              "fix": "Hold beat 4 cleanly for its full quarter note, then jump briskly during the final eighth of the pulse."
+            }
+          ],
+          "checklist": [
+            "Instant root identification on the 6th string (G=3, A=5, B=7, D=10)",
+            "Identical phrasing and alternate picking across all four keys",
+            "Clean octave-root vibrato resolutions on 4th-string frets 5, 7, 9, and 12 at 98 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "G minor (fret 3) shifting cleanly up a whole step to A minor (fret 5)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "B minor (fret 7) jumping smoothly up to D minor (fret 10)."
+            }
+          ],
+          "fileName": "ch02-01-sixth-string-roots-transposing.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch02-01-sixth-string-roots-transposing.gp",
+          "fileSize": 3986
+        },
+        {
+          "id": "ch02-02-twelfth-fret-upper-octave",
+          "order": 2,
+          "title": "12th-Fret E Minor Upper-Octave Screaming Lead",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 106,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Upper Octave",
+            "Full-Step Bend",
+            "Vibrato"
+          ],
+          "focus": "Command the iconic 12th-fret E minor pentatonic register with razor-sharp bends, pull-offs, and a soaring high-E climax.",
+          "tips": [
+            "Map the E roots at 12th-fret position (4th string fret 14, 1st string fret 12) before starting at 74 BPM.",
+            "Dial in your pitch on the high-register bends: G-14 (A→B), B-15 (D→E), and high-E 15 (G→A)."
+          ],
+          "summary": "Command the iconic 12th-fret E minor pentatonic register with razor-sharp bends, pull-offs, and a soaring high-E climax.",
+          "theoryExplanation": "Fret 12 is the exact octave of the open strings, making 12th-position E minor pentatonic (12–15, 12–14, 12–14, 12–14, 12–15, 12–15) the undisputed throne of heavy metal soloing. The higher string tension yields singing sustain and glass-cutting clarity over roaring low open E5 rhythm chords.",
+          "mechanics": {
+            "frettingHand": "Tuck your thumb comfortably near the heel/neck transition and keep fingertips compact—at frets 12–15, even a tiny sideways slip changes intonation.",
+            "pickingHand": "Pick slightly closer to the bridge pickup for singing harmonic bite while letting your palm edge silence strings 6–4 completely."
+          },
+          "practiceSteps": [
+            "Map the E roots at 12th-fret position (4th string fret 14, 1st string fret 12) before starting at 74 BPM.",
+            "Dial in your pitch on the high-register bends: G-14 (A→B), B-15 (D→E), and high-E 15 (G→A).",
+            "Keep Bar 3’s rapid descending pentatonic cascade (15p12 → 14p12 → 14.4) razor clean.",
+            "Ramp up to 106 BPM and ring out Bar 4’s high E root (`12.1{v}`) with confident vibrato."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Cramming fingers clumsily in the narrow 12–15 fret space and choking adjacent strings.",
+              "fix": "Angle your fingertips slightly steeper and use your ring finger + pinky cleanly without flattening."
+            },
+            {
+              "mistake": "Over-bending high-E fret 15 sharp because high frets require slightly less push distance.",
+              "fix": "Check against fret 17 (high A) by ear so every bend stops right on the sweet spot."
+            }
+          ],
+          "checklist": [
+            "Comfortable, clean navigation inside the narrow 12–15 fret zone",
+            "Accurate full-step bends on 14.3, 15.2, and 15.1 without going sharp",
+            "Singing high-E resolution (`12.1{v}`) locked to the backing at 106 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "12th-position E minor pentatonic bend phrases over E5 and G5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Fast descending legato cascade launching into twin high-E 15th-fret bends."
+            }
+          ],
+          "fileName": "ch02-02-twelfth-fret-upper-octave.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch02-02-twelfth-fret-upper-octave.gp",
+          "fileSize": 4044
+        },
+        {
+          "id": "ch02-03-diagonal-extended-pentatonic",
+          "order": 3,
+          "title": "Diagonal Extended Pentatonic Run (Frets 3 → 12)",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Extended Pentatonic",
+            "Slides",
+            "Position Shifts"
+          ],
+          "focus": "Glide smoothly across three connected A minor pentatonic positions from fret 3 to fret 12 using seamless ring-finger position slides.",
+          "tips": [
+            "Memorize the three octave-identical mini-blocks: Low (3–5/3–5–7), Middle (5–7/5–7–9), High (8–10/8–10–12).",
+            "Practice the upward journey (Bars 1–2) slowly at 72 BPM until every slide lands smoothly on pitch."
+          ],
+          "summary": "Glide smoothly across three connected A minor pentatonic positions from fret 3 to fret 12 using seamless ring-finger position slides.",
+          "theoryExplanation": "Instead of staying trapped inside vertical box patterns, the \"diagonal extended pentatonic\" links three adjacent shapes using repeating 2-note + slide pairs (strings 6–5 frets 3–5–7, strings 4–3 frets 5–7–9, strings 2–1 frets 8–10–12). It covers nearly three octaves of neck territory effortlessly.",
+          "mechanics": {
+            "frettingHand": "Use your ring finger to execute every upward shift slide (`5.5{sl} 7.5`, `7.3{sl} 9.3`, `10.1{sl} 12.1`) so your index finger drops automatically onto the next string’s lower fret.",
+            "pickingHand": "Keep steady alternate picking moving smoothly across the strings; let the slide carry the second note naturally without double-picking it."
+          },
+          "practiceSteps": [
+            "Memorize the three octave-identical mini-blocks: Low (3–5/3–5–7), Middle (5–7/5–7–9), High (8–10/8–10–12).",
+            "Practice the upward journey (Bars 1–2) slowly at 72 BPM until every slide lands smoothly on pitch.",
+            "Reverse the exact map on Bars 3–4 using downward slides (`12→10`, `9→7`, `7→5`) to return cleanly to the A root at 5.6.",
+            "Ramp up to 108 BPM for a sweeping, liquid neck-spanning run."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Pausing awkwardly after every slide to search for the next string’s fret.",
+              "fix": "Notice the geometric pattern: after sliding up two frets on string 5 or 3, your index finger always lands two frets lower on the next string."
+            },
+            {
+              "mistake": "Forgetting the B-string tuning shift (jumping to fret 8 instead of fret 7 on string 2).",
+              "fix": "Anchor the visual landmark: G-string slides 7→9, then B-string shifts up one fret to 8→10."
+            }
+          ],
+          "checklist": [
+            "Seamless ring-finger slides connect frets 3 → 5 → 7 → 9 → 10 → 12 with zero hesitation",
+            "Clean B-string fret-8 adjustment both ascending and descending",
+            "Smooth round-trip ascent and descent across all 4 bars at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Diagonal ascent from low G (3.6) all the way to screaming high E (12.1)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Reverse diagonal glide returning smoothly to low A root (5.6)."
+            }
+          ],
+          "fileName": "ch02-03-diagonal-extended-pentatonic.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch02-03-diagonal-extended-pentatonic.gp",
+          "fileSize": 4069
+        },
+        {
+          "id": "ch02-04-alternate-picking-16th-drill",
+          "order": 4,
+          "title": "Strict Alternate-Picking 16th-Note Speed Drill",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "16th Notes",
+            "Alternate Picking",
+            "Speed Drill"
+          ],
+          "focus": "Lock left-hand fretting and right-hand down-up alternate picking together at four notes per beat to build effortless heavy metal lead speed.",
+          "tips": [
+            "Start at 72 BPM and count \"1-e-&-a, 2-e-&-a, 3-e-&-a, 4-e-&-a\" with strict down-up-down-up picking on every group of four.",
+            "Loop Bar 1 until the G→B and B→E string crossings feel totally smooth and tension-free."
+          ],
+          "summary": "Lock left-hand fretting and right-hand down-up alternate picking together at four notes per beat to build effortless heavy metal lead speed.",
+          "theoryExplanation": "True guitar speed comes from synchronization and minimum motion, never brute force. Repeating crisp 4-note 16th-note chunks (\"1-e-&-a\") across adjacent pentatonic strings trains your picking wrist to cross strings cleanly while your left hand stays completely relaxed.",
+          "mechanics": {
+            "frettingHand": "Keep all fingertips hovering within 3 millimeters of the strings; lift fingers just enough to clear the fret rather than flailing outward.",
+            "pickingHand": "Angle your pick edge slightly (~20 degrees) so it slices cleanly across the string with tiny wrist rotations—never stiff elbow jerking. Accent beat 1, 2, 3, and 4 subtly to stay locked to the pulse."
+          },
+          "practiceSteps": [
+            "Start at 72 BPM and count \"1-e-&-a, 2-e-&-a, 3-e-&-a, 4-e-&-a\" with strict down-up-down-up picking on every group of four.",
+            "Loop Bar 1 until the G→B and B→E string crossings feel totally smooth and tension-free.",
+            "In Bar 2, reverse the exact pattern descending so both upstroke and downstroke string crossings get equal workout.",
+            "Use Progressive Speed Training (+4 BPM increments from 72 → 112 BPM); drop back 5 BPM immediately if tension creeps into your shoulder or forearm."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Tensing the picking forearm and switching to frantic elbow tremolo above 95 BPM.",
+              "fix": "Pause, shake out your wrist, shrink your pick movement to 2–3 mm, and let relaxed wrist pivot drive the motion."
+            },
+            {
+              "mistake": "Left hand arriving slightly ahead of or behind the right hand, producing muffled \"clacks\".",
+              "fix": "Practice at 75% speed exaggerating crisp synchronization on the first note of every four-note beat."
+            }
+          ],
+          "checklist": [
+            "Strict D-U-D-U alternate picking maintained on every 16th-note group without breaking pattern",
+            "Left and right hands remain completely synchronized and tension-free",
+            "Four clean consecutive passes achieved at 112 BPM (448 notes/min)"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Ascending 4-note 16th-note loops climbing G/B then B/E string pairs."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Descending 4-note 16th-note loops exercising reverse string crossings."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Continuous multi-string 16th-note climb and descent resolving cleanly to low A."
+            }
+          ],
+          "fileName": "ch02-04-alternate-picking-16th-drill.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch02-04-alternate-picking-16th-drill.gp",
+          "fileSize": 4563
+        },
+        {
+          "id": "ch02-05-ch02-solo-study",
+          "order": 5,
+          "title": "Chapter 2 Solo Study: High Voltage Ascent",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 3,
+          "techniques": [
+            "Upper Octave",
+            "Extended Pentatonic",
+            "16th Notes",
+            "Solo Etude"
+          ],
+          "focus": "Launch diagonally from fret 7 into the 12th-fret E minor octave, unleash 16th-note alternate-picking bursts, and finish on a blazing 17th-fret high E.",
+          "tips": [
+            "Loop Bars 1–2 at 78 BPM to nail the diagonal journey from fret 7 into the 12th-fret E minor box.",
+            "Isolate Bar 3 and Bar 7 at 80 BPM to master the instant switch from 16th-note bursts directly into screaming 15th-fret bends."
+          ],
+          "summary": "Launch diagonally from fret 7 into the 12th-fret E minor octave, unleash 16th-note alternate-picking bursts, and finish on a blazing 17th-fret high E.",
+          "theoryExplanation": "Over a classic thrash-tinged E5 → D5 → C5 → B5 progression, this solo puts every Chapter 2 skill to work in real time: diagonal position climbing (Bars 1–2), 16th-note speed bursts exploding into high-E full-step bends (Bars 3, 5, 7), pull-off cooldowns (Bar 4), and a glorious 17th-fret B-string E-root finale (Bar 8).",
+          "mechanics": {
+            "frettingHand": "Glide effortlessly from 7th position up to 12th position across Bars 1–2 via the 9→10 and 12→14 slides, then keep your fingertips compact for high-speed 16th runs.",
+            "pickingHand": "Shift gears cleanly between eighth-note melodic phrasing and tight, minimal-motion 16th-note alternate picking without losing beat 1."
+          },
+          "practiceSteps": [
+            "Loop Bars 1–2 at 78 BPM to nail the diagonal journey from fret 7 into the 12th-fret E minor box.",
+            "Isolate Bar 3 and Bar 7 at 80 BPM to master the instant switch from 16th-note bursts directly into screaming 15th-fret bends.",
+            "Practice the final leap from 12.1 to the singing E root at 17.2 in Bar 8 so it lands dead on beat 3.",
+            "Ramp all 8 bars cleanly from 78 BPM up to 112 BPM with full band backing."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing the eighth-note passages right after finishing a fast 16th-note flurry.",
+              "fix": "Anchor your internal beat on the bass/rhythm quarter-note pulse whenever switching back from 16ths to 8ths."
+            },
+            {
+              "mistake": "Snagging on the 12-note 16th-note burst in Bar 7.",
+              "fix": "Chunk Bar 7 mentally into three 4-note beats (`12-14-12-15 | 12-15-12-15 | 12-14-12-14`) before exploding into the beat-4 bend."
+            }
+          ],
+          "checklist": [
+            "Smooth diagonal climb from fret 7 into 12th-fret upper octave",
+            "Clean, synchronized 16th-note speed bursts in Bars 3, 5, and 7",
+            "In-tune high-register bends and commanding 17th-fret E vibrato finale at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Diagonal ascent into 12th-fret E minor position ending on a G-14 bend."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "First 16th-note speed burst into E-15 bend, answered by pull-offs to 14.4."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Ascending 16th flurry into B-15 bend-and-release and crisp rest."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Three-beat 16th-note climax into twin E-15 bends resolving high on 17.2 E."
+            }
+          ],
+          "fileName": "ch02-05-ch02-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch02-05-ch02-solo-study.gp",
+          "fileSize": 6992
+        }
+      ]
+    },
+    {
+      "id": "ch03",
+      "number": 3,
+      "title": "Chapter 3 — Blues Scale & Expressive Phrasing",
+      "summary": "Unleash the minor blues b5 blue note, half-step bends, chord-tone triad targeting, pre-bends and vocal releases, quarter-note triplets, call-and-response motifs, and the Chapter 3 solo study.",
+      "overview": "Chapter 3 elevates your phrasing from mechanical scale patterns into raw, vocal heavy-blues metal expression. You will add the gritty flat-5 blue note to Box 1, control tense 1-fret half-step bends, land purposefully on chord tones over changing harmony, execute haunting pre-bend releases, float across the beat with quarter-note triplets, and unite every expressive tool in a soulful Chapter 3 solo study.",
+      "keyConcepts": [
+        "Weave the minor blues b5 passing tone (5th-string fret 6, 3rd-string fret 8 in A minor) smoothly between the 4th and 5th degrees.",
+        "Master 1-fret half-step bends and pre-bent downward vocal releases for blues-metal grit.",
+        "Target underlying chord tones (triad roots, 3rds, and 5ths) so your solos sound deeply connected to the rhythm chords.",
+        "Break rhythmic predictability with spacious quarter-note triplets and call-and-response motif phrasing."
+      ],
+      "exercises": [
+        {
+          "id": "ch03-01-minor-blues-scale-box1",
+          "order": 1,
+          "title": "A Minor Blues Scale (Box 1 + b5 Blue Note)",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Blues Scale",
+            "b5 Passing Tone",
+            "Alternate Picking"
+          ],
+          "focus": "Integrate the gritty flat-5 blue note (Eb at 5th-string fret 6 and 3rd-string fret 8) seamlessly into Box-1 A minor pentatonic.",
+          "tips": [
+            "Play Bars 1–3 slowly at 70 BPM, listening specifically for the tension-and-release shimmer every time you pass through fret 6 (string 5) or fret 8 (string 3).",
+            "Drill the descending blue-note lick in Bar 3 (`8.3 → 7.3 → 5.3`) with pinky–ring–index until it feels silky."
+          ],
+          "summary": "Integrate the gritty flat-5 blue note (Eb at 5th-string fret 6 and 3rd-string fret 8) seamlessly into Box-1 A minor pentatonic.",
+          "theoryExplanation": "Inserting the flat-5 (Eb) between D and E transforms pentatonic into the 6-note minor blues scale (A–C–D–Eb–E–G). Treat that chromatic note as a spicy passing tone—sliding or stepping smoothly through 5–6–7 on string 5 and 7–8–5 across strings 3–2 creates instant blues-metal attitude.",
+          "mechanics": {
+            "frettingHand": "Use middle finger for the low b5 (5th string fret 6) and pinky for the upper b5 (3rd string fret 8) so your hand never shifts out of 5th position.",
+            "pickingHand": "Keep strict alternate picking smooth across the 3-note chromatic groups (`5–6–7` on string 5 and `5–7–8` on string 3)."
+          },
+          "practiceSteps": [
+            "Play Bars 1–3 slowly at 70 BPM, listening specifically for the tension-and-release shimmer every time you pass through fret 6 (string 5) or fret 8 (string 3).",
+            "Drill the descending blue-note lick in Bar 3 (`8.3 → 7.3 → 5.3`) with pinky–ring–index until it feels silky.",
+            "Keep Bar 4’s final A root vibrato warm and followed by a crisp silent half-note rest.",
+            "Ramp smoothly from 70 BPM up to 100 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Sliding the ring finger back and forth across 6–7 or 7–8 instead of assigning middle and pinky.",
+              "fix": "Assign middle = 6.5 and pinky = 8.3 to keep all four fingers balanced on frets 5–6–7–8."
+            },
+            {
+              "mistake": "Parking awkwardly on the b5 note without resolving it, making the phrase sound accidentally out of tune.",
+              "fix": "Use the b5 mainly as a moving bridge between the 4th (D) and 5th (E), or bend it subtly into resolution."
+            }
+          ],
+          "checklist": [
+            "Both b5 positions (6.5 with middle, 8.3 with pinky) integrate smoothly without shifting position",
+            "Clean strict alternate picking across every 3-note chromatic string group",
+            "Confident, fluid ascent and descent at 100 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Ascending A minor blues scale passing through both b5 blue notes (6.5 and 8.3)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending blues cascade resolving squarely onto the low A root (5.6)."
+            }
+          ],
+          "fileName": "ch03-01-minor-blues-scale-box1.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-01-minor-blues-scale-box1.gp",
+          "fileSize": 3972
+        },
+        {
+          "id": "ch03-02-half-step-bends",
+          "order": 2,
+          "title": "Expressive 1-Fret Half-Step Blues Bends",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 94,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Half-Step Bend",
+            "Blues Scale",
+            "Vibrato"
+          ],
+          "focus": "Master subtle 1-fret half-step bends—bending the 4th into the b5 blue note (7→8) and resolving the b5 up into the 5th (8→9).",
+          "tips": [
+            "Play fret 8 on the G string first, then bend fret 7 up gently until the pitch matches fret 8 exactly—notice how much smaller the movement is than a full step!",
+            "In Bar 2, bend the b5 (fret 8) up a half step to fret 9 (E) and answer cleanly on B-5 and G-7."
+          ],
+          "summary": "Master subtle 1-fret half-step bends—bending the 4th into the b5 blue note (7→8) and resolving the b5 up into the 5th (8→9).",
+          "theoryExplanation": "While full-step bends shout with dramatic energy, half-step (1-fret) bends whisper with dark, brooding tension. Bending G-string fret 7 up just a half step lands right on the haunting b5 blue note (Eb), while bending fret 8 up a half step resolves that blue note into a singing E (5th).",
+          "mechanics": {
+            "frettingHand": "Use the same multi-finger wrist leverage as a full-step bend, but apply half the rotation distance—listen closely with your ear so you stop cleanly one fret higher instead of overshooting.",
+            "pickingHand": "Keep your pick attack supple and vocal so subtle half-step inflections sing naturally."
+          },
+          "practiceSteps": [
+            "Play fret 8 on the G string first, then bend fret 7 up gently until the pitch matches fret 8 exactly—notice how much smaller the movement is than a full step!",
+            "In Bar 2, bend the b5 (fret 8) up a half step to fret 9 (E) and answer cleanly on B-5 and G-7.",
+            "In Bar 3, contrast a delicate half-step bend on B-7 (F#→G) right next to a bold full-step bend on B-8 (G→A)!",
+            "Ramp up to 94 BPM focusing on surgical pitch control between 1-fret and 2-fret bends."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Muscle memory pushes half-step bends too far up toward a full step.",
+              "fix": "Compare half-step and full-step bends back-to-back (as in Bar 3) so your wrist learns both distinct stop points."
+            },
+            {
+              "mistake": "Tensing up and making small bends sound stiff.",
+              "fix": "Relax your grip and treat the 1-fret bend like a gentle vocal sigh."
+            }
+          ],
+          "checklist": [
+            "G-7 half-step bend lands accurately on the b5 blue note (fret 8 pitch)",
+            "Clear pitch distinction between Bar 3’s half-step (7.2) and full-step (8.2) bends",
+            "Smooth, soulful phrasing across all 4 bars at 94 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "G-7 bent a half step into the eerie b5 blue note and released."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "b5 (fret 8) bent a half step up to the pure 5th (E)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Direct contrast of half-step vs full-step bends on the B string, closing with a vocal blue-note sigh."
+            }
+          ],
+          "fileName": "ch03-02-half-step-bends.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-02-half-step-bends.gp",
+          "fileSize": 3985
+        },
+        {
+          "id": "ch03-03-triad-target-notes",
+          "order": 3,
+          "title": "Targeting Triad Chord Tones Over Changes",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 98,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Target Notes",
+            "Chord Tones",
+            "Vibrato"
+          ],
+          "focus": "Make your solos sing with harmonic intention by landing long vibrato notes on exact chord tones over Am (C), F (F), G (D), and Am (A).",
+          "tips": [
+            "Play each backing chord and its target lead note slowly at 70 BPM: Bar 1 Am → C (5.2), Bar 2 F → F (6.2), Bar 3 G → D (7.3), Bar 4 Am → A (5.1).",
+            "Listen to how magically B-string fret 6 (F) glows against the F5 chord in Bar 2—even though F is outside A minor pentatonic!"
+          ],
+          "summary": "Make your solos sing with harmonic intention by landing long vibrato notes on exact chord tones over Am (C), F (F), G (D), and Am (A).",
+          "theoryExplanation": "Every chord in a progression contains three core triad notes (root, 3rd, 5th). When you end a pentatonic lick on a note belonging to the current chord—C (5.2) over Am, F (6.2) over F, D (7.3) over G, and A (5.1) over Am—your solo suddenly sounds composed and pro rather than random scale noodling.",
+          "mechanics": {
+            "frettingHand": "Notice the outside-pentatonic gem in Bar 2: landing your middle finger on B-string fret 6 (F) right over the F5 chord creates an unforgettable melodic lift!",
+            "pickingHand": "Give every beat-3 target note slightly warmer, deeper pick weight so the harmonic arrival blooms clearly."
+          },
+          "practiceSteps": [
+            "Play each backing chord and its target lead note slowly at 70 BPM: Bar 1 Am → C (5.2), Bar 2 F → F (6.2), Bar 3 G → D (7.3), Bar 4 Am → A (5.1).",
+            "Listen to how magically B-string fret 6 (F) glows against the F5 chord in Bar 2—even though F is outside A minor pentatonic!",
+            "Connect the eighth-note lead-in phrases smoothly into each half-note vibrato target.",
+            "Ramp up to 98 BPM and hear how your lead line outlines the entire chord progression even if you solo it alone."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing B-string fret 5 (E) instead of fret 6 (F) in Bar 2 out of pure pentatonic habit.",
+              "fix": "Visualize the F chord change approaching in Bar 2 and deliberately drop your middle finger onto 6.2."
+            },
+            {
+              "mistake": "Giving every note equal flat volume so the target resolution doesn’t stand out.",
+              "fix": "Play the four eighth-note setup notes slightly lighter, then lean expressively into the beat-3 chord-tone target."
+            }
+          ],
+          "checklist": [
+            "All four harmonic target notes (5.2 over Am, 6.2 over F, 7.3 over G, 5.1 over Am) bloom with clear vibrato",
+            "Middle finger lands cleanly on 6.2 (F) over the Bar 2 F5 change",
+            "Smooth dynamic phrasing leading into every chord resolution at 98 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1 (Am)",
+              "note": "Pentatonic climb landing on the minor 3rd C (5.2)."
+            },
+            {
+              "bars": "Bar 2 (F)",
+              "note": "Targeted melodic step onto root F (6.2) right on the F5 chord."
+            },
+            {
+              "bars": "Bars 3–4 (G → Am)",
+              "note": "Target 5th D (7.3) over G5, resolving triumphantly onto high root A (5.1)."
+            }
+          ],
+          "fileName": "ch03-03-triad-target-notes.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-03-triad-target-notes.gp",
+          "fileSize": 3849
+        },
+        {
+          "id": "ch03-04-pre-bends-releases-slides",
+          "order": 4,
+          "title": "Vocal Pre-Bends, Slow Releases & Blue-Note Slides",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 92,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Pre-Bend",
+            "Bend Release",
+            "Slides"
+          ],
+          "focus": "Pre-bend silently up to target pitch before picking, then release smoothly downward for crying vocal drama.",
+          "tips": [
+            "Practice the silent pre-bend accuracy first at 64 BPM: bend G-7 silently, pick it, and verify it matches fret 9 immediately on attack!",
+            "Release smoothly over beat 1 so the pitch glides downward into `5.3 → 7.4`."
+          ],
+          "summary": "Pre-bend silently up to target pitch before picking, then release smoothly downward for crying vocal drama.",
+          "theoryExplanation": "A pre-bend flips the normal bend on its head: you silently push the string up a full step BEFORE striking it with your pick, then slowly relax the bend back to its resting fret. That downward weeping pitch curve is one of the most emotive lead devices in rock and heavy metal ballads.",
+          "mechanics": {
+            "frettingHand": "Push G-string fret 7, B-string fret 8, or high-E fret 8 silently to full-step tension using three stacked fingers, pick cleanly at the peak, and control the descent smoothly without letting the string snap loose.",
+            "pickingHand": "Keep the string dead silent while pre-bending by lightly touching it with the pick until the exact instant you strike beat 1."
+          },
+          "practiceSteps": [
+            "Practice the silent pre-bend accuracy first at 64 BPM: bend G-7 silently, pick it, and verify it matches fret 9 immediately on attack!",
+            "Release smoothly over beat 1 so the pitch glides downward into `5.3 → 7.4`.",
+            "In Bar 3, glide smoothly through the blue note slide (`7→8→7`) with zero pick stutter.",
+            "Finish strong on Bar 4’s high-E pre-bend release resolving to a singing B-10 A root at 92 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Accidentally sounding the string while bending it up, ruining the surprise of the pre-bend.",
+              "fix": "Rest your right palm/pick gently on the string while pushing it silently into position, then lift and strike cleanly."
+            },
+            {
+              "mistake": "Under-estimating the silent bend height because you cannot hear it rising.",
+              "fix": "Trust your three-finger wrist rotation muscle memory from Chapter 1 and verify with a quick pitch check against fret 9/10."
+            }
+          ],
+          "checklist": [
+            "Pre-bends on 7.3, 8.2, and 8.1 start silently and strike cleanly right on target pitch",
+            "Downward releases glide smoothly like a human voice without snapping back",
+            "Expressive phrasing across all 4 bars at 92 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Silent full-step pre-bends on G-7 and B-8 released smoothly into Box-1 resolutions."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Fluid melodic slide phrase brushing through the b5 blue note (8.3)."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Dramatic high-E pre-bend release gliding home to the 10th-fret A root."
+            }
+          ],
+          "fileName": "ch03-04-pre-bends-releases-slides.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-04-pre-bends-releases-slides.gp",
+          "fileSize": 3930
+        },
+        {
+          "id": "ch03-05-quarter-triplets-call-response",
+          "order": 5,
+          "title": "Quarter-Note Triplets & Call-and-Response Phrasing",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Quarter-Note Triplets",
+            "Call & Response",
+            "Blues Phrasing"
+          ],
+          "focus": "Float majestically across the beat with 3-against-2 quarter-note triplets and build conversational call-and-response solo motifs.",
+          "tips": [
+            "Clap the 3-against-2 rhythm slowly at 68 BPM while counting two sets of eighth-note triplets: hit on **1**, **let** (of 1), and **trip** (of 2).",
+            "Practice Bar 1 (\"Call\"): float through the quarter-note triplet (`7.3 bend → 5.2 → 8.2`) into high A vibrato (`5.1`) and a beat-4 rest."
+          ],
+          "summary": "Float majestically across the beat with 3-against-2 quarter-note triplets and build conversational call-and-response solo motifs.",
+          "theoryExplanation": "A quarter-note triplet squeezes three evenly spaced notes across two full beats (\"1 - trip - let\" spanning beats 1 and 2). That wide, floating polyrhythm momentarily suspends gravity over the steady 4/4 rock pulse—a signature phrasing trick of classic blues-metal soloists.",
+          "mechanics": {
+            "frettingHand": "Because quarter-note triplets move at a relaxed pace, pour extra vibrato and bend expression into every single note rather than rushing.",
+            "pickingHand": "Feel the underlying eighth-note triplet grid (`1-trip-let 2-trip-let`) and strike every second subdivision: **1** - trip - **let** - 2 - **trip** - let."
+          },
+          "practiceSteps": [
+            "Clap the 3-against-2 rhythm slowly at 68 BPM while counting two sets of eighth-note triplets: hit on **1**, **let** (of 1), and **trip** (of 2).",
+            "Practice Bar 1 (\"Call\"): float through the quarter-note triplet (`7.3 bend → 5.2 → 8.2`) into high A vibrato (`5.1`) and a beat-4 rest.",
+            "Practice Bar 2 (\"Response\"): answer warmly on the \"&\" of beat 1 resolving down to the A root (`7.4`).",
+            "In Bar 3, ride back-to-back quarter-note triplets across the entire measure before resolving smoothly in Bar 4 at 96 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing quarter-note triplets like dotted-eighth + dotted-eighth + eighth (uneven galloping instead of 3 equal steps).",
+              "fix": "Count the hidden eighth-note triplet grid (\"1-ta-la 2-ta-la\") and accent every other syllable so all three hits space equally."
+            },
+            {
+              "mistake": "Losing beat 3 after finishing the first quarter-note triplet.",
+              "fix": "Tap your foot firmly on beat 1 and beat 3—your 3-note phrase always finishes just before beat 3 lands."
+            }
+          ],
+          "checklist": [
+            "Quarter-note triplets space all 3 notes evenly across 2 full beats",
+            "Clear conversational balance between Bar 1 (Call) and Bar 2 (Response)",
+            "Bar 3 continuous back-to-back quarter-note triplets resolve cleanly on Bar 4 beat 1 at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1 (Call)",
+              "note": "Floating quarter-note triplet motif over beats 1–2 resolving to high A + rest."
+            },
+            {
+              "bars": "Bar 2 (Response)",
+              "note": "Relaxed upbeat eighth-note answer settling down onto 4th-string A."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Double quarter-note triplet cascade gliding into a bluesy half-step bend finale."
+            }
+          ],
+          "fileName": "ch03-05-quarter-triplets-call-response.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-05-quarter-triplets-call-response.gp",
+          "fileSize": 3946
+        },
+        {
+          "id": "ch03-06-ch03-solo-study",
+          "order": 6,
+          "title": "Chapter 3 Solo Study: Blue Steel Lament",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 98,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 3,
+          "techniques": [
+            "Blues Scale",
+            "Half-Step Bend",
+            "Pre-Bend",
+            "Quarter-Note Triplets",
+            "Solo Etude"
+          ],
+          "focus": "Weave b5 blue notes, half-step bends, pre-bend releases, triad chord-tone targets, and floating quarter-note triplets into a soulful 8-bar blues-metal solo.",
+          "tips": [
+            "Learn Bars 1–4 at 72 BPM focusing on the chord-tone landing notes (5.2 over Am, 6.2 over F, 7.3 over G, 7.4 over Am).",
+            "Isolate Bar 6 to nail the smooth half-step (7.2) → full-step (8.2) bend climb over the F5 harmony."
+          ],
+          "summary": "Weave b5 blue notes, half-step bends, pre-bend releases, triad chord-tone targets, and floating quarter-note triplets into a soulful 8-bar blues-metal solo.",
+          "theoryExplanation": "Every bar of this slow-burning Am → F → G → Am ballad solo tells an emotional story. Notice how Bar 1 lands on Am’s minor 3rd (C, 5.2), Bar 2 opens with a weeping pre-bend release before hitting F’s root (6.2), Bar 3 snakes through the b5 blue note (8.3) to G’s 5th (D, 7.3), and Bar 7 surges with back-to-back quarter-note triplets before resolving triumphantly to high A (5.1).",
+          "mechanics": {
+            "frettingHand": "Treat every bend—half-step (`7.3`, `7.2`), full-step (`8.2`, `8.1`), and silent pre-bend (`7.3`, `8.2`)—with vocal intention and rock-steady pitch accuracy.",
+            "pickingHand": "Play with rich dynamic shading: whisper softly on pre-bend releases and dig deep into Bar 7’s soaring quarter-note triplet climax."
+          },
+          "practiceSteps": [
+            "Learn Bars 1–4 at 72 BPM focusing on the chord-tone landing notes (5.2 over Am, 6.2 over F, 7.3 over G, 7.4 over Am).",
+            "Isolate Bar 6 to nail the smooth half-step (7.2) → full-step (8.2) bend climb over the F5 harmony.",
+            "Practice Bar 7’s full-measure quarter-note triplet cascade (`8.1 bend → 5.1 → 8.2 | 7.3 → 8.3 → 5.3`) so it glides effortlessly into Bar 8.",
+            "Bring the full 8-bar solo up to 98 BPM and pour real feeling into every vibrato tail."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing through slow-tempo blues phrasing because the BPM feels comfortable.",
+              "fix": "Lean slightly back into the pocket—slower solos demand even greater timing poise and pitch precision."
+            },
+            {
+              "mistake": "Mixing up the pre-bend release in Bar 5 with a standard upward bend.",
+              "fix": "Pre-bend B-string fret 8 silently during Bar 4’s beat-4 rest so you hit the weeping downward release right on Bar 5 beat 1."
+            }
+          ],
+          "checklist": [
+            "All chord-tone targets (C, F, D, A) ring with expressive, controlled vibrato",
+            "Silent pre-bend releases (Bars 2 and 5) and half/full bends all hit exact pitch",
+            "Quarter-note triplets (Bars 4 and 7) float smoothly across the 98 BPM groove"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Half-step blue bend into C target, followed by silent pre-bend release into F target (6.2)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "b5 blue-note swirl resolving to D (7.3) and floating quarter-note triplet turnaround."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "B-8 pre-bend release and climbing half-step → full-step tension over F5."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Double quarter-note triplet climax resolving with blues inflection onto high A (5.1)."
+            }
+          ],
+          "fileName": "ch03-06-ch03-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch03-06-ch03-solo-study.gp",
+          "fileSize": 5094
+        }
+      ]
+    },
+    {
+      "id": "ch04",
+      "number": 4,
+      "title": "Chapter 4 — 5th-String Roots & Natural Minor",
+      "summary": "Map 5th-string roots and their movable pentatonic box, hear pentatonic scale degrees, unlock the full 7-note Natural Minor (Aeolian) scale, drill 3-note-per-string speed, and play the Chapter 4 solo study.",
+      "overview": "Chapter 4 doubles your fretboard fluency and elevates your melody writing from five notes to seven. First you will unlock 5th-string-root minor pentatonic shapes (making keys like D minor and C minor feel effortless right in the middle of the neck), train your ear to recognize scale degrees 1–b3–4–5–b7, and then add the dramatic 2nd and flat-6th degrees to master the full Natural Minor (Aeolian) scale—the quintessential sound of epic heavy metal soloing.",
+      "keyConcepts": [
+        "Locate 5th-string roots (C=3, D=5, E=7, F=8, G=10) and play the movable 5th-string-root minor pentatonic box.",
+        "Hear the distinct emotional character of every pentatonic scale degree (1=home, b3=minor cry, 4=tension, 5=power, b7=attitude).",
+        "Add the expressive 2nd and haunting b6th degrees to unlock the 7-note Natural Minor (Aeolian) scale.",
+        "Build smooth 3-note-per-string alternate-picking and legato speed across Aeolian positions."
+      ],
+      "exercises": [
+        {
+          "id": "ch04-01-fifth-string-pentatonic-shape",
+          "order": 1,
+          "title": "5th-String-Root Minor Pentatonic Shape (D Minor)",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "5th-String Root",
+            "Minor Pentatonic",
+            "Fretboard Mapping"
+          ],
+          "focus": "Master the essential 5th-string-root minor pentatonic pattern in D minor (fret 5) with its signature B-string fret-6 adjustment.",
+          "tips": [
+            "Locate both D roots inside this shape before playing: 5th string fret 5 (`5.5`) and 3rd string fret 7 (`7.3`).",
+            "Drill the G-to-B string transition (`5.3 → 7.3 → 6.2 → 8.2`) slowly at 70 BPM so your middle finger hits fret 6 automatically."
+          ],
+          "summary": "Master the essential 5th-string-root minor pentatonic pattern in D minor (fret 5) with its signature B-string fret-6 adjustment.",
+          "theoryExplanation": "Whenever a song is in C minor (5th string fret 3), D minor (fret 5), or E minor (fret 7), playing from the 5th-string root avoids jumping awkwardly to extreme ends of the neck. Notice how strings 5–4–3 mirror Box 1 (`5–8, 5–7, 5–7`), while string 2 shifts up one fret (`6–8`) to compensate for the guitar’s G-to-B major-third tuning.",
+          "mechanics": {
+            "frettingHand": "Assign index to fret 5, middle finger cleanly to B-string fret 6 (F, the minor 3rd!), ring to fret 7, and pinky to fret 8—zero hand shifting needed.",
+            "pickingHand": "Keep strict alternate picking crisp and balanced across all five strings, resting your palm lightly over the unused low E string."
+          },
+          "practiceSteps": [
+            "Locate both D roots inside this shape before playing: 5th string fret 5 (`5.5`) and 3rd string fret 7 (`7.3`).",
+            "Drill the G-to-B string transition (`5.3 → 7.3 → 6.2 → 8.2`) slowly at 70 BPM so your middle finger hits fret 6 automatically.",
+            "Practice the melodic phrase in Bars 3–4 resolving directly onto the middle D root (`7.3{v}`).",
+            "Ramp smoothly from 70 BPM to 100 BPM—then try transposing the identical shape down 2 frets to C minor (fret 3) or up 2 frets to E minor (fret 7)!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing 5.2 instead of 6.2 on the B string out of 6th-string Box-1 habit.",
+              "fix": "Remember: on the 5th-string minor shape, the B string uses middle (fret 6) and pinky (fret 8), never fret 5."
+            },
+            {
+              "mistake": "Letting the low open E string rumble while playing in D minor.",
+              "fix": "Lightly touch string 6 with the tip of your index finger or right palm edge to keep it dead quiet."
+            }
+          ],
+          "checklist": [
+            "Both D roots (5.5 and 7.3) identified immediately without hesitation",
+            "Middle finger hits B-string fret 6 (6.2) cleanly both ascending and descending",
+            "Clean alternate-picking flow across all 4 bars at 100 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Full 5th-string-root D minor pentatonic ascent and upper descent."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Low D root anchor followed by a singing phrase landing on the 3rd-string D octave (7.3)."
+            }
+          ],
+          "fileName": "ch04-01-fifth-string-pentatonic-shape.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch04-01-fifth-string-pentatonic-shape.gp",
+          "fileSize": 3963
+        },
+        {
+          "id": "ch04-02-pentatonic-scale-degrees",
+          "order": 2,
+          "title": "Hearing & Phrasing Core Scale Degrees (1–b3–4–5–b7)",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 98,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Scale Degrees",
+            "5th-String Root",
+            "Full-Step Bend"
+          ],
+          "focus": "Explore how each degree in D minor pentatonic—root (D), minor 3rd (F), 4th (G), 5th (A), and b7 (C)—carries a distinct melodic voice.",
+          "tips": [
+            "Play slowly at 68 BPM while naming each degree aloud on long notes: Bar 1 = Root (7.3) → b3 (6.2), Bar 2 = 4→5 bend (8.2), Bar 3 = b7→1 bend (8.1) → 5 (5.1).",
+            "Listen to how b3 (`6.2`, F) blossoms warmly against the F5 chord entering in Bar 2."
+          ],
+          "summary": "Explore how each degree in D minor pentatonic—root (D), minor 3rd (F), 4th (G), 5th (A), and b7 (C)—carries a distinct melodic voice.",
+          "theoryExplanation": "Great soloists don’t just see fret numbers—they hear scale degrees. In D minor pentatonic, landing on 1 (D, `7.3`) feels completely resolved; leaning into b3 (F, `6.2`) brings soulful minor pathos; bending 4→5 (`8.2` G up to A) delivers classic rock power; and bending b7→1 (`8.1` C up to D) creates soaring finality.",
+          "mechanics": {
+            "frettingHand": "Feel the sweet resonance of each target fret (`7.3` = 1, `6.2` = b3, `8.2` = 4, `5.1` = 5, `8.1` = b7) and use three-finger support on both 8th-fret bends.",
+            "pickingHand": "Shape dynamics around the degrees—lean confidently into bent 4→5 and b7→1 peaks, then soften gently onto b3 and root resolutions."
+          },
+          "practiceSteps": [
+            "Play slowly at 68 BPM while naming each degree aloud on long notes: Bar 1 = Root (7.3) → b3 (6.2), Bar 2 = 4→5 bend (8.2), Bar 3 = b7→1 bend (8.1) → 5 (5.1).",
+            "Listen to how b3 (`6.2`, F) blossoms warmly against the F5 chord entering in Bar 2.",
+            "Verify intonation on both full-step bends (`8.2` G→A matching `5.1`, and `8.1` C→D matching `10.1`).",
+            "Ramp up to 98 BPM letting every scale degree speak like a vocal melody."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Treating all five notes as interchangeable filler without noticing which ones resolve versus create tension.",
+              "fix": "Pause on each sustained vibrato note and actively feel whether it wants to rest (1, b3, 5) or move (4, b7)."
+            },
+            {
+              "mistake": "Forgetting to brace your pinky/ring bend on 8.1 with index and middle fingers behind it.",
+              "fix": "Shift ring finger onto 8.1 (with index+middle assisting) for effortless full-step power."
+            }
+          ],
+          "checklist": [
+            "Can hear and identify degrees 1, b3, 4, 5, and b7 inside the 5th-string shape",
+            "Both 4→5 (`8.2`) and b7→1 (`8.1`) full-step bends lock cleanly onto pitch",
+            "Expressive melodic storytelling across all 4 bars at 98 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Root (1) moving cleanly to the expressive minor 3rd (b3, 6.2)."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "4th bent up to 5th (8.2→A) soaring over the F5 change."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "b7 bent to high root (8.1→D), settling via 5th and b3 back home to D (7.3)."
+            }
+          ],
+          "fileName": "ch04-02-pentatonic-scale-degrees.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch04-02-pentatonic-scale-degrees.gp",
+          "fileSize": 3918
+        },
+        {
+          "id": "ch04-03-natural-minor-aeolian-scale",
+          "order": 3,
+          "title": "A Natural Minor (Aeolian) 7-Note Scale",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 102,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Natural Minor",
+            "Aeolian Mode",
+            "Color Tones"
+          ],
+          "focus": "Expand minor pentatonic into the epic 7-note A Natural Minor scale (A–B–C–D–E–F–G) by adding the haunting 2nd (B) and b6th (F) degrees.",
+          "tips": [
+            "Ascend Bars 1–2 slowly at 70 BPM, listening carefully whenever you strike the two new color tones: B (`7.6`, `4.3`, `7.1`) and F (`8.5`, `6.2`).",
+            "Drill the G-string fret-4 stretch (`7.4 → 4.3 → 5.3 → 7.3`) so your index reaches back smoothly without pulling your thumb out of place."
+          ],
+          "summary": "Expand minor pentatonic into the epic 7-note A Natural Minor scale (A–B–C–D–E–F–G) by adding the haunting 2nd (B) and b6th (F) degrees.",
+          "theoryExplanation": "Adding just two notes—the major 2nd (B) and the minor 6th (F)—to A minor pentatonic unlocks the Natural Minor (Aeolian) scale, the backbone of Iron Maiden, Metallica, and melodic metal. Notice the half-step tension pairs B–C (`7–8`) and E–F (`7–8` on string 5, `5–6` on string 2): those semitone rubs give heavy metal its heroic, melancholic sweep.",
+          "mechanics": {
+            "frettingHand": "Keep index anchored around fret 5, reaching back briefly with index to fret 4 on the G string (`4.3`, B) before pivoting cleanly back to fret 5 on the B string (`5.2`, E).",
+            "pickingHand": "Maintain strict alternate picking cleanly through the mix of 3-note and 2-note strings."
+          },
+          "practiceSteps": [
+            "Ascend Bars 1–2 slowly at 70 BPM, listening carefully whenever you strike the two new color tones: B (`7.6`, `4.3`, `7.1`) and F (`8.5`, `6.2`).",
+            "Drill the G-string fret-4 stretch (`7.4 → 4.3 → 5.3 → 7.3`) so your index reaches back smoothly without pulling your thumb out of place.",
+            "Descend Bars 3–4 cleanly with strict alternate picking down to the low A root (`5.6`).",
+            "Ramp up from 70 BPM to 102 BPM with bell-like melodic clarity."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing B-string fret 7 instead of fret 6, accidentally turning Natural Minor into Dorian.",
+              "fix": "Lock in the signature Aeolian half-step on string 2: `5–6–8` (index–middle–pinky)."
+            },
+            {
+              "mistake": "Shifting your entire hand downward to reach G-string fret 4 (`4.3`), then scrambling back to fret 5.",
+              "fix": "Keep your palm anchored in 5th position and simply extend your index finger back one fret to grab `4.3`."
+            }
+          ],
+          "checklist": [
+            "Clean index extension to `4.3` (B) both ascending and descending without dislodging 5th position",
+            "Clear half-step color tones on `7–8` (B–C) and `5–6` (E–F)",
+            "Even, fluid 7-note Aeolian ascent and descent at 102 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Full 2-octave A Natural Minor ascent highlighting 2nd (B) and b6th (F) degrees."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Complete melodic Aeolian descent resolving smoothly onto low A (5.6)."
+            }
+          ],
+          "fileName": "ch04-03-natural-minor-aeolian-scale.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch04-03-natural-minor-aeolian-scale.gp",
+          "fileSize": 4047
+        },
+        {
+          "id": "ch04-04-natural-minor-speed-drill",
+          "order": 4,
+          "title": "3-Note-Per-String Natural Minor Speed Drill",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 114,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "3-Note-Per-String",
+            "Natural Minor",
+            "16th Notes",
+            "Speed Drill"
+          ],
+          "focus": "Unlock blistering modern metal fluidity with symmetrical 3-note-per-string A Natural Minor shapes using both alternate picking and legato.",
+          "tips": [
+            "Memorize the symmetrical pair groupings at 72 BPM: Strings 6–5 (`5-7-8`), Strings 4–3 (`5-7-9`), String 2 (`6-8-10`), String 1 (`7-8-10`).",
+            "Loop Bars 1–2 using strict alternate picking—notice how every string starts on an alternating downstroke then upstroke."
+          ],
+          "summary": "Unlock blistering modern metal fluidity with symmetrical 3-note-per-string A Natural Minor shapes using both alternate picking and legato.",
+          "theoryExplanation": "Arranging Natural Minor with exactly three notes on every string (`5-7-8 / 5-7-8 / 5-7-9 / 5-7-9 / 6-8-10 / 7-8-10`) gives your picking hand a predictable mechanical rhythm and lets your fretting hand fly with effortless 3-note hammer-on/pull-off bursts—the gold standard of neoclassical and shred metal.",
+          "mechanics": {
+            "frettingHand": "Shift smoothly up one fret at string 2 (`6–8–10`) and string 1 (`7–8–10`) using relaxed index–middle–pinky and index–ring–pinky stretches; keep your thumb centered behind the neck.",
+            "pickingHand": "In Bars 1–2, use crisp strict alternate picking across all 16th notes; in Bar 3, switch seamlessly to fluid legato (picking only the first note of each string!)."
+          },
+          "practiceSteps": [
+            "Memorize the symmetrical pair groupings at 72 BPM: Strings 6–5 (`5-7-8`), Strings 4–3 (`5-7-9`), String 2 (`6-8-10`), String 1 (`7-8-10`).",
+            "Loop Bars 1–2 using strict alternate picking—notice how every string starts on an alternating downstroke then upstroke.",
+            "Loop Bar 3 focusing purely on explosive, even legato hammer-ons and pull-offs across the top three strings.",
+            "Ramp progressively from 72 BPM to 114 BPM while keeping your neck hand light and tension-free."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Gripping the neck tightly during the 5–7–9 whole-step stretches on strings 4 and 3.",
+              "fix": "Drop your thumb slightly lower behind the neck so your fingers fan out effortlessly across four frets."
+            },
+            {
+              "mistake": "Losing track of beat groupings when 3-note strings cycle across 4-note 16th beats.",
+              "fix": "Keep tapping your foot on beats 1–2–3–4 and let the 3-against-4 melodic ripple propel your phrasing forward."
+            }
+          ],
+          "checklist": [
+            "Symmetrical 3-note-per-string Aeolian stretches (`5-7-8`, `5-7-9`, `6-8-10`, `7-8-10`) execute cleanly",
+            "Bars 1–2 maintain crisp strict alternate picking with zero string snagging",
+            "Bar 3 legato wave flows at equal volume and locks back to A (5.6) at 114 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Full 6-string 3-note-per-string Aeolian alternate-picked ascent and descent."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Top-3-string legato cascade descending back to a commanding low A root."
+            }
+          ],
+          "fileName": "ch04-04-natural-minor-speed-drill.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch04-04-natural-minor-speed-drill.gp",
+          "fileSize": 4830
+        },
+        {
+          "id": "ch04-05-ch04-solo-study",
+          "order": 5,
+          "title": "Chapter 4 Solo Study: Crimson Horizons",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 3,
+          "techniques": [
+            "Natural Minor",
+            "Aeolian Mode",
+            "3-Note-Per-String",
+            "Solo Etude"
+          ],
+          "focus": "Soar across an epic Am → F → Dm → E progression exploiting haunting Aeolian half-steps (F→E and C→B), 3-note-per-string runs, and heroic high bends.",
+          "tips": [
+            "Learn Bars 1–4 slowly at 76 BPM—savor how every target note matches the chord beneath it (E over Am, F over F5, A over Dm, E over E5).",
+            "Loop Bar 5 at 80 BPM to master the smooth 3-note-per-string legato sweep directly into the screaming `10.1` (D→E) full-step bend."
+          ],
+          "summary": "Soar across an epic Am → F → Dm → E progression exploiting haunting Aeolian half-steps (F→E and C→B), 3-note-per-string runs, and heroic high bends.",
+          "theoryExplanation": "This 8-bar melodic metal solo showcases why the Natural Minor scale sounds so monumental. In Bars 1–4, long emotional melodies lean straight into the poignant b6→5 resolution (`6.2 → 5.2`, F→E) and the soaring 2nd degree (`7.1`, B) over E5; then Bars 5–8 unleash 3-note-per-string legato and alternate-picking runs culminating in high-E bends.",
+          "mechanics": {
+            "frettingHand": "Let the weeping semitone resolutions (`6.2 → 5.2` and `8.1 → 7.1`) sing with warm vibrato before shifting seamlessly into 3-note-per-string shred speed in Bars 5 and 7.",
+            "pickingHand": "Contrast singing melodic touch in Bars 1–4 against fiery, razor-precise 16th-note bursts in Bars 5–7."
+          },
+          "practiceSteps": [
+            "Learn Bars 1–4 slowly at 76 BPM—savor how every target note matches the chord beneath it (E over Am, F over F5, A over Dm, E over E5).",
+            "Loop Bar 5 at 80 BPM to master the smooth 3-note-per-string legato sweep directly into the screaming `10.1` (D→E) full-step bend.",
+            "Loop Bar 7 at 80 BPM to lock the 12-note 3-note-per-string ascent into the beat-4 `8.1` (C→D) bend.",
+            "Connect all 8 bars cleanly and ramp from 76 BPM up to 108 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing Bars 1–4 mechanically without highlighting the dramatic F→E (`6.2→5.2`) half-step tension.",
+              "fix": "Lean expressively into F (`6.2`) on Bar 1 beat 2& and Bar 2 beat 3 before resolving gracefully to E (`5.2`)."
+            },
+            {
+              "mistake": "Arriving flat on the 10th-fret high-E bend in Bar 5 after the fast legato flurry.",
+              "fix": "Plant your ring finger firmly on `10.1` with index+middle braced immediately behind it right on beat 3."
+            }
+          ],
+          "checklist": [
+            "Expressive Aeolian half-step melodies (F→E, C→B) sing cleanly in Bars 1–4",
+            "Bar 5 legato burst and Bar 7 alternate-picked 3nps climb execute smoothly",
+            "Full 8-bar melodic metal solo shines at 108 BPM over Rhythm + Bass"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–4",
+              "note": "Epic melodic Aeolian theme targeting E, F, A, and E across Am–F–Dm–E."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "3-note-per-string legato launch into D→E bend (`10.1`) and weeping descent to F."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Blazing 3nps ascent across four strings into climactic high bends landing on B-10 A."
+            }
+          ],
+          "fileName": "ch04-05-ch04-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch04-05-ch04-solo-study.gp",
+          "fileSize": 6789
+        }
+      ]
+    },
+    {
+      "id": "ch05",
+      "number": 5,
+      "title": "Chapter 5 — Scale Sequences, Dorian Mode & Overbends",
+      "summary": "Refine inside/outside pick crossing, master 3- and 4-note scale sequences and musical sequence licks, unlock Dorian mode lead phrasing, unleash 16th-note triplet bursts and 1.5-step overbends, and conquer the Chapter 5 solo study.",
+      "overview": "Chapter 5 delivers the virtuoso phrasing toolkit of classic 80s and modern metal lead guitar. You will eliminate pick snagging across string crossings, transform dry scales into cascading 3- and 4-note sequences, inject bright Dorian color (natural 6th) over minor vamps, fire blistering 16th-note triplet bursts and screaming 1.5-step overbends, and fuse every technique into an exhilarating Chapter 5 solo study.",
+      "keyConcepts": [
+        "Keep pick crossings frictionless on both inside (between two strings) and outside (over two strings) alternate-picking paths.",
+        "Build cascading velocity with continuous 3-note and 4-note scale sequences rather than plain straight-up/down scales.",
+        "Highlight the bright natural 6th degree (F# in A Dorian) for sophisticated fusion-metal and classic rock swagger.",
+        "Combine blistering 6-notes-per-beat 16th-note triplets with dramatic 3-fret (1.5-step) overbends."
+      ],
+      "exercises": [
+        {
+          "id": "ch05-01-string-crossing-pick-mechanics",
+          "order": 1,
+          "title": "Clean Inside & Outside String-Crossing Mechanics",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "String Crossing",
+            "Inside Picking",
+            "Outside Picking"
+          ],
+          "focus": "Eliminate picking bottlenecks by isolating rapid alternate-picked string crossings on adjacent strings with minimal pick escape.",
+          "tips": [
+            "Start slowly at 76 BPM and watch your pick tip closely: verify it clears each string cleanly with zero clicking or catching.",
+            "Loop Bars 1–2 with strict D-U-D-U picking so you feel both ascending and descending crossings."
+          ],
+          "summary": "Eliminate picking bottlenecks by isolating rapid alternate-picked string crossings on adjacent strings with minimal pick escape.",
+          "theoryExplanation": "Almost every speed plateau on guitar happens at string crossings—not on single strings. Bars 1–2 drill 3-on-1 cross-string bounce patterns, while Bars 3–4 isolate relentless back-and-forth two-string alternation so your picking wrist develops effortless, frictionless escape clearance.",
+          "mechanics": {
+            "frettingHand": "Keep index planted cleanly while rolling or lifting cleanly between strings so adjacent notes never bleed into dissonant double-stops.",
+            "pickingHand": "Use a light ~20° pick slant and tiny 2–3 mm escape arcs—keep your pick tip shallow (only 1–2 mm deep past the string) so it never traps between strings."
+          },
+          "practiceSteps": [
+            "Start slowly at 76 BPM and watch your pick tip closely: verify it clears each string cleanly with zero clicking or catching.",
+            "Loop Bars 1–2 with strict D-U-D-U picking so you feel both ascending and descending crossings.",
+            "Loop Bars 3–4 (continuous adjacent-string alternation `5.4–7.3`, `5.3–8.2`, `5.2–8.1`)—this is pure gold for wrist economy!",
+            "Ramp progressively from 76 BPM up to 116 BPM while keeping your hand completely light."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Burying the pick too deep between the strings so it gets stuck during fast string changes.",
+              "fix": "Choke up slightly on the pick so only the very tip (~2 mm) contacts the string."
+            },
+            {
+              "mistake": "Using stiff forearm hopping to jump over strings.",
+              "fix": "Let subtle wrist rotation angle the pick tip cleanly above the string plane on every turn."
+            }
+          ],
+          "checklist": [
+            "Shallow pick depth (~2 mm) prevents snagging on every crossing",
+            "Zero double-stop bleed between adjacent alternating strings in Bars 3–4",
+            "Clean, relaxed 16th-note synchronization across all 4 bars at 116 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Four-note cross-string pivot patterns ascending and descending across G–B–E."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Continuous rapid two-string alternation isolating pure inside/outside pick clearance."
+            }
+          ],
+          "fileName": "ch05-01-string-crossing-pick-mechanics.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-01-string-crossing-pick-mechanics.gp",
+          "fileSize": 4417
+        },
+        {
+          "id": "ch05-02-three-and-four-note-sequences",
+          "order": 2,
+          "title": "Continuous 3-Note & 4-Note Pentatonic Sequences",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Scale Sequences",
+            "4-Note Sequences",
+            "Triplets"
+          ],
+          "focus": "Transform Box-1 A minor pentatonic into classic cascading 3-note triplet sequences (Bars 1–2) and blistering 4-note 16th-note sequences (Bars 3–4).",
+          "tips": [
+            "Loop Bars 1–2 (3-note triplet sequences ascending then descending) at 76 BPM until the 3-step staircase flows automatically.",
+            "Loop Bars 3–4 (4-note 16th-note sequences ascending then descending) at 76 BPM—this descending 4-note cascade is one of the most iconic shred licks ever invented!"
+          ],
+          "summary": "Transform Box-1 A minor pentatonic into classic cascading 3-note triplet sequences (Bars 1–2) and blistering 4-note 16th-note sequences (Bars 3–4).",
+          "theoryExplanation": "A melodic sequence repeats a tiny stepping formula on each consecutive degree of the scale: 3-note sequence = `1–2–3, 2–3–4, 3–4–5`; 4-note sequence = `1–2–3–4, 2–3–4–5, 3–4–5–6`. Sequencing makes a humble five-note scale sound cascading, dazzling, and relentlessly propulsive.",
+          "mechanics": {
+            "frettingHand": "Roll your index finger cleanly across fret 5 (and ring finger across fret 7) whenever the sequence crosses vertically on the same fret, avoiding awkward finger hopping.",
+            "pickingHand": "Accent the first note of every 3-note triplet (Bars 1–2) and every 4-note 16th group (Bars 3–4) subtly to lock the geometric pattern to the metronome."
+          },
+          "practiceSteps": [
+            "Loop Bars 1–2 (3-note triplet sequences ascending then descending) at 76 BPM until the 3-step staircase flows automatically.",
+            "Loop Bars 3–4 (4-note 16th-note sequences ascending then descending) at 76 BPM—this descending 4-note cascade is one of the most iconic shred licks ever invented!",
+            "Watch out for same-fret jumps like `7.4 → 7.3` or `5.3 → 5.2`: roll your finger pad gently instead of lifting and slamming.",
+            "Ramp steadily from 76 BPM to 112 BPM with razor-sharp alternate picking."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Losing your place in the step-back logic and accidentally jumping straight down the scale.",
+              "fix": "Think out loud in chunks: \"up 3, back 1\" (Bars 1–2) and \"up 4, back 2\" (Bars 3–4)."
+            },
+            {
+              "mistake": "Playing Bar 3–4 sequences as triplets instead of crisp 16th notes.",
+              "fix": "Count \"1-e-&-a\" right on Bar 3 beat 1 so each 4-note sequence group fills exactly one beat."
+            }
+          ],
+          "checklist": [
+            "Bars 1–2 3-note sequences align cleanly with eighth-note triplets",
+            "Bars 3–4 4-note sequences align cleanly with crisp 16th notes",
+            "Smooth finger rolling prevents ringing bleed on same-fret string crossings at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Ascending and descending 3-note pentatonic sequences in eighth-note triplets."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Blazing ascending and descending 4-note pentatonic sequences in 16th notes."
+            }
+          ],
+          "fileName": "ch05-02-three-and-four-note-sequences.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-02-three-and-four-note-sequences.gp",
+          "fileSize": 4402
+        },
+        {
+          "id": "ch05-03-musical-sequence-licks",
+          "order": 3,
+          "title": "Musical Sequence Licks: Turning Drills into Fire",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Sequence Licks",
+            "Full-Step Bend",
+            "Vibrato"
+          ],
+          "focus": "Convert raw 3-note and 4-note sequences into explosive, stage-ready metal lead licks by launching them directly into screaming bends and vibrato.",
+          "tips": [
+            "Loop Bar 1 at 78 BPM: notice how just two beats of a 4-note ascending sequence catapult straight into a dramatic `8.1` full-step bend.",
+            "Loop Bar 2 at 78 BPM: pair two beats of descending triplet sequences directly with a G-7 bend → B-5 answer."
+          ],
+          "summary": "Convert raw 3-note and 4-note sequences into explosive, stage-ready metal lead licks by launching them directly into screaming bends and vibrato.",
+          "theoryExplanation": "Playing a sequence for four uninterrupted bars sounds like a technical exercise; firing a two-beat sequence burst directly into a singing full-step bend and vibrato sounds like a guitar hero! Every bar here pairs a compact sequence spark with an expressive vocal payoff.",
+          "mechanics": {
+            "frettingHand": "Transition instantaneously from light, crisp sequence fretting into anchored three-finger bending on beat 3 of Bars 1, 2, and 4.",
+            "pickingHand": "Drive the sequence notes with fierce, even alternate picking, then dig boldly into each beat-3 bend peak."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 78 BPM: notice how just two beats of a 4-note ascending sequence catapult straight into a dramatic `8.1` full-step bend.",
+            "Loop Bar 2 at 78 BPM: pair two beats of descending triplet sequences directly with a G-7 bend → B-5 answer.",
+            "Practice Bar 3’s descending 4-note turnaround into warm C (`5.2`) vibrato over the F5 chord.",
+            "Combine all 4 licks smoothly up to 112 BPM and steal these exact formulas for your own improvisations!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing the fast sequence beats and colliding prematurely into the beat-3 bend.",
+              "fix": "Treat beat 3 as a target landing pad—every sequence burst launches toward beat 3 right on the click."
+            },
+            {
+              "mistake": "Letting the sequence notes sound quiet and mushy compared to the loud bends.",
+              "fix": "Pick every 16th and triplet note with crisp confidence so the burst sparkles before the bend explodes."
+            }
+          ],
+          "checklist": [
+            "Seamless switch from 16th-note/triplet sequences directly into in-tune bends on beat 3",
+            "Clear musical contrast between rapid flurry bursts and sustained singing vibrato",
+            "All 4 standalone stage-ready licks groove effortlessly at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "2-beat ascending 4-note 16th sequence launching into high-E 8 bend."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "2-beat descending triplet sequence answered by G-7 bend → B-5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending 4-note fill resolving to C vibrato, then ascending triplet surge to B-8 bend."
+            }
+          ],
+          "fileName": "ch05-03-musical-sequence-licks.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-03-musical-sequence-licks.gp",
+          "fileSize": 4286
+        },
+        {
+          "id": "ch05-04-dorian-mode-lead-phrasing",
+          "order": 4,
+          "title": "A Dorian Mode Phrasing (Bright Natural 6th)",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Dorian Mode",
+            "Natural 6th",
+            "Modal Phrasing"
+          ],
+          "focus": "Color an A-minor groove with sleek, modern Dorian sophistication by targeting the bright natural 6th (F#, B-string fret 7) over an Am–D vamp.",
+          "tips": [
+            "Compare the sound of A Natural Minor (`6.2`, dark F) against A Dorian (`7.2`, bright F#) over the Am–D5 backing at 74 BPM.",
+            "Savor Bar 1 beat 3 and Bar 3 beat 4 where F# (`7.2`) rings directly over the harmony with warm vibrato."
+          ],
+          "summary": "Color an A-minor groove with sleek, modern Dorian sophistication by targeting the bright natural 6th (F#, B-string fret 7) over an Am–D vamp.",
+          "theoryExplanation": "A Dorian (`A–B–C–D–E–F#–G`) differs from A Natural Minor by just one single note: instead of the dark flat-6th (F, `6.2`), it raises that note one fret to the luminous natural 6th (F#, `7.2`). Against an Am → D5 vamp (where D major contains F#!), landing on `7.2` delivers that unforgettable sleek, heroic rock-fusion gleam.",
+          "mechanics": {
+            "frettingHand": "Assign ring finger cleanly to B-string fret 7 (F#), pinky to fret 8 (G), and enjoy how effortlessly the `5–7–8` shape mirrors across strings 6, 2, and 1!",
+            "pickingHand": "Give every F# arrival (`7.2`) warm, singing pick clarity and lean gently into Bar 4’s half-step `7.2{b (0 2)}` (F#→G) bend."
+          },
+          "practiceSteps": [
+            "Compare the sound of A Natural Minor (`6.2`, dark F) against A Dorian (`7.2`, bright F#) over the Am–D5 backing at 74 BPM.",
+            "Savor Bar 1 beat 3 and Bar 3 beat 4 where F# (`7.2`) rings directly over the harmony with warm vibrato.",
+            "In Bar 4, execute the silky 1-fret half-step bend on `7.2` (F#→G) resolving smoothly down to the A root (`7.4`).",
+            "Ramp up to 104 BPM and feel how Dorian transforms the mood of minor metal soloing."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Dropping back to B-string fret 6 (F) out of Natural Minor habit, clashing starkly against the D major/D5 vibe.",
+              "fix": "Visualize the bright Dorian triangle on strings 2–1: `5–7–8` on string 2 and `5–7–8` on string 1."
+            },
+            {
+              "mistake": "Over-bending `7.2` a full step instead of a smooth half step into G (`8.2`) in Bar 4.",
+              "fix": "Stop cleanly one fret higher at the sound of G (`8.2`) for pure Dorian taste."
+            }
+          ],
+          "checklist": [
+            "Natural 6th F# (`7.2`) clearly highlighted and heard against the Am–D5 vamp",
+            "Clean `5–7–8` Dorian phrasing across strings 2 and 1 with zero F-natural slips",
+            "Accurate half-step `7.2` bend (F#→G) resolving to 7.4 at 104 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Introducing the luminous Dorian F# (`7.2`) over Am → D5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Ascending Dorian scale line (`5–7–8`) closing with a silky F#→G half-step bend."
+            }
+          ],
+          "fileName": "ch05-04-dorian-mode-lead-phrasing.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-04-dorian-mode-lead-phrasing.gp",
+          "fileSize": 3931
+        },
+        {
+          "id": "ch05-05-16th-triplets-and-overbends",
+          "order": 5,
+          "title": "16th-Note Triplet Bursts & 1.5-Step Overbends",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "16th-Note Triplets",
+            "Overbends",
+            "1.5-Step Bend"
+          ],
+          "focus": "Unleash dazzling 6-notes-per-beat 16th-note triplet flurries and scream past standard bends with dramatic 3-fret (1.5-step) overbends.",
+          "tips": [
+            "Check both 1.5-step reference pitches first: play `13.2` (C), then bend `10.2` up to match it; play `15.1` (G), then bend `12.1` up to match it.",
+            "Practice Bar 1 at 66 BPM counting \"1-ta-la-2-ta-la\" (6 even notes per beat) for each fluid legato wave."
+          ],
+          "summary": "Unleash dazzling 6-notes-per-beat 16th-note triplet flurries and scream past standard bends with dramatic 3-fret (1.5-step) overbends.",
+          "theoryExplanation": "A 16th-note triplet (sextuplet) packs six sleek notes into a single beat—ideal for explosive legato trills (`5-7-8-8-7-5`) and blazing descending cascades. Pairing those flashes with a 1.5-step (3-fret) overbend—pushing `10.2` (A) up to C or `12.1` (E) up to G—creates jaw-dropping high-voltage tension.",
+          "mechanics": {
+            "frettingHand": "For 1.5-step overbends (`10.2{b (0 6)}` and `12.1{b (0 6)}`), stack ALL THREE fingers (index + middle + ring) firmly behind the bending fret, hook your thumb solidly over the neck edge, and rotate your forearm deeply until the pitch matches three frets higher!",
+            "pickingHand": "On the Bar 1 legato sextuplets, pick only beat 1 and beat 2 cleanly and let left-hand hammer/pulls carry all six notes per beat; on Bar 3, drive crisp alternate-picked sextuplets straight into the 12th-fret overbend."
+          },
+          "practiceSteps": [
+            "Check both 1.5-step reference pitches first: play `13.2` (C), then bend `10.2` up to match it; play `15.1` (G), then bend `12.1` up to match it.",
+            "Practice Bar 1 at 66 BPM counting \"1-ta-la-2-ta-la\" (6 even notes per beat) for each fluid legato wave.",
+            "In Bar 2 and Bar 4, control the 3-fret overbend release smoothly so the string glides back down without popping.",
+            "Ramp carefully from 66 BPM to 96 BPM—warm up your fretting fingertips and never strain if a string feels tight."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Stopping a 1.5-step overbend at 1 full step out of habit, sounding flat of the minor-3rd target.",
+              "fix": "Listen explicitly for the bright minor-3rd leap (A→C on 10.2, E→G on 12.1) before stopping your wrist twist."
+            },
+            {
+              "mistake": "Compressing the six notes of a sextuplet unevenly into a rushed smear.",
+              "fix": "Feel two rapid groups of three (`1-2-3, 4-5-6`) inside every beat so all six notes sparkle evenly."
+            }
+          ],
+          "checklist": [
+            "16th-note triplets deliver six evenly spaced notes per beat in Bars 1 and 3",
+            "Both 1.5-step overbends (`10.2` A→C and `12.1` E→G) reach full 3-fret pitch cleanly",
+            "Controlled downward release on Bars 2 and 4 at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Legato 16th-note triplet waves on B and E strings launching into an E-8 bend."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Dramatic 1.5-step overbend (A→C at 10.2) with vocal release."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending picked sextuplet cascade into screaming 12.1 (E→G) overbend and release."
+            }
+          ],
+          "fileName": "ch05-05-16th-triplets-and-overbends.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-05-16th-triplets-and-overbends.gp",
+          "fileSize": 4363
+        },
+        {
+          "id": "ch05-06-ch05-solo-study",
+          "order": 6,
+          "title": "Chapter 5 Solo Study: Dorian Velocity",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 106,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 3,
+          "techniques": [
+            "Scale Sequences",
+            "Dorian Mode",
+            "16th-Note Triplets",
+            "Overbends",
+            "Solo Etude"
+          ],
+          "focus": "Unleash a virtuoso 8-bar A-Dorian solo combining 3- and 4-note modal sequences, 16th-note triplet legato waves, and soaring 1.5-step overbends.",
+          "tips": [
+            "Master Bars 1–4 first at 74 BPM, paying close attention to the full-measure descending Dorian triplet sequence in Bar 3.",
+            "Isolate Bar 5–6 at 74 BPM so the legato sextuplets glide seamlessly into the `10.2` 1.5-step overbend and release."
+          ],
+          "summary": "Unleash a virtuoso 8-bar A-Dorian solo combining 3- and 4-note modal sequences, 16th-note triplet legato waves, and soaring 1.5-step overbends.",
+          "theoryExplanation": "Set over a driving A5 → D5 → G5 → D5 Dorian rock progression, this showpiece welds technical firepower directly to modal beauty. Bars 1–4 open with gleaming F# (`7.2`) phrasing and a full-bar descending Dorian triplet sequence; Bars 5–8 ignite sextuplet legato flurries, a 4-note ascending cascade, and twin screaming 1.5-step overbends.",
+          "mechanics": {
+            "frettingHand": "Keep `5–7–8` Dorian fingering locked across strings 2–1 throughout Bars 1–5, then launch boldly up to fret 12 for Bar 7–8’s soaring 1.5-step climax.",
+            "pickingHand": "Pivot smoothly among eighth notes, triplets, 16ths, and legato sextuplets without ever rushing beat 1."
+          },
+          "practiceSteps": [
+            "Master Bars 1–4 first at 74 BPM, paying close attention to the full-measure descending Dorian triplet sequence in Bar 3.",
+            "Isolate Bar 5–6 at 74 BPM so the legato sextuplets glide seamlessly into the `10.2` 1.5-step overbend and release.",
+            "Drill the Bar 7–8 finale: 3 beats of ascending 4-note Dorian sequence jumping straight into the `12.1` 1.5-step overbend!",
+            "Assemble all 8 bars cleanly and ramp progressively from 74 BPM up to 106 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Slipping back to Natural Minor `6.2` during Bar 3’s fast descending triplet sequence.",
+              "fix": "Drill Bar 3 slowly until `8.2 → 7.2 → 5.2` (ring finger on fret 7) becomes automatic muscle memory."
+            },
+            {
+              "mistake": "Undershooting the jump from `5.1` up to `12.1` on Bar 7 beat 4.",
+              "fix": "Spot the 12th-fret double dot with your eyes during beat 3 so your three stacked fingers land dead on 12.1."
+            }
+          ],
+          "checklist": [
+            "Luminous A-Dorian F# (`7.2`) shines clearly throughout all sequences and resolutions",
+            "Clean rhythmic gear-shifts across 8ths, triplets, 16ths, and 16th-note triplets",
+            "Both 1.5-step overbends (`10.2` and `12.1`) hit exact 3-fret pitch at 106 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Dorian F# hook expanding via a 4-note 16th sequence into an E-8 bend."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Full-measure descending Dorian 3-note triplet cascade landing back on F#."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Sextuplet legato sparks launching into a 10.2 (A→C) 1.5-step overbend + release."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Three-beat ascending 4-note Dorian sprint into a screaming 12.1 overbend finale."
+            }
+          ],
+          "fileName": "ch05-06-ch05-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch05-06-ch05-solo-study.gp",
+          "fileSize": 7003
+        }
+      ]
+    },
+    {
+      "id": "ch06",
+      "number": 6,
+      "title": "Chapter 6 — Harmonics, Whammy & Two-Hand Tapping",
+      "summary": "Master bell-like natural harmonics, expressive whammy-style pitch dips, classic two-hand tapping arpeggio triplets, tapping-legato speed drills, and the Volume 1 Capstone Lead Solo Study.",
+      "overview": "Chapter 6 unveils the signature fireworks of heavy metal lead guitar before uniting the entire book in a 12-bar graduation solo. You will ring crystal-clear natural harmonics at the 5th, 7th, and 12th frets, shape dramatic whammy-bar pitch dips and soaring vibrato, command Eddie Van Halen–inspired two-hand tapping arpeggios, link tapping smoothly across chord changes, and conquer the 12-bar Volume 1 Capstone Solo Study.",
+      "keyConcepts": [
+        "Produce ringing natural harmonics by touching the string directly over the 12th, 7th, and 5th fret wires—never behind them.",
+        "Control whammy-bar pitch dips cleanly (or emulate subtle pitch scoops) while keeping unused strings completely muted.",
+        "Coordinate right-hand index/middle finger fretboard tapping with crisp left-hand pull-offs and hammer-ons.",
+        "Combine every Volume 1 skill—pentatonic bends, Aeolian/Dorian lines, sequences, harmonics, whammy, and tapping—in a complete multi-track solo."
+      ],
+      "exercises": [
+        {
+          "id": "ch06-01-natural-harmonics-lead",
+          "order": 1,
+          "title": "Bell-Like Natural Harmonics (12th, 7th & 5th Frets)",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 94,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Natural Harmonics",
+            "Lead Phrasing",
+            "Vibrato"
+          ],
+          "focus": "Chime crystal-clear natural harmonics across frets 12, 7, and 5 and weave them into an atmospheric heavy metal melodic motif.",
+          "tips": [
+            "Test fret 12 first at 66 BPM (easiest node): touch right above the 12th fret wire, pick briskly near the bridge, and pull your fretting finger straight off.",
+            "Move to fret 7, then fret 5 (which requires a firmer bridge-side pick attack and razor-exact placement directly over the 5th fret wire)."
+          ],
+          "summary": "Chime crystal-clear natural harmonics across frets 12, 7, and 5 and weave them into an atmospheric heavy metal melodic motif.",
+          "theoryExplanation": "Touching a guitar string lightly at exact mathematical node points splits its vibration into pure upper overtones: fret 12 divides the string in half (1 octave up), fret 7 divides it into thirds (octave + 5th), and fret 5 divides it into quarters (2 full octaves up!). Under high-gain bridge-pickup tone, they chime like steel bells.",
+          "mechanics": {
+            "frettingHand": "Rest your fingertip feather-lightly directly OVER the metal fret wire (not behind it in the wood space!) and lift your finger cleanly away immediately after picking so the harmonic rings unimpeded.",
+            "pickingHand": "Pick briskly and firmly closer to the bridge pickup—higher string tension near the bridge makes 5th-fret harmonics explode with bell-like sustain."
+          },
+          "practiceSteps": [
+            "Test fret 12 first at 66 BPM (easiest node): touch right above the 12th fret wire, pick briskly near the bridge, and pull your fretting finger straight off.",
+            "Move to fret 7, then fret 5 (which requires a firmer bridge-side pick attack and razor-exact placement directly over the 5th fret wire).",
+            "Practice the melodic harmonic hook in Bars 3–4 so every chime rings pure with zero dead thuds.",
+            "Ramp up to 94 BPM with clear separation and shimmering high-register sustain."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Touching in the middle of the fret box like a regular note, producing only a dull muffled click.",
+              "fix": "Slide your fingertip squarely onto the exact vertical line directly above the metal fret wire."
+            },
+            {
+              "mistake": "Leaving your fretting finger resting on the string too long after picking, choking the harmonic.",
+              "fix": "Time a crisp lift-off fraction of a second after the pick strikes so the open harmonic blooms freely."
+            }
+          ],
+          "checklist": [
+            "12th-, 7th-, and 5th-fret natural harmonics chime loudly and clearly on strings 3, 2, and 1",
+            "Fingertip touches directly over the metal fret wire and lifts immediately after attack",
+            "Atmospheric melodic phrase in Bars 3–4 rings cleanly at 94 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Systematic chime survey across 12th-, 7th-, and 5th-fret harmonic nodes."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Heavy metal melodic harmonic theme resolving on a soaring 5th-fret high-E double-octave bell."
+            }
+          ],
+          "fileName": "ch06-01-natural-harmonics-lead.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch06-01-natural-harmonics-lead.gp",
+          "fileSize": 3891
+        },
+        {
+          "id": "ch06-02-whammy-dips-and-vibrato",
+          "order": 2,
+          "title": "Whammy-Bar Pitch Dips, Harmonic Dives & Vibrato",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Whammy Bar",
+            "Pitch Dip",
+            "Natural Harmonics",
+            "Vibrato"
+          ],
+          "focus": "Shape vocal whammy-bar dips (half-step and full-step) on fretted notes and ringing harmonics with clean return intonation.",
+          "tips": [
+            "Practice the controlled full-step dip-and-return `{tb (0 -4 0)}` on G-string fret 7 at 68 BPM—dip smoothly down to F and return squarely to D.",
+            "In Bar 2, contrast a delicate half-step shimmer dip (`8.2`) against a deeper full-step dip (`7.3`)."
+          ],
+          "summary": "Shape vocal whammy-bar dips (half-step and full-step) on fretted notes and ringing harmonics with clean return intonation.",
+          "theoryExplanation": "A tremolo/whammy bar lets you dip pitch below a note and swoop smoothly back up—something standard upward string bends cannot do. Combining whammy dips with 7th-, 5th-, and 12th-fret natural harmonics (`Bars 3–4`) produces the soaring, liquid dive-bomb shimmer iconic to heavy metal.",
+          "mechanics": {
+            "frettingHand": "Keep unused strings muted with lightly resting fretting fingers during every dive so slackened neighbor strings don’t rumble.",
+            "pickingHand": "Cup the whammy arm gently with your ring/pinky fingers (no need to drop your pick!) and press smoothly down by a measured half-step or full-step, releasing cleanly back to neutral pitch. On fixed-bridge guitars, substitute wide vocal finger vibrato or subtle neck-edge inflection."
+          },
+          "practiceSteps": [
+            "Practice the controlled full-step dip-and-return `{tb (0 -4 0)}` on G-string fret 7 at 68 BPM—dip smoothly down to F and return squarely to D.",
+            "In Bar 2, contrast a delicate half-step shimmer dip (`8.2`) against a deeper full-step dip (`7.3`).",
+            "In Bars 3–4, chime each natural harmonic first (`7.3`, `5.3`, `12.2`), lift your fretting hand cleanly, and ride the smooth pitch dip while the bell tone glows.",
+            "Ramp up to 96 BPM with dramatic polish and spotless string muting."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Jerking the whammy arm wildly down and snapping it back, knocking the guitar out of tune or losing musical pitch.",
+              "fix": "Treat the tremolo bar like a violinist’s bow—smooth, controlled, rhythmic dips right back to center."
+            },
+            {
+              "mistake": "Letting the open E and A strings boom while pressing the bar on harmonics.",
+              "fix": "Lightly drape your fretting thumb or palm edge across the low strings right after triggering the harmonic."
+            }
+          ],
+          "checklist": [
+            "Controlled half-step and full-step pitch dips return cleanly to accurate center pitch",
+            "Harmonic whammy dives in Bars 3–4 ring clearly with zero low-string rumble",
+            "Expressive integration with regular fretted lead notes and vibrato at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Vocal full-step and half-step whammy dips woven into A minor lead phrasing."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Singing 7th-, 5th-, and 12th-fret natural harmonic dips resolving on high A."
+            }
+          ],
+          "fileName": "ch06-02-whammy-dips-and-vibrato.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch06-02-whammy-dips-and-vibrato.gp",
+          "fileSize": 3867
+        },
+        {
+          "id": "ch06-03-two-hand-tapping-triplets",
+          "order": 3,
+          "title": "Two-Hand Tapping Arpeggio Triplets (Am–G–F–E)",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Two-Hand Tapping",
+            "Triplets",
+            "Arpeggios"
+          ],
+          "focus": "Command classic Eddie Van Halen–style two-hand tapping triplets outlining Am, G, F, and E triads cleanly on the high E string.",
+          "tips": [
+            "Practice Bar 1 alone at 68 BPM with metronome triplets (\"Tap – Pull – Hammer | Tap – Pull – Hammer\"). Make all three notes identical in volume and timing!",
+            "Notice the sleek transition in Bar 3: your left hand stays completely still on `5–8` while your tapping finger simply moves up one fret from 12 to 13—instant F major!"
+          ],
+          "summary": "Command classic Eddie Van Halen–style two-hand tapping triplets outlining Am, G, F, and E triads cleanly on the high E string.",
+          "theoryExplanation": "Two-hand tapping turns your picking hand into an extra fretting finger, unlocking wide triad arpeggios impossible to stretch with one hand: Bar 1 outlines A minor (`E–A–C` = `12–5–8`), Bar 2 outlines G major (`D–G–B` = `10–3–7`), Bar 3 shifts the tapped note from E to F (`13–5–8`, F major!), and Bar 4 outlines E major (`E–G#–B` = `12–4–7`).",
+          "mechanics": {
+            "frettingHand": "Keep your index finger firmly planted on the lowest note (`5.1`, `3.1`, `4.1`) BEFORE your right finger taps, and strike your ring/pinky hammer-on sharply on the third note of each triplet.",
+            "pickingHand": "Tuck your pick briefly or tap using your middle finger right behind the fret wire (`12`, `10`, `13`); flick slightly upward/sideways off the string to pull off loudly onto your anchored left index finger while resting your right forearm gently over strings 6–2 to keep them dead silent!"
+          },
+          "practiceSteps": [
+            "Practice Bar 1 alone at 68 BPM with metronome triplets (\"Tap – Pull – Hammer | Tap – Pull – Hammer\"). Make all three notes identical in volume and timing!",
+            "Notice the sleek transition in Bar 3: your left hand stays completely still on `5–8` while your tapping finger simply moves up one fret from 12 to 13—instant F major!",
+            "Practice the Bar 2 (G major `10–3–7`) and Bar 4 (E major `12–4–7`) left-hand shifts smoothly without losing triplet flow.",
+            "Ramp progressively from 68 BPM to 108 BPM—clean string muting is what makes tapping sound studio-pro!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Lifting your right tapping finger straight up instead of flicking sideways, causing the middle triplet note (`5.1`) to disappear.",
+              "fix": "Give a tiny upward pluck/flick off the high E string as your tapping finger releases so the left index note rings loud and crisp."
+            },
+            {
+              "mistake": "Unmuted B and G strings humming loudly under high distortion.",
+              "fix": "Rest the heel of your right palm gently across strings 6–2 while tapping on string 1—instant total silence!"
+            }
+          ],
+          "checklist": [
+            "All three notes per triplet (Tap → Pull-off → Hammer-on) match in volume and rhythmic spacing",
+            "Right palm rests over strings 6–2 keeping unwanted string noise at zero",
+            "Clean chord-arpeggio transitions across Am, G, F, and E at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1 (Am)",
+              "note": "12(T)–5–8 triplet arpeggio outlining E–A–C."
+            },
+            {
+              "bars": "Bar 2 (G)",
+              "note": "10(T)–3–7 triplet arpeggio outlining D–G–B."
+            },
+            {
+              "bars": "Bar 3 (Am → F)",
+              "note": "Tapping finger walks 12→13 over stationary 5–8 to bloom into F major."
+            },
+            {
+              "bars": "Bar 4 (E)",
+              "note": "12(T)–4–7 dramatic E major triad resolving into singing high E vibrato."
+            }
+          ],
+          "fileName": "ch06-03-two-hand-tapping-triplets.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch06-03-two-hand-tapping-triplets.gp",
+          "fileSize": 4353
+        },
+        {
+          "id": "ch06-04-tapping-legato-speed-drill",
+          "order": 4,
+          "title": "High-Speed Tapping & String-Crossing Sextuplet Drill",
+          "type": "exercise",
+          "difficulty": "Intermediate",
+          "targetBpm": 100,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 3,
+          "techniques": [
+            "Two-Hand Tapping",
+            "16th-Note Triplets",
+            "Speed Drill"
+          ],
+          "focus": "Accelerate two-hand tapping into dazzling 16th-note triplets (6 notes per beat) while crossing cleanly across strings 1, 2, and 3 and moving the tapped melody line.",
+          "tips": [
+            "Start at 65 BPM and count two rapid triplet cycles per beat (\"Tap-Pull-Ham Tap-Pull-Ham\").",
+            "Isolate Bar 2 first (single string, moving tapped melody `13 → 12 → 10 → 12`)—it builds immediate speed confidence with zero string crossings."
+          ],
+          "summary": "Accelerate two-hand tapping into dazzling 16th-note triplets (6 notes per beat) while crossing cleanly across strings 1, 2, and 3 and moving the tapped melody line.",
+          "theoryExplanation": "Once triplet tapping feels natural, doubling the rate into 16th-note triplets creates the waterfall-like shred tapestry heard in classic 80s and modern metal solos. Notice how Bar 2 sings a descending melody purely with your right tapping finger (`13 → 12 → 10 → 12`) while your left hand holds an effortless pedal on `5–8`!",
+          "mechanics": {
+            "frettingHand": "Keep your left hand light and synchronized when crossing strings 1 ↔ 2 ↔ 3 in Bars 1 and 3—shift your index and ring/pinky as a compact block right on the beat.",
+            "pickingHand": "Keep your tapping finger arched and bouncy, floating effortlessly across frets `12 → 15 → 13 → 10 → 17` while your right palm glides smoothly to mute unused lower strings."
+          },
+          "practiceSteps": [
+            "Start at 65 BPM and count two rapid triplet cycles per beat (\"Tap-Pull-Ham Tap-Pull-Ham\").",
+            "Isolate Bar 2 first (single string, moving tapped melody `13 → 12 → 10 → 12`)—it builds immediate speed confidence with zero string crossings.",
+            "Isolate Bar 1 and Bar 3 at 68 BPM to synchronize left + right string transfers between strings 1, 2, and 3 cleanly.",
+            "Ramp up progressively from 65 BPM to 100 BPM and hit Bar 4’s dramatic tapped 17→15→12 landing with swagger!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing the second triplet inside each beat, making the sextuplets wobble unevenly.",
+              "fix": "Subtly accent the first tap of every beat so all six notes lock symmetrically inside the metronome click."
+            },
+            {
+              "mistake": "Right hand crossing to string 2 before the left hand arrives, causing a dead clank.",
+              "fix": "Move both hands onto the new string together on the exact beat boundary."
+            }
+          ],
+          "checklist": [
+            "Clean, even 6-notes-per-beat tapping flow with zero gallop or rhythmic drift",
+            "Synchronized two-hand string crossings across strings 1, 2, and 3 (Bars 1 and 3)",
+            "Clear descending tapped melody (`13 → 12 → 10 → 12`) and crisp Bar 4 finish at 100 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "String-crossing E↔B sextuplet tapping climbing up to 15th-fret G."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Right-hand melody line (13→12→10→12) singing over a stationary 5–8 pedal."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Three-string tapping cascade (B → G → B → E) peaking at fret 17 and landing on 12.1."
+            }
+          ],
+          "fileName": "ch06-04-tapping-legato-speed-drill.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch06-04-tapping-legato-speed-drill.gp",
+          "fileSize": 4950
+        },
+        {
+          "id": "ch06-05-ch06-capstone-solo-study",
+          "order": 5,
+          "title": "Vol. 1 Capstone Solo Study: Crown of Lightning",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 12,
+          "trackCount": 3,
+          "techniques": [
+            "Minor Pentatonic",
+            "Natural Minor",
+            "Scale Sequences",
+            "Harmonics",
+            "Two-Hand Tapping",
+            "Capstone Solo"
+          ],
+          "focus": "Perform a complete 12-bar concert-grade heavy metal solo uniting pentatonic bends, blues pre-bends, Aeolian & Dorian lines, natural harmonics with whammy dips, 3/4-note sequences, two-hand tapping, and a screaming 1.5-step overbend finale.",
+          "tips": [
+            "Master each 4-bar act separately with A–B Loop at 76 BPM: Act I (Bars 1–4), Act II (Bars 5–8), and Act III (Bars 9–12).",
+            "Practice the smooth Bar 8 → Bar 9 transition: hold B-10 vibrato, release smoothly, and drop your left index on `5.1` while your right middle finger taps `12.1` right on Bar 9 beat 1!"
+          ],
+          "summary": "Perform a complete 12-bar concert-grade heavy metal solo uniting pentatonic bends, blues pre-bends, Aeolian & Dorian lines, natural harmonics with whammy dips, 3/4-note sequences, two-hand tapping, and a screaming 1.5-step overbend finale.",
+          "theoryExplanation": "This 12-bar graduation solo brings every single chapter of Heavy Metal Lead Vol. 1 to life in three thrilling acts over Rhythm Guitar + Electric Bass. Act I (Bars 1–4) tells a vocal story with pentatonic bends, blues pre-bend releases, Aeolian tension, and harmonic whammy dives; Act II (Bars 5–8) ignites 4-note sequences, Dorian triplets, and a blazing 3-note-per-string Aeolian surge; Act III (Bars 9–12) erupts into two-hand tapping arpeggios, sextuplet tapping, and a jaw-dropping 12th-fret 1.5-step overbend finale!",
+          "mechanics": {
+            "frettingHand": "Treat each 4-bar act with distinct posture: vocal wrist leverage in Act I, compact sequence precision in Act II, and anchored `5–8` left-hand stability in Act III before jumping cleanly to the Bar 11 `12.1` overbend.",
+            "pickingHand": "Keep your pick tucked/ready during the Bar 9–11 tapping run (tap with your middle finger so you can pick Bar 11 beat 3’s screaming 1.5-step overbend instantaneously without dropping the pick!)."
+          },
+          "practiceSteps": [
+            "Master each 4-bar act separately with A–B Loop at 76 BPM: Act I (Bars 1–4), Act II (Bars 5–8), and Act III (Bars 9–12).",
+            "Practice the smooth Bar 8 → Bar 9 transition: hold B-10 vibrato, release smoothly, and drop your left index on `5.1` while your right middle finger taps `12.1` right on Bar 9 beat 1!",
+            "Drill Bar 11’s explosive finish: two beats of sextuplet tapping (`12` then `15`) launching instantly into a picked `12.1` 1.5-step overbend + release.",
+            "Chain all 12 bars together and use Progressive Speed Training (76 → 108 BPM) to graduate Heavy Metal Lead Vol. 1—then try muting the Lead track in the Mixer to shred live with the band!"
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Fumbling the pick between Bar 8 and Bar 9 when entering the two-hand tapping act.",
+              "fix": "Tap with your right middle finger while keeping the pick gripped normally between thumb and index—zero hand fumble entering or exiting tapping!"
+            },
+            {
+              "mistake": "Rushing Bar 1–4 because you are anticipating the faster Acts II and III.",
+              "fix": "Breathe deeply and let Act I sing with spacious authority—contrasting soulful phrasing against Act III fireworks makes the solo unforgettable."
+            }
+          ],
+          "checklist": [
+            "Act I (Bars 1–4): in-tune bends, silent pre-bend, Aeolian melody, and clean harmonic whammy dives",
+            "Act II (Bars 5–8): crisp 4-note sequence, Dorian F# triplet cascade, and 3-note-per-string ascent",
+            "Act III (Bars 9–12): spotless two-hand tapping triplets/sextuplets into screaming 12.1 overbend at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–4 (Act I)",
+              "note": "Pentatonic/blues opening, pre-bend release, Aeolian half-step, and harmonic whammy dives."
+            },
+            {
+              "bars": "Bars 5–8 (Act II)",
+              "note": "4-note sequence lick, Dorian F# triplet cascade, and 3-note-per-string Aeolian sprint."
+            },
+            {
+              "bars": "Bars 9–12 (Act III)",
+              "note": "Two-hand tapping arpeggios accelerating to sextuplets into a climactic 12.1 overbend finale."
+            }
+          ],
+          "fileName": "ch06-05-ch06-capstone-solo-study.gp",
+          "scoreUrl": "books/heavy-metal-lead-1/exercises/ch06-05-ch06-capstone-solo-study.gp",
+          "fileSize": 9148
+        }
+      ]
+    }
+  ]
+}

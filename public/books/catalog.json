@@ -1,9 +1,32 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-12T23:59:12.452Z",
+  "generatedAt": "2026-12-13T00:47:47.738Z",
   "books": [
     {
+      "id": "heavy-metal-rhythm-1",
+      "order": 1,
+      "title": "Heavy Metal Rhythm Guitar — Vol. 1",
+      "subtitle": "Foundations of Power Chords, Muting & Rock Rhythm (Chapters 1–6)",
+      "author": "OpenTab Curated Curriculum",
+      "description": "A foundational 6-chapter heavy metal rhythm guitar workbook building from 6th- and 5th-string power chords, palm muting, and left-hand scratches to fourth dyads, syncopation, legato riffs, open chords, and blues-scale metal grooves.",
+      "difficulty": "Beginner – Intermediate",
+      "language": "en",
+      "coverUrl": "books/heavy-metal-rhythm-1/cover.svg",
+      "bookUrl": "books/heavy-metal-rhythm-1/book.json",
+      "chapterCount": 6,
+      "exerciseCount": 31,
+      "tags": [
+        "Heavy Metal",
+        "Power Chords",
+        "Palm Muting",
+        "Syncopation",
+        "Blues Riffs",
+        "Foundations"
+      ]
+    },
+    {
       "id": "heavy-metal-rhythm-2",
+      "order": 2,
       "title": "Heavy Metal Rhythm Guitar — Vol. 2",
       "subtitle": "Riff & Technique Workbook (Chapters 7–12)",
       "author": "OpenTab Curated Curriculum",
@@ -21,6 +44,29 @@
         "16th Notes",
         "Drop D",
         "Harmony"
+      ]
+    },
+    {
+      "id": "heavy-metal-lead-1",
+      "order": 3,
+      "title": "Heavy Metal Lead Guitar — Vol. 1",
+      "subtitle": "Pentatonic Phrasing, Speed Picking, Bends & Solo Studies (Chapters 1–6)",
+      "author": "OpenTab Curated Curriculum",
+      "description": "A comprehensive 6-chapter heavy metal lead guitar workbook with full multi-track Rhythm Guitar & Electric Bass backing—progressing from Box-1 pentatonics, bends, vibrato, and blues phrasing to 16th-note speed picking, Natural Minor, Dorian mode, sequences, overbends, harmonics, whammy dips, and two-hand tapping.",
+      "difficulty": "Beginner – Intermediate",
+      "language": "en",
+      "coverUrl": "books/heavy-metal-lead-1/cover.svg",
+      "bookUrl": "books/heavy-metal-lead-1/book.json",
+      "chapterCount": 6,
+      "exerciseCount": 33,
+      "tags": [
+        "Lead Guitar",
+        "Pentatonic",
+        "Bends",
+        "Speed Picking",
+        "Natural Minor",
+        "Dorian",
+        "Two-Hand Tapping"
       ]
     }
   ]

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import * as alphaTab from '@coderline/alphatab';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   computeBookProgress,
@@ -9,7 +10,7 @@ import {
   naturalCompare,
 } from '@/services/bookService';
 import { useBookStore } from '@/stores/bookStore';
-import type { CuratedBook, ExerciseStudyProgress } from '@/types/books';
+import type { BookCatalogPayload, CuratedBook, ExerciseStudyProgress } from '@/types/books';
 
 const MOCK_BOOK: CuratedBook = {
   id: 'test-metal-book',
@@ -223,31 +224,67 @@ describe('bookService utilities', () => {
     });
   });
 
-  it('ships complete rich English instructional content for all 6 chapters and 32 exercises in Heavy Metal Rhythm Vol. 2', () => {
-    const bookPath = path.resolve(
-      import.meta.dirname,
-      '../../public/books/heavy-metal-rhythm-2/book.json',
-    );
-    const book = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as CuratedBook;
-    expect(book.chapters).toHaveLength(6);
+  it('catalogs all 3 curated books in curriculum order with complete rich English lessons and valid alphaTab .gp binaries', () => {
+    const booksDir = path.resolve(import.meta.dirname, '../../public/books');
+    const catalog = JSON.parse(
+      fs.readFileSync(path.join(booksDir, 'catalog.json'), 'utf8'),
+    ) as BookCatalogPayload;
 
-    const flat = flattenBookExercises(book);
-    expect(flat).toHaveLength(32);
+    expect(catalog.books.map((b) => b.id)).toEqual([
+      'heavy-metal-rhythm-1',
+      'heavy-metal-rhythm-2',
+      'heavy-metal-lead-1',
+    ]);
 
-    for (const ch of book.chapters) {
-      expect(ch.overview.length).toBeGreaterThan(80);
-      expect(ch.keyConcepts.length).toBeGreaterThanOrEqual(3);
+    const expectedCounts: Record<string, number> = {
+      'heavy-metal-rhythm-1': 31,
+      'heavy-metal-rhythm-2': 32,
+      'heavy-metal-lead-1': 33,
+    };
+
+    const settings = new alphaTab.Settings();
+    let totalVerifiedGp = 0;
+
+    for (const entry of catalog.books) {
+      const bookPath = path.join(booksDir, entry.id, 'book.json');
+      const coverPath = path.join(booksDir, entry.id, 'cover.svg');
+      expect(fs.existsSync(coverPath), `Missing cover.svg for ${entry.id}`).toBe(true);
+
+      const book = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as CuratedBook;
+      expect(book.chapters).toHaveLength(6);
+
+      const flat = flattenBookExercises(book);
+      expect(flat).toHaveLength(expectedCounts[entry.id]!);
+      expect(entry.exerciseCount).toBe(flat.length);
+
+      for (const ch of book.chapters) {
+        expect(ch.overview.length).toBeGreaterThan(80);
+        expect(ch.keyConcepts.length).toBeGreaterThanOrEqual(3);
+      }
+
+      for (const { exercise } of flat) {
+        expect(exercise.summary.length).toBeGreaterThan(30);
+        expect(exercise.theoryExplanation.length).toBeGreaterThan(80);
+        expect(exercise.mechanics.frettingHand.length).toBeGreaterThan(30);
+        expect(exercise.mechanics.pickingHand.length).toBeGreaterThan(30);
+        expect(exercise.practiceSteps.length).toBeGreaterThanOrEqual(3);
+        expect(exercise.commonMistakes.length).toBeGreaterThanOrEqual(2);
+        expect(exercise.checklist.length).toBeGreaterThanOrEqual(3);
+
+        // Verify real binary .gp parsing via alphaTab ScoreLoader
+        const gpPath = path.resolve(import.meta.dirname, '../../public', exercise.scoreUrl);
+        const bytes = new Uint8Array(fs.readFileSync(gpPath));
+        const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(bytes, settings);
+        expect(score.tracks.length, `${entry.id}/${exercise.id} tracks`).toBeGreaterThanOrEqual(2);
+        expect(score.masterBars.length, `${entry.id}/${exercise.id} bars`).toBeGreaterThanOrEqual(4);
+        if (entry.id === 'heavy-metal-lead-1') {
+          expect(score.tracks.length, `Lead Vol. 1 ${exercise.id} multi-track`).toBe(3);
+        }
+        totalVerifiedGp += 1;
+      }
     }
 
-    for (const { exercise } of flat) {
-      expect(exercise.summary.length).toBeGreaterThan(30);
-      expect(exercise.theoryExplanation.length).toBeGreaterThan(80);
-      expect(exercise.mechanics.frettingHand.length).toBeGreaterThan(30);
-      expect(exercise.mechanics.pickingHand.length).toBeGreaterThan(30);
-      expect(exercise.practiceSteps.length).toBeGreaterThanOrEqual(3);
-      expect(exercise.commonMistakes.length).toBeGreaterThanOrEqual(2);
-      expect(exercise.checklist.length).toBeGreaterThanOrEqual(3);
-    }
+    expect(totalVerifiedGp).toBe(96);
   });
 });
 

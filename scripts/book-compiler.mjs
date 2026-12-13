@@ -50,8 +50,10 @@ export function compileBilingualBook({ repoRoot, bookMeta, zhMeta, coverSvg, cha
 ${tr.tex.trim()}`;
       });
 
-      const alphaTex = `\\title "${ex.en.title}"
-\\artist "${bookMeta.title}"
+      const safeTitle = ex.en.title.replace(/"/g, '\\"');
+      const safeArtist = bookMeta.title.replace(/"/g, '\\"');
+      const alphaTex = `\\title "${safeTitle}"
+\\artist "${safeArtist}"
 \\tempo ${ex.targetBpm}
 ${trackBlocks.join('\n\n')}
 `;

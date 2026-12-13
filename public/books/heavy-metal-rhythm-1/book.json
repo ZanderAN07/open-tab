@@ -1,0 +1,2143 @@
+{
+  "id": "heavy-metal-rhythm-1",
+  "order": 1,
+  "title": "Heavy Metal Rhythm Guitar — Vol. 1",
+  "subtitle": "Foundations of Power Chords, Muting & Rock Rhythm (Chapters 1–6)",
+  "author": "OpenTab Curated Curriculum",
+  "description": "A foundational 6-chapter heavy metal rhythm guitar workbook building from 6th- and 5th-string power chords, palm muting, and left-hand scratches to fourth dyads, syncopation, legato riffs, open chords, and blues-scale metal grooves.",
+  "difficulty": "Beginner – Intermediate",
+  "language": "en",
+  "license": "CC0-1.0 (Original OpenTab Study Exercises)",
+  "coverUrl": "books/heavy-metal-rhythm-1/cover.svg",
+  "chapterCount": 6,
+  "exerciseCount": 31,
+  "tags": [
+    "Heavy Metal",
+    "Power Chords",
+    "Palm Muting",
+    "Syncopation",
+    "Blues Riffs",
+    "Foundations"
+  ],
+  "updatedAt": "2026-12-13T00:47:47.649Z",
+  "chapters": [
+    {
+      "id": "ch01",
+      "number": 1,
+      "title": "Chapter 1 — Power Chords & Basic Rhythms",
+      "summary": "Master 6th- and 5th-string power chords, whole/half/quarter/eighth rhythms, string transitions, clean rests, power-chord slides, and your first rock study.",
+      "overview": "Chapter 1 lays the physical and rhythmic foundation of heavy metal rhythm guitar. You will shape sturdy two-note power chords on the 6th and 5th strings, lock your picking hand to whole, half, quarter, and eighth-note pulses, jump cleanly between strings, silence rests on command, glide through power-chord slides, and combine every skill in your first 8-bar rhythm study.",
+      "keyConcepts": [
+        "Build movable two-note power chords (root + perfect 5th) on the 6th and 5th strings using index + ring/pinky.",
+        "Count whole (4 beats), half (2 beats), quarter (1 beat), and eighth (1/2 beat) note durations accurately with a metronome.",
+        "Switch smoothly between 6th- and 5th-string roots while muting unused adjacent strings.",
+        "Execute silent rests and clean power-chord slides to add articulation and movement to simple progressions."
+      ],
+      "exercises": [
+        {
+          "id": "ch01-01-sixth-string-power-chords",
+          "order": 1,
+          "title": "6th-String Power Chords & Whole/Half Pulse",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 88,
+          "recommendedStartBpm": 60,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Power Chords",
+            "6th-String Root"
+          ],
+          "focus": "Shape clean two-note power chords (G5, A5, F5, E5) on strings 6 and 5 while sustaining whole and half notes cleanly.",
+          "tips": [
+            "Start at 65 BPM and count \"1-2-3-4\" aloud on Bars 1–2 so each whole note sustains its full four beats.",
+            "On Bars 3–4, shift your entire index + ring hand frame as one locked unit between G5 (3/5), A5 (5/7), F5 (1/3), and open E5 (0/2)."
+          ],
+          "summary": "Shape clean two-note power chords (G5, A5, F5, E5) on strings 6 and 5 while sustaining whole and half notes cleanly.",
+          "theoryExplanation": "A power chord (labeled \"5\", such as G5 or A5) contains only a root note and a perfect fifth—no major or minor third. Because those two pitches reinforce each other harmonically without clashing overtones, power chords roar clearly through high-gain distortion anywhere along the 6th string.",
+          "mechanics": {
+            "frettingHand": "Place your index finger right behind the root fret on the 6th string and your ring finger (or pinky) two frets higher on the 5th string; let the underside of your index lightly mute strings 4–1.",
+            "pickingHand": "Use a single firm, relaxed downstroke strictly across strings 6 and 5 so only your two target pitches sound."
+          },
+          "practiceSteps": [
+            "Start at 65 BPM and count \"1-2-3-4\" aloud on Bars 1–2 so each whole note sustains its full four beats.",
+            "On Bars 3–4, shift your entire index + ring hand frame as one locked unit between G5 (3/5), A5 (5/7), F5 (1/3), and open E5 (0/2).",
+            "Listen closely for unwanted open D or G string bleed—adjust your index finger angle to mute them passively.",
+            "Use Ramp to Target (65 → 88 BPM) once every chord rings full and buzz-free."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Picking through strings 4 and 3 accidentally, causing dissonant open-string ring.",
+              "fix": "Rest the soft belly of your index finger lightly against strings 4–1 and keep your pick stroke focused tightly on the bottom two strings."
+            },
+            {
+              "mistake": "Rebuilding the chord finger by finger on every fret change.",
+              "fix": "Keep the two-fret spacing frozen in mid-air while gliding smoothly along the 6th string."
+            }
+          ],
+          "checklist": [
+            "G5 (3/5), A5 (5/7), F5 (1/3), and E5 (0/2) ring cleanly with zero fret buzz",
+            "Unused strings 4–1 stay completely quiet on every downstroke",
+            "Whole notes (4 beats) and half notes (2 beats) hold accurately at 88 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Whole-note G5 (fret 3) and A5 (fret 5) — focus on steady grip and sustain."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Half-note shifts G5 → A5 moving the locked two-finger frame."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Half-note F5 (fret 1) resolving cleanly down to open E5 (0/2)."
+            }
+          ],
+          "fileName": "ch01-01-sixth-string-power-chords.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-01-sixth-string-power-chords.gp",
+          "fileSize": 3295
+        },
+        {
+          "id": "ch01-02-fifth-string-power-chords-and-quarters",
+          "order": 2,
+          "title": "5th-String Power Chords & Quarter-Note Drive",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 92,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Power Chords",
+            "5th-String Root",
+            "Quarter Notes"
+          ],
+          "focus": "Move your power-chord shape onto strings 5 and 4 (C5, D5, E5, B5, A5) with steady quarter-note downstrokes and silent 6th-string muting.",
+          "tips": [
+            "Start at 65 BPM and test your 6th-string mute by lightly brushing the low E string—it should sound completely dead.",
+            "Loop Bars 1–2 (C5 → D5 → E5 → D5 → C5) keeping every quarter note uniform in volume."
+          ],
+          "summary": "Move your power-chord shape onto strings 5 and 4 (C5, D5, E5, B5, A5) with steady quarter-note downstrokes and silent 6th-string muting.",
+          "theoryExplanation": "Because the 5th and 4th strings are tuned a perfect fourth apart just like strings 6 and 5, the exact same two-finger shape works on the 5th string (fret 2 = B5, fret 3 = C5, fret 5 = D5, fret 7 = E5, open = A5). Mastering 5th-string roots doubles your chord reach while keeping hand movement compact.",
+          "mechanics": {
+            "frettingHand": "Nudge the very tip of your index finger gently against the underside of the 6th string so it cannot drone open while you strum strings 5 and 4.",
+            "pickingHand": "Lock firm, consistent downstrokes directly onto every metronome quarter-note click (1–2–3–4)."
+          },
+          "practiceSteps": [
+            "Start at 65 BPM and test your 6th-string mute by lightly brushing the low E string—it should sound completely dead.",
+            "Loop Bars 1–2 (C5 → D5 → E5 → D5 → C5) keeping every quarter note uniform in volume.",
+            "Drill Bar 3’s climbing walk (B5 → C5 → D5) resolving into open A5 in Bar 4.",
+            "Ramp cleanly from 65 to 92 BPM without rushing between chord shifts."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Open 6th string rings underneath C5 and D5, muddying the bass note.",
+              "fix": "Slide your index fingertip 2 mm higher across the A string until it touches the side of the low E string."
+            },
+            {
+              "mistake": "Quarter notes speed up on easier repeated chords.",
+              "fix": "Keep the Metronome enabled and sink each downstroke squarely on the click."
+            }
+          ],
+          "checklist": [
+            "Low E string remains completely muted across every 5th-string power chord",
+            "Clean, even quarter-note pulse across C5, D5, E5, B5, and open A5",
+            "Smooth fret shifts across frets 0–7 at 92 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Steady quarter-note C5 (fret 3) stepping up to D5 (fret 5)."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Peak at E5 (fret 7) walking cleanly back through D5 and C5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "B5 → C5 → D5 climb resolving cleanly to open A5 (0/2)."
+            }
+          ],
+          "fileName": "ch01-02-fifth-string-power-chords-and-quarters.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-02-fifth-string-power-chords-and-quarters.gp",
+          "fileSize": 3704
+        },
+        {
+          "id": "ch01-03-string-crossing-power-chords",
+          "order": 3,
+          "title": "6th-to-5th String Power-Chord Transitions",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "String Crossing",
+            "Power Chords"
+          ],
+          "focus": "Jump cleanly across strings at the same fret (G5 ↔ C5 at fret 3, A5 ↔ D5 at fret 5) without dragging finger noise or hitting open strings.",
+          "tips": [
+            "Loop Bar 1 at 68 BPM focusing strictly on hopping cleanly from G5 (3.6/5.5) down to C5 (3.5/5.4) right on beat 3.",
+            "Add Bar 2 (A5 → D5 at fret 5) and check that the 6th string stops ringing the instant C5 or D5 lands."
+          ],
+          "summary": "Jump cleanly across strings at the same fret (G5 ↔ C5 at fret 3, A5 ↔ D5 at fret 5) without dragging finger noise or hitting open strings.",
+          "theoryExplanation": "Classic rock progressions constantly pair a chord on the 6th string with the chord directly underneath it on the 5th string (a fourth higher: G5 → C5 at fret 3, A5 → D5 at fret 5). Crossing strings vertically saves massive distance compared to sliding up and down a single string.",
+          "mechanics": {
+            "frettingHand": "Lift both fingers together just 2 mm off the strings and drop straight onto the next string pair—never roll sluggishly one finger at a time.",
+            "pickingHand": "Shift your wrist anchor down one string spacing when moving from strings 6–5 to strings 5–4 so pick accuracy stays effortless."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 68 BPM focusing strictly on hopping cleanly from G5 (3.6/5.5) down to C5 (3.5/5.4) right on beat 3.",
+            "Add Bar 2 (A5 → D5 at fret 5) and check that the 6th string stops ringing the instant C5 or D5 lands.",
+            "Isolate Bar 3 where every single quarter note crosses strings (G5 → C5 → A5 → D5).",
+            "Ramp smoothly from 70 to 96 BPM with crisp, silent string changes."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Old 6th-string root keeps ringing after crossing to the 5th string.",
+              "fix": "Let your index fingertip kiss the 6th string immediately upon landing on the 5th string to silence it cleanly."
+            },
+            {
+              "mistake": "Pick hits the 6th string by mistake on Bar 3’s rapid string hops.",
+              "fix": "Watch your picking hand during a slow 65 BPM pass until the small 6–5 ↔ 5–4 wrist shift becomes automatic."
+            }
+          ],
+          "checklist": [
+            "Clean simultaneous two-finger hops between G5↔C5 (fret 3) and A5↔D5 (fret 5)",
+            "Zero lingering 6th-string bleed during 5th-string chords",
+            "Bar 3 rapid beat-by-beat string crossings stay locked at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Two beats per chord: fret-3 hop (G5 → C5) and fret-5 hop (A5 → D5)."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "One beat per chord crossing strings continuously: G5 → C5 → A5 → D5."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "C5 resolving cleanly down to open low E5."
+            }
+          ],
+          "fileName": "ch01-03-string-crossing-power-chords.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-03-string-crossing-power-chords.gp",
+          "fileSize": 3682
+        },
+        {
+          "id": "ch01-04-eighth-notes-and-rests",
+          "order": 4,
+          "title": "Driving 8th-Note Downpicking & Crisp Rests",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Eighth Notes",
+            "Rests",
+            "Downpicking"
+          ],
+          "focus": "Build steady eighth-note downpicking drive (\"1 & 2 & 3 & 4 &\") contrasted with dead-silent quarter and eighth rests.",
+          "tips": [
+            "Turn on the Metronome at 75 BPM and count \"1 & 2 & 3 & 4 &\" steadily through Bar 1’s unbroken eighth notes.",
+            "Loop Bar 2 (C5 – rest – D5 – rest) and practice killing each chord sharply on beats 2 and 4."
+          ],
+          "summary": "Build steady eighth-note downpicking drive (\"1 & 2 & 3 & 4 &\") contrasted with dead-silent quarter and eighth rests.",
+          "theoryExplanation": "Steady eighth-note downpicking is the heartbeat of classic heavy metal and punk rhythm guitar. Pairing continuous eighth notes (Bar 1) with bold silent rests (Bars 2–4) gives riffs punch and dramatic breathing room—silence is just as musical as the notes you strike.",
+          "mechanics": {
+            "frettingHand": "On every rest, relax fretting pressure instantly while keeping your fingers resting across the strings so they stop dead without harmonic noise.",
+            "pickingHand": "Use compact, wrist-driven downstrokes on every eighth note, and drop the side of your picking palm flat onto the strings right on every written rest."
+          },
+          "practiceSteps": [
+            "Turn on the Metronome at 75 BPM and count \"1 & 2 & 3 & 4 &\" steadily through Bar 1’s unbroken eighth notes.",
+            "Loop Bar 2 (C5 – rest – D5 – rest) and practice killing each chord sharply on beats 2 and 4.",
+            "Isolate Bar 3 where short eighth-note rests open sudden pockets right before G5 on the \"&\" of beats 2 and 4.",
+            "Ramp smoothly from 75 to 104 BPM while keeping every rest razor-clean."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Chords ring softly through the written rests under distortion.",
+              "fix": "Combine both hands on every rest: relax fretting grip AND touch the strings with your picking palm simultaneously."
+            },
+            {
+              "mistake": "Arm tenses up during Bar 1’s eight consecutive downstrokes.",
+              "fix": "Keep strokes small (4–5 mm) pivoting from the wrist rather than swinging from the elbow."
+            }
+          ],
+          "checklist": [
+            "Bar 1 eighth-note downstrokes sound completely even in spacing and attack",
+            "Quarter rests (Bar 2) and eighth rests (Bar 3) stop dead silent immediately",
+            "Played cleanly through all 4 bars at 104 BPM with relaxed picking wrist"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Continuous driving eighth-note downpicking across E5, G5, and A5."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Punchy quarter-note stabs (C5, D5) separated by sharp silent rests on beats 2 and 4."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Syncopated eighth-note rests leading into a crisp D5–C5–E5 closing stop."
+            }
+          ],
+          "fileName": "ch01-04-eighth-notes-and-rests.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-04-eighth-notes-and-rests.gp",
+          "fileSize": 3985
+        },
+        {
+          "id": "ch01-05-power-chord-slides",
+          "order": 5,
+          "title": "Power-Chord Slides & Articulation",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Slides",
+            "Power Chords"
+          ],
+          "focus": "Connect power chords smoothly across the 6th and 5th strings using continuous-pressure ascending and descending slides.",
+          "tips": [
+            "Start at 75 BPM and loop Bar 1’s G5 → A5 slide (fret 3 → 5) until the destination A5 rings clearly without re-picking.",
+            "Loop Bar 2 to master both ascending (5 → 7) and descending (5 → 3) slides cleanly on the beat."
+          ],
+          "summary": "Connect power chords smoothly across the 6th and 5th strings using continuous-pressure ascending and descending slides.",
+          "theoryExplanation": "A legato power-chord slide connects two chords with a single pick stroke: you pick the starting chord and glide your locked two-finger shape directly to the destination fret without re-picking. Slides add vocal weight and slick studio momentum to simple rock chord progressions.",
+          "mechanics": {
+            "frettingHand": "Maintain steady, unbroken downward pressure on both strings while sliding so the chord never dies mid-flight; look directly at your destination fret before moving so you stop on a dime.",
+            "pickingHand": "Pick the starting chord decisively and let the slide carry the second chord—only pick again on the next unslid beat."
+          },
+          "practiceSteps": [
+            "Start at 75 BPM and loop Bar 1’s G5 → A5 slide (fret 3 → 5) until the destination A5 rings clearly without re-picking.",
+            "Loop Bar 2 to master both ascending (5 → 7) and descending (5 → 3) slides cleanly on the beat.",
+            "Move to the 5th string in Bars 3–4 (C5 → D5 → E5 → C5) while keeping your 6th-string index mute active throughout the slide.",
+            "Ramp cleanly from 75 to 108 BPM with crisp rhythmic arrivals."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Chord cuts out halfway through the slide.",
+              "fix": "Keep consistent fingertip pressure against the fretboard during the entire glide—don’t lighten up until you reach a rest."
+            },
+            {
+              "mistake": "Sliding past fret 5 or fret 7 by one fret.",
+              "fix": "Fix your eyes on the target fret wire (never stare at your sliding fingers) and your hand will naturally brake right on target."
+            }
+          ],
+          "checklist": [
+            "Destination chords ring clearly after every ascending and descending slide without re-picking",
+            "Slides land squarely on the target fret and beat with zero overshooting",
+            "Clean 6th-string muting maintained throughout 5th-string slides in Bars 3–4 at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Ascending G5 → A5 slide (frets 3 → 5) establishing the sliding feel."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Back-to-back ascending (A5 → B5) and descending (A5 → G5) slides."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "5th-string slides climbing C5 → D5 → E5 and gliding back to open E5."
+            }
+          ],
+          "fileName": "ch01-05-power-chord-slides.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-05-power-chord-slides.gp",
+          "fileSize": 3829
+        },
+        {
+          "id": "ch01-06-steel-chains-etude",
+          "order": 6,
+          "title": "Iron Chains — Chapter 1 Rhythm Study",
+          "type": "etude",
+          "difficulty": "Beginner",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Power Chords",
+            "Eighth Notes",
+            "Rests",
+            "Slides"
+          ],
+          "focus": "Combine 6th- and 5th-string power chords, driving eighth notes, silent rests, and slides in your first complete 8-bar metal song study.",
+          "tips": [
+            "Use Measure Loop on Bars 1–4 at 80 BPM until the G5→A5 slide and Bar 2 rest feel completely natural.",
+            "Loop Bars 5–8 separately to nail the driving C5–D5 chorus, E5→D5 descending slide, and Bar 7 string-crossing climb."
+          ],
+          "summary": "Combine 6th- and 5th-string power chords, driving eighth notes, silent rests, and slides in your first complete 8-bar metal song study.",
+          "theoryExplanation": "Iron Chains puts every Chapter 1 tool into a classic two-part metal song form: Bars 1–4 introduce a sliding E5 main verse riff with dramatic rests, while Bars 5–8 lift into a driving C5–D5–E5 chorus before locking into a climbing Bar 7 turnaround.",
+          "mechanics": {
+            "frettingHand": "Keep your locked two-finger power-chord frame ready as you move smoothly between open E5, sliding 6th-string chords (Bar 1), and 5th-string chorus chords (Bars 3–6).",
+            "pickingHand": "Maintain strong, even downstrokes across every eighth-note burst and mute dead-quiet on the Bar 2 and Bar 6 rests."
+          },
+          "practiceSteps": [
+            "Use Measure Loop on Bars 1–4 at 80 BPM until the G5→A5 slide and Bar 2 rest feel completely natural.",
+            "Loop Bars 5–8 separately to nail the driving C5–D5 chorus, E5→D5 descending slide, and Bar 7 string-crossing climb.",
+            "Play all 8 bars straight through with the companion bass track to feel the full band groove.",
+            "Use Ramp to Target (80 → 112 BPM) to complete Chapter 1 cleanly."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Missing the string cross from Bar 3’s open E5 (6th string) straight onto C5 (5th string).",
+              "fix": "Look at fret 3 on the A string during beat 2 of Bar 3 so your index lands cleanly with the low E muted."
+            },
+            {
+              "mistake": "Rushing the final half-note E5 hits in Bar 8.",
+              "fix": "Count \"1–2, 3–4\" firmly through the closing bar so the ending feels heavy and authoritative."
+            }
+          ],
+          "checklist": [
+            "Verse (Bars 1–4): crisp eighth notes, clean slides (G5→A5 and C5→D5), and silent Bar 2 rest",
+            "Chorus (Bars 5–8): confident 5th-string drive, descending E5→D5 slide, and Bar 7 string crossings",
+            "Played all 8 bars cleanly twice in a row at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Main verse hook: E5 eighth-note drive → G5→A5 slide → sharp rest turnaround."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Verse answer climbing onto 5th-string C5→D5 and cycling back."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Chorus lift: driving C5–D5 eighth notes into an E5→D5 slide and beat-4 stop."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "G5–A5–C5–D5 string-crossing climb resolving into bold E5 half notes."
+            }
+          ],
+          "fileName": "ch01-06-steel-chains-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch01-06-steel-chains-etude.gp",
+          "fileSize": 5077
+        }
+      ]
+    },
+    {
+      "id": "ch02",
+      "number": 2,
+      "title": "Chapter 2 — Extended Power Chords, Fingering & Palm Muting",
+      "summary": "Thicken your sound with 3-note extended power chords, streamline fret shifts with economy fingering, navigate chromatic sharps/flats, and unlock heavy palm-muted pedal riffs.",
+      "overview": "Chapter 2 transforms basic chords into a genuine heavy metal rhythm tone. You will add the octave to create massive 3-note power chords, eliminate wasted motion with economy fingering, map chromatic sharps and flats along the low strings, and master the single most defining technique in metal guitar: tight right-hand palm muting over open pedal tones.",
+      "keyConcepts": [
+        "Add the octave root on the third string of a power chord (root–5th–octave) for richer, fuller studio weight.",
+        "Use economy fingering (pinky/ring anchoring and minimal finger lift) to keep rapid transitions smooth and quiet.",
+        "Locate chromatic sharp/flat roots (F#5, G#5, Bb5, C#5) along strings 6 and 5 for darker rock/metal movement.",
+        "Rest the side of your picking palm gently over the bridge saddles to produce tight, chunky palm-muted pedal riffs."
+      ],
+      "exercises": [
+        {
+          "id": "ch02-01-extended-three-note-power-chords",
+          "order": 1,
+          "title": "3-Note Extended Power Chords (Root–5th–Octave)",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 96,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Extended Power Chords",
+            "3-Note Voicings"
+          ],
+          "focus": "Add the octave root with your pinky to transform 2-note power chords into thick, roaring 3-note voicings across strings 6–4 and 5–3.",
+          "tips": [
+            "Start at 68 BPM and arpeggiate each 3-note shape (3-5-5, 5-7-7, 7-9-9) string by string to verify the pinky octave rings clear.",
+            "Loop Bars 1–2 shifting between 6th-string roots (G5, A5) and 5th-string roots (C5, D5)."
+          ],
+          "summary": "Add the octave root with your pinky to transform 2-note power chords into thick, roaring 3-note voicings across strings 6–4 and 5–3.",
+          "theoryExplanation": "Adding the octave above the root (e.g., G–D–G on frets 3–5–5) doubles the fundamental pitch an octave higher, giving your rhythm guitar bright midrange cut without sacrificing the neutral power-chord punch. It also bridges smoothly toward full barre chords later.",
+          "mechanics": {
+            "frettingHand": "Use index on the root, ring on the 5th, and pinky tucked directly beneath your ring finger on the octave (same fret, next string). For open E5 (0-2-2), flatten your index cleanly across frets 2–2.",
+            "pickingHand": "Sweep cleanly across all three strings of each power chord so the high octave rings equally alongside the low root."
+          },
+          "practiceSteps": [
+            "Start at 68 BPM and arpeggiate each 3-note shape (3-5-5, 5-7-7, 7-9-9) string by string to verify the pinky octave rings clear.",
+            "Loop Bars 1–2 shifting between 6th-string roots (G5, A5) and 5th-string roots (C5, D5).",
+            "Drill Bar 3’s rapid E5 → D5 → C5 → A5 descent without letting your pinky lift off the fretboard.",
+            "Ramp cleanly from 70 to 96 BPM with full three-string body."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Pinky octave sounds dull or muted behind the ring finger.",
+              "fix": "Tuck your ring finger slightly back by 1 mm so your pinky fits right up next to the metal fret wire."
+            },
+            {
+              "mistake": "Pick only catches the lowest two strings, leaving the octave unheard.",
+              "fix": "Extend your downstroke follow-through slightly to sweep smoothly through all three strings."
+            }
+          ],
+          "checklist": [
+            "All three strings (root, 5th, octave) ring cleanly on every 6th- and 5th-string chord",
+            "Pinky stays aligned tightly with the ring finger during shifts across frets 3–9",
+            "Played smoothly with full studio weight at 96 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "6th-string 3-note G5 (3-5-5) stepping up to A5 (5-7-7)."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "5th-string 3-note C5 (3-5-5) and D5 (5-7-7) with muted 6th string."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending E5–D5–C5–A5–G5 resolving into fat open 3-note E5 (0-2-2)."
+            }
+          ],
+          "fileName": "ch02-01-extended-three-note-power-chords.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch02-01-extended-three-note-power-chords.gp",
+          "fileSize": 3847
+        },
+        {
+          "id": "ch02-02-economy-fingering-and-chromatics",
+          "order": 2,
+          "title": "Economy Fingering & Chromatic Sharps/Flats",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 102,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Economy Fingering",
+            "Chromatic Roots",
+            "Power Chords"
+          ],
+          "focus": "Navigate sharp and flat power chords (F#5, G#5, Bb5, C#5, Eb5) smoothly with zero wasted finger lift.",
+          "tips": [
+            "At 70 BPM, name each chromatic root aloud as you play: E → F# (2) → G (3) → G# (4) → A (5) → Bb (6).",
+            "Loop Bar 3–4 on the 5th string and name B (2) → C (3) → C# (4) → D (5) → Eb (6) → D (5) → F# (2) → E (0)."
+          ],
+          "summary": "Navigate sharp and flat power chords (F#5, G#5, Bb5, C#5, Eb5) smoothly with zero wasted finger lift.",
+          "theoryExplanation": "Between natural notes like F–G, G–A, A–B, C–D, and D–E sit chromatic sharp/flat frets (F#/Gb at fret 2, G#/Ab at fret 4, Bb/A# at fret 6, C#/Db at fret 4 A-string, Eb/D# at fret 6 A-string). Economy fingering glides one fret at a time with minimal finger height so chromatic heavy metal climbs stay razor-clean.",
+          "mechanics": {
+            "frettingHand": "Keep your fingers hovering right above the strings during open E5 → F#5 (fret 2), then glide 1-fret increments smoothly (2 → 3 → 4 → 5 → 6) without lifting off the string winding.",
+            "pickingHand": "Keep consistent downstrokes across both the eighth-note climbs (Bars 1 & 3) and quarter-note pivots (Bars 2 & 4)."
+          },
+          "practiceSteps": [
+            "At 70 BPM, name each chromatic root aloud as you play: E → F# (2) → G (3) → G# (4) → A (5) → Bb (6).",
+            "Loop Bar 3–4 on the 5th string and name B (2) → C (3) → C# (4) → D (5) → Eb (6) → D (5) → F# (2) → E (0).",
+            "Minimize string-squeak by relaxing fingertip pressure slightly on the exact split-second of each fret glide.",
+            "Ramp steadily from 72 to 102 BPM with zero jerky hand hops."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Lifting fingers high off the fretboard between adjacent frets 2, 3, and 4.",
+              "fix": "Slide silently along the strings with relaxed pressure—never bounce your hand off the neck."
+            },
+            {
+              "mistake": "Forgetting there is no sharp/flat between B–C or E–F.",
+              "fix": "Verify Bar 3 moves directly from B (fret 2) to C (fret 3), and remember E (open) to F (fret 1) is also one half-step."
+            }
+          ],
+          "checklist": [
+            "Can accurately name F#, G#, Bb (6th string) and C#, Eb (5th string) while playing",
+            "One-fret chromatic shifts stay quiet, compact, and free of excessive finger lift",
+            "Clean execution across all 4 bars at 102 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "6th-string chromatic climb: E5 → F#5 → G5 → G#5 → A5 → Bb5 → A5 → G5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "5th-string climb: B5 → C5 → C#5 → D5 → Eb5 → D5 stepping down to F#5 → E5."
+            }
+          ],
+          "fileName": "ch02-02-economy-fingering-and-chromatics.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch02-02-economy-fingering-and-chromatics.gp",
+          "fileSize": 4350
+        },
+        {
+          "id": "ch02-03-right-hand-palm-muting",
+          "order": 3,
+          "title": "Right-Hand Palm Muting & Dynamic Contrast",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 110,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Palm Muting",
+            "Downpicking"
+          ],
+          "focus": "Find the exact bridge sweet spot for chunky heavy-metal palm mutes and explode cleanly into unmuted power-chord accents.",
+          "tips": [
+            "Before pressing Play, strike open low E repeatedly while sliding your palm millimeter by millimeter forward from the bridge until you hear a thick, resonant \"chug\".",
+            "Loop Bars 1–2 at 80 BPM focusing on the sharp contrast between six tight muted E strokes and the loud G5–A5 accent."
+          ],
+          "summary": "Find the exact bridge sweet spot for chunky heavy-metal palm mutes and explode cleanly into unmuted power-chord accents.",
+          "theoryExplanation": "Palm muting (marked P.M.) is the signature sound of heavy metal rhythm guitar. Lightly damping the strings right where they meet the bridge saddles strips away unruly treble wash while amplifying a tight, percussive low-end \"chug\" that makes unmuted chords burst out like thunder.",
+          "mechanics": {
+            "frettingHand": "Keep your fretting fingers relaxed above frets 2, 3, and 5 during open-string chugs so every accented chord snaps into place immediately.",
+            "pickingHand": "Lay the karate-chop outer edge of your picking palm directly over the metal bridge saddles—too far forward kills the pitch, too far back removes the mute. Lift your palm 1 cm cleanly on unmuted chords."
+          },
+          "practiceSteps": [
+            "Before pressing Play, strike open low E repeatedly while sliding your palm millimeter by millimeter forward from the bridge until you hear a thick, resonant \"chug\".",
+            "Loop Bars 1–2 at 80 BPM focusing on the sharp contrast between six tight muted E strokes and the loud G5–A5 accent.",
+            "Move to the open A string in Bars 3–4—notice your palm drops slightly lower to mute string 5 cleanly without letting string 6 ring.",
+            "Ramp smoothly from 80 to 110 BPM with uniform chug volume."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Muted notes sound like dead lifeless clicks with no bass pitch.",
+              "fix": "Your palm is too far toward the neck—pull back ~5 mm directly onto the bridge saddles."
+            },
+            {
+              "mistake": "Forgetting to lift the palm on the accented G5, A5, C5, and D5 chords.",
+              "fix": "Exaggerate lifting your palm slightly on unmuted chords at 80 BPM so the dynamic pop becomes unmistakable."
+            }
+          ],
+          "checklist": [
+            "Found the exact bridge sweet spot delivering tight, pitched low-end chugs on strings 6 and 5",
+            "Unmuted power-chord accents burst out dramatically louder and brighter than muted chugs",
+            "Consistent eighth-note downpicking locked cleanly at 110 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Open low-E palm-muted chugs punctuated by unmuted G5, A5, and F#5 accents."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Open A-string palm-muted chugs answered by C5–D5 and a closing 3-note E5 stop."
+            }
+          ],
+          "fileName": "ch02-03-right-hand-palm-muting.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch02-03-right-hand-palm-muting.gp",
+          "fileSize": 4270
+        },
+        {
+          "id": "ch02-04-open-string-pedal-tone-riffs",
+          "order": 4,
+          "title": "Open-String Pedal-Tone Heavy Metal Riffs",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Pedal Tone",
+            "Palm Muting",
+            "Power Chords"
+          ],
+          "focus": "Weave moving A-string power chords (D5, E5, F5, C5, B5) around a relentless palm-muted low-E pedal tone.",
+          "tips": [
+            "Loop Bar 1 at 80 BPM focusing on rapid, clean switching between string 6 (muted) and strings 5–4 (unmuted D5 and E5).",
+            "Check that your left index finger arches slightly off string 6 during the pedal notes so open E never gets choked."
+          ],
+          "summary": "Weave moving A-string power chords (D5, E5, F5, C5, B5) around a relentless palm-muted low-E pedal tone.",
+          "theoryExplanation": "A pedal tone is a repeating anchor pitch (here the palm-muted open 6th string E) that keeps pulsing beneath changing chords on an upper string. Because the bass note stays rooted on E while the upper chords climb D5 → E5 → F5 and descend through C5 → B5, the riff builds hypnotic heavy-metal drive.",
+          "mechanics": {
+            "frettingHand": "Keep your index finger gliding cleanly along the 5th string (frets 2, 3, 5, 7, 8) without ever touching or choking the open 6th string during the pedal strokes.",
+            "pickingHand": "Alternate effortlessly between palm-muted single-string strokes on string 6 and unmuted two-string power-chord stabs on strings 5–4."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 80 BPM focusing on rapid, clean switching between string 6 (muted) and strings 5–4 (unmuted D5 and E5).",
+            "Check that your left index finger arches slightly off string 6 during the pedal notes so open E never gets choked.",
+            "Isolate Bar 3–4’s dramatic climb up to F5 (fret 8) and cascading descent back to E5.",
+            "Ramp from 85 to 116 BPM keeping every low-E pedal stroke crisp and machine-tight."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Accidentally muting the open low E string with the tip of the fretting index finger.",
+              "fix": "When playing a pedal-tone riff on the 5th string over an open 6th string, arch your index slightly downward away from string 6 while letting your picking palm control the 6th-string decay."
+            },
+            {
+              "mistake": "Pick accidentally hits the 6th string along with the 5th-string power chord.",
+              "fix": "Practice the tiny vertical pick drop from string 6 down to strings 5–4 slowly at 75 BPM."
+            }
+          ],
+          "checklist": [
+            "Clean separation between muted open low-E pedal strokes and bright unmuted A-string chords",
+            "Zero accidental choking of the open 6th string while fretting frets 2–8 on string 5",
+            "Tight, driving pedal-tone groove across all 4 bars at 116 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Classic E-pedal riff weaving D5–E5–D5 and C5–D5–B5 above tight chugs."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Raises tension by climbing to Phrygian-flavored F5 at fret 8."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Cascading E5–D5–C5–B5 descent locking back into open E5."
+            }
+          ],
+          "fileName": "ch02-04-open-string-pedal-tone-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch02-04-open-string-pedal-tone-riffs.gp",
+          "fileSize": 4331
+        },
+        {
+          "id": "ch02-05-crypt-keeper-etude",
+          "order": 5,
+          "title": "Crypt Echoes — Chapter 2 Rhythm Study",
+          "type": "etude",
+          "difficulty": "Beginner",
+          "targetBpm": 118,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Palm Muting",
+            "Pedal Tone",
+            "Extended Power Chords",
+            "Chromatic Roots"
+          ],
+          "focus": "Unite 3-note extended power chords, dark chromatic roots (Bb5, F#5, F5), tight palm muting, and A/E pedal tones in an 8-bar doom-metal study.",
+          "tips": [
+            "Loop Bars 1–4 at 85 BPM focusing on the menacing G5–F#5–F5 and Bb5–A5–G5 chromatic drops.",
+            "Loop Bars 5–6 separately to master the open-A pedal transition across D5, E5, C5, and B5."
+          ],
+          "summary": "Unite 3-note extended power chords, dark chromatic roots (Bb5, F#5, F5), tight palm muting, and A/E pedal tones in an 8-bar doom-metal study.",
+          "theoryExplanation": "Crypt Echoes channels classic gothic/traditional metal storytelling: Bars 1–4 stalk through dark chromatic descents (G5–F#5–F5 and Bb5–A5–G5–F#5–F5–E5) over a tight low-E pedal, while Bars 5–6 lift the energy onto an open A-string pedal before the final chromatic plunge.",
+          "mechanics": {
+            "frettingHand": "Keep your 3-note extended power-chord grip compact so rapid chromatic descents (6 → 5 → 3 → 2 → 1) stay smooth and effortless.",
+            "pickingHand": "Shift cleanly between low-E bridge mutes (Bars 1–4, 7–8) and open-A bridge mutes (Bars 5–6) without letting unwanted strings hum."
+          },
+          "practiceSteps": [
+            "Loop Bars 1–4 at 85 BPM focusing on the menacing G5–F#5–F5 and Bb5–A5–G5 chromatic drops.",
+            "Loop Bars 5–6 separately to master the open-A pedal transition across D5, E5, C5, and B5.",
+            "Isolate Bar 7’s continuous chromatic cascade (Bb5–A5–G5–F#5–F5) into Bar 8’s heavy E5 finish.",
+            "Stitch all 8 bars together and ramp from 85 → 118 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Losing palm-mute tightness during the shift from low-E pedal (Bar 4) to open-A pedal (Bar 5).",
+              "fix": "Drop your palm 1 string lower during beat 4 of Bar 4 so Bar 5 starts tight and dry on beat 1."
+            },
+            {
+              "mistake": "Fingers spread out during Bar 7’s rapid chromatic run.",
+              "fix": "Simplify to tight 2-note shapes on Bar 7 (as tabbed) so every single eighth note lands razor-sharp."
+            }
+          ],
+          "checklist": [
+            "3-note extended power chords ring thick and authoritative over tight muted pedals",
+            "Clean transition between low-E pedal (Bars 1–4) and open-A pedal (Bars 5–6)",
+            "Full 8-bar study played cleanly twice through at 118 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Dark chromatic G5 → F#5 → F5 descent over tight low-E chugs."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Tritone Bb5 entry descending chromatically into a heavy E5 half note."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Bridge section lifts onto an open-A palm-muted pedal."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Full chromatic cascade (6–5–3–2–1) slamming into three closing E5 strikes."
+            }
+          ],
+          "fileName": "ch02-05-crypt-keeper-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch02-05-crypt-keeper-etude.gp",
+          "fileSize": 5794
+        }
+      ]
+    },
+    {
+      "id": "ch03",
+      "number": 3,
+      "title": "Chapter 3 — Left-Hand Muting, Open Power Chords & Upbeat Accents",
+      "summary": "Add percussive left-hand scratch mutes, master open E5/A5/D5 voicings, fire offbeat upbeat accents, explore rhythmic displacement, and sing on rhythm vibrato.",
+      "overview": "Chapter 3 injects groove, swagger, and expressive articulation into your rhythm playing. You will learn percussive left-hand scratch muting (marked \"x\"), harness huge open-position E5, A5, and D5 power chords, pop offbeat \"&\" upbeat accents, rearrange identical chords into fresh rhythmic variations, and add controlled finger vibrato to sustaining rhythm notes.",
+      "keyConcepts": [
+        "Use light multi-finger left-hand touch across the strings (\"x\") to produce crisp percussive scratch mutes without harmonic squeaks.",
+        "Unlock thunderous open-position E5, A5, and D5 power chords for effortless classic rock riffing.",
+        "Place punchy accents on weak \"&\" upbeats to create forward momentum and groove displacement.",
+        "Apply controlled, steady finger vibrato on sustaining rhythm notes so long tones sing rather than go flat."
+      ],
+      "exercises": [
+        {
+          "id": "ch03-01-left-hand-percussive-muting",
+          "order": 1,
+          "title": "Percussive Left-Hand Scratch Muting (\"x\")",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Left-Hand Muting",
+            "Power Chords"
+          ],
+          "focus": "Turn your guitar into a tight rhythm-section percussion instrument by alternating punchy chords with crisp dead-note scratches.",
+          "tips": [
+            "Start at 75 BPM and test your left-hand mute alone: strum down-up across deadened strings until you hear only a crisp dry \"chk-chk\" with zero pitch.",
+            "Loop Bar 1 alternating G5 – chk – G5 – chk – A5 – chk – A5 – chk cleanly."
+          ],
+          "summary": "Turn your guitar into a tight rhythm-section percussion instrument by alternating punchy chords with crisp dead-note scratches.",
+          "theoryExplanation": "Unlike right-hand palm muting (which keeps a low resonant pitch), left-hand muting (notated as \"x\") cancels pitch completely to produce a sharp, snare-like percussive \"chk\" sound. Using at least two or three lightly resting fretting fingers prevents accidental natural harmonics from ringing out.",
+          "mechanics": {
+            "frettingHand": "Release downward pressure right after each chord and drape your index, middle, and ring fingers gently across the strings (never press to the fret, and never rest just one finger over fret 5 or 7).",
+            "pickingHand": "Keep brisk, confident alternate picking (down on chord, up on \"x\", or down-up on consecutive scratches in Bar 2) so the groove feels electric."
+          },
+          "practiceSteps": [
+            "Start at 75 BPM and test your left-hand mute alone: strum down-up across deadened strings until you hear only a crisp dry \"chk-chk\" with zero pitch.",
+            "Loop Bar 1 alternating G5 – chk – G5 – chk – A5 – chk – A5 – chk cleanly.",
+            "Loop Bar 2 where double scratches (\"x x\") separate C5, D5, and G5 for funky hard-rock bounce.",
+            "Ramp cleanly from 75 to 108 BPM keeping every chord crisp and every scratch tight."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "A high harmonic squeak rings out during the \"x\" scratches at fret 5 or 7.",
+              "fix": "Drape two or three fretting fingers across the strings simultaneously—multi-finger touch kills every harmonic node instantly."
+            },
+            {
+              "mistake": "Pressing too firmly on the \"x\" beats, creating muffled chord notes.",
+              "fix": "Touch the strings with feather-light skin contact only—your strings should not touch the fret wires at all."
+            }
+          ],
+          "checklist": [
+            "All \"x\" scratch mutes sound completely dry and percussive with zero accidental harmonics",
+            "Sharp contrast between ringing power chords and crisp dead-note scratches",
+            "Locked groove across single and double scratches at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Alternating chord/scratch groove across G5 and A5."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Double scratches (\"x x\") adding bouncy funk-rock space between C5, D5, and G5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending A5–G5–D5–C5 scratch riff resolving into open E5."
+            }
+          ],
+          "fileName": "ch03-01-left-hand-percussive-muting.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch03-01-left-hand-percussive-muting.gp",
+          "fileSize": 4206
+        },
+        {
+          "id": "ch03-02-open-e5-a5-d5-power-chords",
+          "order": 2,
+          "title": "Thunderous Open E5, A5 & D5 Power Chords",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Open Power Chords",
+            "Palm Muting"
+          ],
+          "focus": "Harness the massive open-string resonance of open E5 (0-2-2), A5 (0-2-2), and D5 (0-2-3) in classic hard-rock riffing.",
+          "tips": [
+            "Loop Bar 1 at 78 BPM to master smooth transitions between E5, A5, and D5 (0-2-3) without hitting open low E on D5.",
+            "Loop Bar 3 where palm-muted open A pedal strokes link D5, A5, and E5 together."
+          ],
+          "summary": "Harness the massive open-string resonance of open E5 (0-2-2), A5 (0-2-2), and D5 (0-2-3) in classic hard-rock riffing.",
+          "theoryExplanation": "Open-position E5, A5, and D5 ring louder and wider than fretted power chords because their open root strings vibrate freely from the nut. Notice D5 (open D, 2nd fret G, 3rd fret B—omitting the high E string) uses the exact same Root–5th–Octave formula adapted for the G-to-B string tuning shift.",
+          "mechanics": {
+            "frettingHand": "Use a single flat index finger at fret 2 for open E5 and A5, then pivot your index to 2nd fret G + ring finger to 3rd fret B for open D5 while keeping the high E string muted.",
+            "pickingHand": "Aim accurately at strings 6–4 for E5, strings 5–3 for A5, and strings 4–2 for D5 so low unused open strings never muddy D5."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 78 BPM to master smooth transitions between E5, A5, and D5 (0-2-3) without hitting open low E on D5.",
+            "Loop Bar 3 where palm-muted open A pedal strokes link D5, A5, and E5 together.",
+            "Make sure the high E string stays silent on D5 so it sounds like a pure heavy power chord instead of a bright D major chord.",
+            "Ramp cleanly from 80 to 112 BPM with huge classic-rock authority."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Hitting the 2nd fret high E string (F#) on D5, turning a heavy D5 into a bright D major.",
+              "fix": "Let the underside of your ring finger (on 3rd fret B) gently mute the high E string."
+            },
+            {
+              "mistake": "Open low E keeps ringing when shifting up to A5 and D5.",
+              "fix": "Lightly touch the low E string with your thumb tip or picking palm heel whenever playing A5 and D5."
+            }
+          ],
+          "checklist": [
+            "Clean, massive open E5, A5, and D5 (0-2-3) voicings with zero unintended open-string bleed",
+            "High E string stays muted on D5 for pure rock power-chord punch",
+            "Smooth transition through Bar 3’s muted open-A pedal riff at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Open E5 → A5 → D5 classic rock triad of open power chords."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Driving eighth-note D5 → A5 answer slamming into a crisp E5 stop."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Open-A palm-muted pedal weaving D5–A5–E5 back home."
+            }
+          ],
+          "fileName": "ch03-02-open-e5-a5-d5-power-chords.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch03-02-open-e5-a5-d5-power-chords.gp",
+          "fileSize": 4062
+        },
+        {
+          "id": "ch03-03-upbeat-accent-riffs",
+          "order": 3,
+          "title": "Upbeat Accent Riffs & Offbeat Push",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 114,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Upbeat Accents",
+            "Syncopation",
+            "Palm Muting"
+          ],
+          "focus": "Flip traditional downbeat weight onto every \"&\" upbeat to give heavy riffs urgent forward propulsion.",
+          "tips": [
+            "Turn on the Metronome at 75 BPM and count \"1-AND, 2-AND, 3-AND, 4-AND\" emphasizing every \"AND\".",
+            "Loop Bar 1 forcing every muted beat to be a soft downstroke and every G5/A5/E5 upbeat to be a punchy upstroke."
+          ],
+          "summary": "Flip traditional downbeat weight onto every \"&\" upbeat to give heavy riffs urgent forward propulsion.",
+          "theoryExplanation": "When the quiet palm-muted note sits on the numbered beat (1, 2, 3, 4) and the loud power chord explodes on every \"&\" upbeat, the riff feels like it is leaning forward eagerly. Mastering upbeat accents unlocks energetic thrash, punk-metal, and classic arena grooves.",
+          "mechanics": {
+            "frettingHand": "Anticipate every offbeat chord so your fingers drop squarely onto the \"&\" without dragging late.",
+            "pickingHand": "Keep strict alternate picking (quiet downstroke on the muted beat, confident accented upstroke on every \"&\" power chord) so your wrist never fights the offbeat feel."
+          },
+          "practiceSteps": [
+            "Turn on the Metronome at 75 BPM and count \"1-AND, 2-AND, 3-AND, 4-AND\" emphasizing every \"AND\".",
+            "Loop Bar 1 forcing every muted beat to be a soft downstroke and every G5/A5/E5 upbeat to be a punchy upstroke.",
+            "Add Bar 3’s left-hand scratch mutes on beats 2 and 4 to amplify the offbeat snap.",
+            "Ramp smoothly from 80 to 114 BPM while keeping your foot tapping strictly on the quiet downbeats."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Foot flips around and starts tapping on the loud \"&\" upbeats instead of the true beat.",
+              "fix": "Keep the Metronome on and visually watch the bar/beat cursor—your foot MUST land on the muted low-E note."
+            },
+            {
+              "mistake": "Upbeat chord upstrokes sound weak compared to downstrokes.",
+              "fix": "Angle the pick slightly and sweep upward firmly across both power-chord strings."
+            }
+          ],
+          "checklist": [
+            "Foot stays locked to the quiet downbeats while chords punch cleanly on every \"&\" upbeat",
+            "Consistent down-muted / up-accented alternate picking across all 4 bars",
+            "Groovy, driving offbeat feel maintained at 114 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Every \"&\" fires G5 → A5 → G5 → E5 over muted low-E downbeats."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Offbeat 5th-string descent (D5 → C5 → B5 → E5)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Scratch mutes tighten the offbeat bounce into a clean Bar 4 E5 stop."
+            }
+          ],
+          "fileName": "ch03-03-upbeat-accent-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch03-03-upbeat-accent-riffs.gp",
+          "fileSize": 4343
+        },
+        {
+          "id": "ch03-04-rhythmic-variations-and-vibrato",
+          "order": 4,
+          "title": "Rhythmic Variations & Rhythm Finger Vibrato",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 106,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Rhythmic Displacement",
+            "Vibrato",
+            "Palm Muting"
+          ],
+          "focus": "Reshape one set of power chords into fresh grooves via rhythmic displacement, and give sustaining single-note bass endings singing finger vibrato.",
+          "tips": [
+            "Loop Bars 1–2 at 75 BPM and listen closely to how sliding E5 from beat 1 (Bar 1) to beat 1-& (Bar 2) transforms the groove.",
+            "Isolate each single-note vibrato target (fret 3 low E, fret 5 low E, fret 2 A string) and practice 2–3 smooth, even oscillations per quarter note."
+          ],
+          "summary": "Reshape one set of power chords into fresh grooves via rhythmic displacement, and give sustaining single-note bass endings singing finger vibrato.",
+          "theoryExplanation": "Shifting the exact same E5–G5–A5 chord sequence by a single eighth note (compare Bar 1’s downbeat E5 against Bar 2’s upbeat E5) creates an entirely new riff feel. Adding steady wrist-driven finger vibrato to the single-note quarter-note anchors (3.6, 5.6, 2.5) gives rhythm phrases human attitude and sustain.",
+          "mechanics": {
+            "frettingHand": "Pivot your forearm smoothly from the wrist (like turning a doorknob) to bend the single-note vibrato target gently downward and back to pitch at a calm, musical pace.",
+            "pickingHand": "Track the rhythmic shift cleanly between Bar 1 and Bar 2—mute the low E tightly and strike each vibrato note with solid tone."
+          },
+          "practiceSteps": [
+            "Loop Bars 1–2 at 75 BPM and listen closely to how sliding E5 from beat 1 (Bar 1) to beat 1-& (Bar 2) transforms the groove.",
+            "Isolate each single-note vibrato target (fret 3 low E, fret 5 low E, fret 2 A string) and practice 2–3 smooth, even oscillations per quarter note.",
+            "Keep vibrato pitch centered cleanly—never yank the note sharply out of tune.",
+            "Ramp smoothly from 78 to 106 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Nervous, fast \"mosquito\" vibrato driven by stiff finger wiggling.",
+              "fix": "Lock your finger curved on the fret and rotate your wrist slowly and evenly like turning a key."
+            },
+            {
+              "mistake": "Playing Bar 2 with the exact same rhythm as Bar 1 out of habit.",
+              "fix": "Count Bar 2 as \"1 (chug) AND (E5)\" so the displacement jumps out clearly."
+            }
+          ],
+          "checklist": [
+            "Clear rhythmic contrast between Bar 1 (downbeat entry) and Bar 2 (upbeat displacement)",
+            "Warm, even wrist-driven finger vibrato on frets 3, 5, and 2 with centered intonation",
+            "Cleanly performed across all 4 bars at 106 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1",
+              "note": "Downbeat E5 motif closing on a singing 3rd-fret G vibrato."
+            },
+            {
+              "bars": "Bar 2",
+              "note": "Displaced upbeat E5 variation closing on a 5th-fret A vibrato."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "C5–D5–G5 variation with 2nd-fret B vibrato resolving home to E."
+            }
+          ],
+          "fileName": "ch03-04-rhythmic-variations-and-vibrato.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch03-04-rhythmic-variations-and-vibrato.gp",
+          "fileSize": 4089
+        },
+        {
+          "id": "ch03-05-way-of-metal-etude",
+          "order": 5,
+          "title": "Way of Iron — Chapter 3 Rhythm Study",
+          "type": "etude",
+          "difficulty": "Beginner",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Left-Hand Muting",
+            "Open Power Chords",
+            "Upbeat Accents",
+            "Vibrato"
+          ],
+          "focus": "Fuse left-hand scratch mutes, open E5/A5/D5 chords, upbeat accents, and singing vibrato fills into an energetic 8-bar hard-rock etude.",
+          "tips": [
+            "Loop Bars 1–4 at 85 BPM to lock the verse’s scratch mutes, open A5–D5 punch, and Bar 3 upbeat bounce.",
+            "Loop Bars 5–8 separately to nail the open A5–D5 chorus, Bar 6 vibrato, and Bar 7 offbeat descent."
+          ],
+          "summary": "Fuse left-hand scratch mutes, open E5/A5/D5 chords, upbeat accents, and singing vibrato fills into an energetic 8-bar hard-rock etude.",
+          "theoryExplanation": "Way of Iron tests dynamic texture switching on the fly: you alternate percussive left-hand scratches, huge open A5/D5/E5 punches, driving offbeat riffs (Bars 3 & 7), and vocal single-note vibrato turns (Bars 1, 4, 6) into one seamless rock anthem.",
+          "mechanics": {
+            "frettingHand": "Keep transitions snappy between open-position power chords (E5, A5, D5), multi-finger scratch mutes, and wrist-driven vibrato notes.",
+            "pickingHand": "Switch cleanly between bouncy alternate picking on scratch/upbeat bars and bold open strums on the Bar 5 A5–D5 chorus."
+          },
+          "practiceSteps": [
+            "Loop Bars 1–4 at 85 BPM to lock the verse’s scratch mutes, open A5–D5 punch, and Bar 3 upbeat bounce.",
+            "Loop Bars 5–8 separately to nail the open A5–D5 chorus, Bar 6 vibrato, and Bar 7 offbeat descent.",
+            "Play all 8 bars cleanly with the bass track before turning on Progressive BPM Ramp.",
+            "Ramp cleanly from 85 to 116 BPM with high energy and zero accidental harmonics."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing out of the quarter-note vibrato fills in Bars 1, 4, and 6.",
+              "fix": "Give every vibrato quarter note its full beat before snapping into the next bar’s downbeat."
+            },
+            {
+              "mistake": "Scratch mutes on open strings ring open pitches.",
+              "fix": "Touch frets 2–4 lightly with three fingers on every \"x\" beat so the mute stays bone dry."
+            }
+          ],
+          "checklist": [
+            "Dry percussive scratches, open E5/A5/D5 resonance, and sharp upbeat accents all stand out clearly",
+            "Warm, in-tune vibrato fills in Bars 1, 4, and 6",
+            "Complete 8-bar etude played confidently twice through at 116 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Main verse hook combining scratch mutes, open A5/D5, and 3rd-fret vibrato."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Offbeat upbeat groove climbing to E5/D5 and answering with C5–B5 scratches."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Open A5–D5 chorus groove lifting into a singing 5th-fret A vibrato."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Offbeat E5–D5–C5–B5 descent closing on massive open D5 → A5 → E5."
+            }
+          ],
+          "fileName": "ch03-05-way-of-metal-etude.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch03-05-way-of-metal-etude.gp",
+          "fileSize": 5732
+        }
+      ]
+    },
+    {
+      "id": "ch04",
+      "number": 4,
+      "title": "Chapter 4 — Fourth Dyads & Syncopation",
+      "summary": "Add inverted fourth-interval dyads, upbeat syncopation, classic hard-rock comping, 12-bar turnarounds, and a full Chapter 4 rhythm study.",
+      "overview": "Chapter 4 expands both your harmonic vocabulary and rhythmic pocket. By inverting a power chord so the fifth sits underneath the root, you unlock punchy fourth-interval dyads made famous in classic hard rock and metal. Combined with upbeat syncopation, comping grooves, and a 12-bar turnaround framework, your riffs gain swagger, lift, and unmistakable forward drive.",
+      "keyConcepts": [
+        "Form inverted fourth dyads on adjacent strings at the same fret using a flattened index or ring finger.",
+        "Feel upbeat syncopation by anticipating beats 2, 3, or 4 on the \"&\" subdivision and sustaining across the downbeat.",
+        "Blend open-string pedal roots with upper fourth dyads for classic hard-rock comping clarity.",
+        "Navigate a 12-bar rock/metal form (I–IV–V) with tight turnarounds that launch back to bar 1."
+      ],
+      "exercises": [
+        {
+          "id": "ch04-01-fourth-dyads-foundation",
+          "order": 1,
+          "title": "Inverted Fourth Dyads on Strings 4 & 3",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 104,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Fourth Dyads",
+            "Finger Barre",
+            "Rock Riffs"
+          ],
+          "focus": "Play punchy same-fret fourth dyads across frets 0, 2, 5, and 7 on the D and G strings with crisp muting on outer strings.",
+          "tips": [
+            "Practice the 5th-to-7th fret hand switch slowly at 75 BPM using index (fret 5) and ring (fret 7) mini-barres.",
+            "Check that both notes in every dyad ring at equal volume—no weak G string or buzzing D string."
+          ],
+          "summary": "Play punchy same-fret fourth dyads across frets 0, 2, 5, and 7 on the D and G strings with crisp muting on outer strings.",
+          "theoryExplanation": "When you invert a perfect fifth (root on bottom, fifth on top), it becomes a perfect fourth (fifth on bottom, root on top). On standard guitar tuning, strings 4 and 3 are tuned a fourth apart—meaning any two notes at the same fret form an instant, thick rock dyad that cuts straight through a band mix.",
+          "mechanics": {
+            "frettingHand": "Flatten the pad of your index finger across strings 4 and 3 at frets 2 and 5, and use your ring finger for fret 7; let your fingertips touch the 5th string lightly while your finger underside silences strings 2 and 1.",
+            "pickingHand": "Keep downstrokes compact and centered over strings 4 and 3 so the low E and high B strings never ring."
+          },
+          "practiceSteps": [
+            "Practice the 5th-to-7th fret hand switch slowly at 75 BPM using index (fret 5) and ring (fret 7) mini-barres.",
+            "Check that both notes in every dyad ring at equal volume—no weak G string or buzzing D string.",
+            "In Bar 3, keep the shift from fret 2 to open strings (0/0) crisp without letting the A string vibrate.",
+            "Ramp smoothly from 75 BPM up to 104 BPM while maintaining clean two-string isolation."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Accidentally barring the B string too, creating an unintended chord wash.",
+              "fix": "Lift the lower knuckle slightly so the index pad presses strings 4–3 cleanly while merely resting against string 2."
+            },
+            {
+              "mistake": "Sliding the index finger for every single fret instead of assigning ring finger to fret 7.",
+              "fix": "Anchor index on fret 5 and drop the ring finger onto fret 7 for faster, tighter shifts."
+            }
+          ],
+          "checklist": [
+            "Both D and G string pitches sound balanced on every dyad",
+            "Strings 6, 5, 2, and 1 remain completely silent throughout all 4 bars",
+            "Clean mini-barre transitions between frets 0, 2, 5, and 7 at 104 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Core fourth-dyad vocabulary between frets 2, 5, and 7."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Eighth-note phrasing descending to open D/G dyad and climbing back to A/D (fret 7)."
+            }
+          ],
+          "fileName": "ch04-01-fourth-dyads-foundation.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch04-01-fourth-dyads-foundation.gp",
+          "fileSize": 3848
+        },
+        {
+          "id": "ch04-02-tied-upbeat-syncopation",
+          "order": 2,
+          "title": "Upbeat Anticipation & Cross-Beat Syncopation",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Syncopation",
+            "Upbeat Accents",
+            "Power Chords"
+          ],
+          "focus": "Strike accented power chords on the \"&\" of beat 2 and sustain cleanly across beat 3 to generate authentic rock syncopation.",
+          "tips": [
+            "Count \"1-& 2-& (3)-& 4-&\" aloud at 76 BPM and clap the rhythm before playing.",
+            "In Bar 1, strike A5 (5/7) on the \"&\" of beat 2 with a confident upstroke or accented downstroke and let it ring through beat 3."
+          ],
+          "summary": "Strike accented power chords on the \"&\" of beat 2 and sustain cleanly across beat 3 to generate authentic rock syncopation.",
+          "theoryExplanation": "Syncopation happens when a strong musical accent lands on an unexpected weak subdivision (like the \"&\" of 2) and holds across the expected downbeat (beat 3). That slight rhythmic \"push\" creates urgency and groove—it is the rhythmic engine behind countless stadium rock and classic metal anthems.",
+          "mechanics": {
+            "frettingHand": "Hold the anticipated chord firmly through the silent downbeat so it rings full value rather than cutting off prematurely.",
+            "pickingHand": "Keep your strumming forearm swinging continuously in steady eighth notes—ghost-strum the air on the tied downbeat so your internal pulse never loses track of beat 3."
+          },
+          "practiceSteps": [
+            "Count \"1-& 2-& (3)-& 4-&\" aloud at 76 BPM and clap the rhythm before playing.",
+            "In Bar 1, strike A5 (5/7) on the \"&\" of beat 2 with a confident upstroke or accented downstroke and let it ring through beat 3.",
+            "Keep tapping your foot strictly on beats 1, 2, 3, and 4—do not let your foot jump onto the \"&\" accent.",
+            "Ramp from 76 BPM to 108 BPM while keeping Bar 4’s final eighth-note rest razor sharp."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Rushing beat 3 because the downbeat has no new pick attack.",
+              "fix": "Keep your right wrist moving down through empty air on beat 3 as a physical metronome."
+            },
+            {
+              "mistake": "Shortening the syncopated chord into an eighth note instead of holding a full quarter-note duration.",
+              "fix": "Count the silent beat inside the sustain (\"2-& [3] -&\") before releasing to the next chord."
+            }
+          ],
+          "checklist": [
+            "Foot stays locked on beats 1–2–3–4 while chords anticipate beat 3 cleanly",
+            "Syncopated quarter notes sustain their full value across the downbeat",
+            "All 4 bars groove evenly at 108 BPM without speeding up on ties"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Core anticipation on the \"&\" of beat 2 sustaining across beat 3."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Earlier syncopation on the \"&\" of beat 1 launching up to B5 (7/9)."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Double push resolving back to E5 with a sharp final eighth-note cutoff."
+            }
+          ],
+          "fileName": "ch04-02-tied-upbeat-syncopation.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch04-02-tied-upbeat-syncopation.gp",
+          "fileSize": 4083
+        },
+        {
+          "id": "ch04-03-classic-rock-comping",
+          "order": 3,
+          "title": "Classic Hard-Rock Comping: Open A Pedal + 4th Dyads",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Fourth Dyads",
+            "Open Pedal",
+            "Comping"
+          ],
+          "focus": "Weave palm-muted open A pedal notes underneath syncopated fourth dyads on strings 4 and 3 for a driving classic-rock rhythm groove.",
+          "tips": [
+            "Isolate Bar 1 at 80 BPM, paying special attention to the palm-mute → open dyad contrast on beats 1& and 2.",
+            "Ensure your fretting hand never touches the open A string during the 5th- and 7th-fret dyads."
+          ],
+          "summary": "Weave palm-muted open A pedal notes underneath syncopated fourth dyads on strings 4 and 3 for a driving classic-rock rhythm groove.",
+          "theoryExplanation": "Alternating a low open A pedal (string 5) against moving fourth dyads on strings 4 and 3 creates an implied A7 / A-Dorian harmony without ever needing bulky barre chords. Because the open A stays anchored below while the dyads syncopate above, a single guitar sounds huge and articulated.",
+          "mechanics": {
+            "frettingHand": "Keep your index finger hovering near frets 2 and 5 on strings 4–3 while leaving string 5 completely open to ring freely on pedal hits.",
+            "pickingHand": "Drop your palm edge onto the bridge briefly for each single muted A string chug, then lift instantly so every fourth dyad pops bright and unmuted."
+          },
+          "practiceSteps": [
+            "Isolate Bar 1 at 80 BPM, paying special attention to the palm-mute → open dyad contrast on beats 1& and 2.",
+            "Ensure your fretting hand never touches the open A string during the 5th- and 7th-fret dyads.",
+            "Lock Bar 4’s G5 → B5 → A5 cadence tightly with the bass line.",
+            "Bring the riff up to 112 BPM with relaxed wrist snaps and punchy dynamic contrast."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Leaving the palm glued to the strings so the fourth dyads sound dull and muffled.",
+              "fix": "Lift the palm edge cleanly off the bridge before every dyad strike so only the single 0.5 pedal note is muted."
+            },
+            {
+              "mistake": "Letting the open A string bleed over into the Bar 4 G5 (3/5) chord.",
+              "fix": "Mute the A string immediately with your ring finger/palm as you land on G5."
+            }
+          ],
+          "checklist": [
+            "Sharp contrast between palm-muted A pedal chugs and bright ringing 4th dyads",
+            "Syncopated quarter-note dyads on beat 2& hold full duration",
+            "Clean transition into the Bar 4 G5–B5–A5 turnaround at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Open A pedal punctuated by syncopated 5th-, 7th-, and 2nd-fret fourth dyads."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Descending dyad phrase resolving via G5 → B5 back to open A5."
+            }
+          ],
+          "fileName": "ch04-03-classic-rock-comping.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch04-03-classic-rock-comping.gp",
+          "fileSize": 4258
+        },
+        {
+          "id": "ch04-04-twelve-bar-turnaround",
+          "order": 4,
+          "title": "Boogie-Metal I–IV–V Progression & Turnaround",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 116,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 6,
+          "trackCount": 2,
+          "techniques": [
+            "12-Bar Form",
+            "Fourth Dyads",
+            "Turnaround"
+          ],
+          "focus": "Drive a classic rock-metal boogie pattern across A5 (I), D5 (IV), and E5 (V) with a punchy syncopated turnaround.",
+          "tips": [
+            "Practice the 2–4–5 boogie stretch cleanly on the A/D string pair at 84 BPM before adding the string shifts.",
+            "In Bar 2, switch smoothly from the boogie figure into the 5th/7th-fret fourth-dyad fill."
+          ],
+          "summary": "Drive a classic rock-metal boogie pattern across A5 (I), D5 (IV), and E5 (V) with a punchy syncopated turnaround.",
+          "theoryExplanation": "The classic 5th-to-6th-to-b7th boogie stretch (frets 2 → 4 → 5 against an open root string) is the ancestor of heavy metal rhythm playing. Moving the identical shape across strings 5 (A), 4 (D), and 6 (E) builds rock-solid I–IV–V harmonic instincts and pinky independence.",
+          "mechanics": {
+            "frettingHand": "Keep your index anchored at fret 2 while stretching your ring finger to fret 4 and pinky to fret 5—pivot from the thumb behind the neck rather than collapsing your wrist.",
+            "pickingHand": "Drive steady, even eighth-note downstrokes across each two-string pair, keeping accents slightly heavier on beats 2 and 4."
+          },
+          "practiceSteps": [
+            "Practice the 2–4–5 boogie stretch cleanly on the A/D string pair at 84 BPM before adding the string shifts.",
+            "In Bar 2, switch smoothly from the boogie figure into the 5th/7th-fret fourth-dyad fill.",
+            "In Bar 5, execute the fast E5 (V) → D5 (IV) jump across strings 6 and 4 without unwanted string ring.",
+            "Loop all 6 bars (condensed I–IV–V form) up to 116 BPM so the Bar 6 turnaround launches seamlessly back into Bar 1."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Lifting the index finger off fret 2 when reaching with the pinky to fret 5.",
+              "fix": "Leave the index finger planted on fret 2 throughout the stretch so the return note is effortless."
+            },
+            {
+              "mistake": "Rushing the E5 → D5 change in Bar 5.",
+              "fix": "Prepare your pick position over strings 4–3 during the last eighth note of beat 2."
+            }
+          ],
+          "checklist": [
+            "Index stays planted at fret 2 while ring (fret 4) and pinky (fret 5) stretch cleanly",
+            "Smooth transitions between A5 (strings 5–4), D5 (strings 4–3), and E5 (strings 6–5)",
+            "Bar 6 syncopated turnaround cycles effortlessly back into Bar 1 at 116 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "I chord (A) boogie riff accented with a 4th-dyad fill."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "IV chord (D) pattern returning cleanly to I (A)."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "V (E) → IV (D) descent into a syncopated A–G–A–E turnaround."
+            }
+          ],
+          "fileName": "ch04-04-twelve-bar-turnaround.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch04-04-twelve-bar-turnaround.gp",
+          "fileSize": 5087
+        },
+        {
+          "id": "ch04-05-ch04-rhythm-study",
+          "order": 5,
+          "title": "Chapter 4 Rhythm Study: Iron Highway",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 118,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Fourth Dyads",
+            "Syncopation",
+            "Palm Muting",
+            "Etude"
+          ],
+          "focus": "Combine fourth dyads, palm-muted open pedals, cross-beat syncopation, and an A–D–E turnaround in an 8-bar hard-rock study.",
+          "tips": [
+            "Learn Bars 1–4 first at 82 BPM, locking the syncopated \"&\" of beat 2 in every measure.",
+            "Isolate Bar 5 where the fourth dyads shift up to strings 3 and 2 (frets 5, 7, 2) over the open D pedal."
+          ],
+          "summary": "Combine fourth dyads, palm-muted open pedals, cross-beat syncopation, and an A–D–E turnaround in an 8-bar hard-rock study.",
+          "theoryExplanation": "This 8-bar study weaves every Chapter 4 skill into a cohesive stage-ready riff. Bars 1–4 establish an A-centered hook climbing up to a 9th-fret fourth dyad, Bars 5–6 shift the identical fourth-dyad motif onto the IV chord (D), and Bars 7–8 close with an energetic E → D → A syncopated turnaround.",
+          "mechanics": {
+            "frettingHand": "Keep your mini-barre fingers light and springy when climbing 5 → 7 → 9 in Bar 3, and shift cleanly to strings 3–2 for Bar 5’s D section.",
+            "pickingHand": "Maintain an unbroken eighth-note groove engine; snap cleanly between tight palm-muted pedal chugs and bright ringing dyads."
+          },
+          "practiceSteps": [
+            "Learn Bars 1–4 first at 82 BPM, locking the syncopated \"&\" of beat 2 in every measure.",
+            "Isolate Bar 5 where the fourth dyads shift up to strings 3 and 2 (frets 5, 7, 2) over the open D pedal.",
+            "Practice the Bars 7–8 turnaround until the final eighth-note rest snaps silent on the \"&\" of beat 4.",
+            "Run all 8 bars seamlessly and ramp from 82 BPM up to 118 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing Bar 5 on strings 4–3 by habit instead of moving up to strings 3–2.",
+              "fix": "Watch the visual shift over the open D pedal in Bar 5—strings 3 and 2 give the IV chord its bright lift."
+            },
+            {
+              "mistake": "Losing syncopation crispness when increasing tempo above 105 BPM.",
+              "fix": "Exaggerate the ghost-strum air motion on tied downbeats so your timing stays rock-steady."
+            }
+          ],
+          "checklist": [
+            "All 8 bars maintain sharp contrast between muted pedals and open fourth dyads",
+            "Bar 3 climb (5 → 7 → 9) and Bar 5 string shift (strings 3–2) execute cleanly",
+            "Completed two consecutive 8-bar loops at 118 BPM with a tight Bar 8 cutoff"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–4",
+              "note": "Main A-groove riff with 4th-dyad ascent to fret 9 and resolution."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "IV chord (D) variation shifting dyads to strings 3–2 before returning to A."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "E → D → A syncopated climax and sharp closing rest."
+            }
+          ],
+          "fileName": "ch04-05-ch04-rhythm-study.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch04-05-ch04-rhythm-study.gp",
+          "fileSize": 5623
+        }
+      ]
+    },
+    {
+      "id": "ch05",
+      "number": 5,
+      "title": "Chapter 5 — Legato, Bends & Open Chords",
+      "summary": "Add hammer-ons, pull-offs, rhythmic string bends, double upbeat accents, clean open-chord arpeggio intros, and the Chapter 5 study.",
+      "overview": "Chapter 5 injects vocal expression and dynamic contrast into your rhythm playing. You will weave single-note hammer-ons, pull-offs, and micro-bends directly inside heavy grooves, master rapid double upbeat accents, strum and arpeggiate clean open major/minor chords for atmospheric intros, and combine clean arpeggios with heavy distorted riffs in the Chapter 5 study.",
+      "keyConcepts": [
+        "Snap hammer-ons and pull-offs cleanly inside rhythm grooves so unpicked notes match picked volume.",
+        "Execute controlled half-step and whole-step single-note bends in rhythm without losing the beat.",
+        "Coordinate double upbeat syncopation patterns for galloping hard-rock energy.",
+        "Voice clean open chords (Em, C, G, D, Am) and arpeggiated intros to create dramatic quiet-to-loud song dynamics."
+      ],
+      "exercises": [
+        {
+          "id": "ch05-01-rhythm-hammer-pull",
+          "order": 1,
+          "title": "Rhythm Hammer-Ons & Pull-Offs in E Minor",
+          "type": "riff",
+          "difficulty": "Beginner",
+          "targetBpm": 110,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Hammer-On",
+            "Pull-Off",
+            "Legato Riffs"
+          ],
+          "focus": "Embed crisp 0–2 and 5–7 hammer-ons and pull-offs inside a heavy E5 rhythm groove for fluid, aggressive articulation.",
+          "tips": [
+            "Practice the Bar 1 ascending hammer-ons (0h2 on string 5, then 0h2 on string 4) slowly at 76 BPM until the hammered notes match the picked notes in volume.",
+            "In Bar 2, focus on downward snap-motion pull-offs (2p0 on string 4, 2p0 on string 5) without letting neighboring strings ring."
+          ],
+          "summary": "Embed crisp 0–2 and 5–7 hammer-ons and pull-offs inside a heavy E5 rhythm groove for fluid, aggressive articulation.",
+          "theoryExplanation": "Hammer-ons (ascending without picking the second note) and pull-offs (descending by snapping the string sideways) give metal riffs a sleek, liquid momentum that alternate picking alone cannot duplicate. Alternating legato fills with low E5 power chords keeps the groove grounded and ferocious.",
+          "mechanics": {
+            "frettingHand": "Strike hammer-ons squarely with your fingertip right behind the fret wire like a tiny drumstick; for pull-offs, snap the string slightly downward toward the floor rather than lifting straight up.",
+            "pickingHand": "Pick only the first note of each slurred pair cleanly, then return immediately to the low E string for solid power-chord hits."
+          },
+          "practiceSteps": [
+            "Practice the Bar 1 ascending hammer-ons (0h2 on string 5, then 0h2 on string 4) slowly at 76 BPM until the hammered notes match the picked notes in volume.",
+            "In Bar 2, focus on downward snap-motion pull-offs (2p0 on string 4, 2p0 on string 5) without letting neighboring strings ring.",
+            "In Bars 3–4, execute fretted 5h7 and 7p5 legato pairs using index and ring fingers firmly anchored on fret 5.",
+            "Ramp smoothly from 76 BPM to 110 BPM with steady eighth-note subdivision."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Lifting straight off the string on pull-offs, resulting in a faint, lifeless second note.",
+              "fix": "Pull slightly sideways/downward across the fret so your finger plucks the string cleanly."
+            },
+            {
+              "mistake": "Rushing the hammered or pulled second note so it sounds like a grace note instead of a strict eighth note.",
+              "fix": "Count \"1-& 2-& 3-& 4-&\" aloud and make sure the unpicked note lands dead on the \"&\" beat."
+            }
+          ],
+          "checklist": [
+            "Hammered and pulled notes match picked notes in volume and clarity",
+            "Every legato pair stays strictly in eighth-note time without rushing",
+            "Clean transition between single-note legato fills and E5 / G5 / B5 power chords at 110 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Open-position 0h2 hammer-ons and 2p0 pull-offs framed by E5, G5, and B5."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Fretted 5h7 and 7p5 legato pairs resolving through G5 back to E5."
+            }
+          ],
+          "fileName": "ch05-01-rhythm-hammer-pull.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch05-01-rhythm-hammer-pull.gp",
+          "fileSize": 4252
+        },
+        {
+          "id": "ch05-02-rhythm-bends",
+          "order": 2,
+          "title": "Half-Step & Whole-Step Rhythm Bends",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 102,
+          "recommendedStartBpm": 70,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "String Bends",
+            "Half-Step Bend",
+            "Whole-Step Bend"
+          ],
+          "focus": "Add snarling low-string half-step bends and expressive G-string whole-step bends right inside a heavy groove.",
+          "tips": [
+            "First play the target reference pitch unbent (fret 4 on string 6 for half-step; fret 7 on string 3 for whole-step) so your ear knows the exact destination.",
+            "Practice Bar 1 at 72 BPM: tug fret 3 on string 6 downward a half-step on beat 3, then snap back to open E5 on beat 4."
+          ],
+          "summary": "Add snarling low-string half-step bends and expressive G-string whole-step bends right inside a heavy groove.",
+          "theoryExplanation": "A quick half-step bend on the 6th string 3rd fret (G bent slightly toward G#/A) gives classic heavy metal riffs an unmistakable menacing snarl, while a whole-step bend on the G string (fret 5 bent up to the pitch of fret 7) cuts across the mix like a vocal exclamation inside a rhythm break.",
+          "mechanics": {
+            "frettingHand": "On the low E string (fret 3), pull downward toward the floor with your middle finger so the string stays on the fretboard; on the G string (fret 5), push upward toward the ceiling using ring + middle + index together powered by wrist rotation.",
+            "pickingHand": "Pick the bent note cleanly, then land your palm lightly to silence the release before hitting the resolving power chord."
+          },
+          "practiceSteps": [
+            "First play the target reference pitch unbent (fret 4 on string 6 for half-step; fret 7 on string 3 for whole-step) so your ear knows the exact destination.",
+            "Practice Bar 1 at 72 BPM: tug fret 3 on string 6 downward a half-step on beat 3, then snap back to open E5 on beat 4.",
+            "In Bar 3, reinforce your ring finger on G-string fret 5 with your index and middle fingers behind it to push smoothly up a full step.",
+            "Bring all 4 bars up to 102 BPM without letting the bend delay beat 4."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Trying to push the 6th string upward off the edge of the fretboard.",
+              "fix": "Always pull string 6 (and usually string 5) downward toward the floor."
+            },
+            {
+              "mistake": "Bending the G string with a single weak finger, falling flat of the target pitch.",
+              "fix": "Stack two or three fingers behind the bending finger and rotate your forearm like turning a doorknob."
+            }
+          ],
+          "checklist": [
+            "6th-string fret-3 half-step bends tug downward smoothly and stay on the neck",
+            "G-string fret-5 whole-step bend hits the exact pitch of fret 7 in tune",
+            "Beat 4 power chord lands dead on time after every bend at 102 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Snarling half-step rhythm bends on string 6 (fret 3) and string 4 (fret 2)."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Whole-step G-string bend over A5 groove, closing with a low-E bluesy bend into E5."
+            }
+          ],
+          "fileName": "ch05-02-rhythm-bends.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch05-02-rhythm-bends.gp",
+          "fileSize": 4069
+        },
+        {
+          "id": "ch05-03-double-upbeat-accents",
+          "order": 3,
+          "title": "Double Upbeat Accent Grooves",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 118,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Double Upbeat",
+            "Syncopation",
+            "Palm Muting"
+          ],
+          "focus": "Fire consecutive power-chord accents on the \"&\" of beat 1 and \"&\" of beat 2 over tight palm-muted low E chugs.",
+          "tips": [
+            "Count \"1-& 2-& 3-& 4-&\" at 84 BPM and tap your foot strictly on numbers 1–2–3–4.",
+            "Drill Bar 1 until the low muted open E (downbeats) and ringing G5/A5 power chords (upbeats) sound like two separate instruments interlocking."
+          ],
+          "summary": "Fire consecutive power-chord accents on the \"&\" of beat 1 and \"&\" of beat 2 over tight palm-muted low E chugs.",
+          "theoryExplanation": "Stacking two upbeat chord hits back-to-back (1-&, 2-&) against palm-muted downbeats flips the perceived pulse into a spring-loaded metal bounce. Bar 3 pushes the concept even further with four consecutive upbeat stabs across the entire measure before resolving hard onto the downbeats of Bar 4.",
+          "mechanics": {
+            "frettingHand": "Hover your power-chord frame right over the strings during muted open-E downbeats so your fingers drop accurately on every upbeat.",
+            "pickingHand": "Practice a crisp \"down-muted, up-accented\" (or all-downstroke) alternation; lifting your palm edge cleanly on every \"&\" creates razor-sharp rhythmic separation."
+          },
+          "practiceSteps": [
+            "Count \"1-& 2-& 3-& 4-&\" at 84 BPM and tap your foot strictly on numbers 1–2–3–4.",
+            "Drill Bar 1 until the low muted open E (downbeats) and ringing G5/A5 power chords (upbeats) sound like two separate instruments interlocking.",
+            "In Bar 3, keep your left-hand shifts (3 → 5 → 7 → 5) relaxed so all four upbeat stabs stay even.",
+            "Ramp up from 84 BPM to 118 BPM—try both all-downstroke (tight thrash edge) and strict alternate picking (endurance)."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Accidentally flipping the beat so the upbeat chords start feeling like beat 1.",
+              "fix": "Accent the metronome click visually and keep your foot planted firmly on the muted open E downbeats."
+            },
+            {
+              "mistake": "Letting the upbeat power chord ring over the following muted open E.",
+              "fix": "Release left-hand chord pressure immediately as your palm drops onto the open E string."
+            }
+          ],
+          "checklist": [
+            "Muted open-E downbeats stay locked to the click while power chords pop on every \"&\"",
+            "Bar 3 four-upbeat chain stays completely steady without rushing",
+            "Clean transition into Bar 4 downbeat E5 resolution at 118 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Double upbeat stabs on 1-& and 2-& climbing from G5/A5 to A5/B5."
+            },
+            {
+              "bars": "Bar 3",
+              "note": "Full-bar continuous upbeat accent chain (G5–A5–B5–A5)."
+            },
+            {
+              "bars": "Bar 4",
+              "note": "Double upbeat into two heavy downbeat E5 slams."
+            }
+          ],
+          "fileName": "ch05-03-double-upbeat-accents.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch05-03-double-upbeat-accents.gp",
+          "fileSize": 4236
+        },
+        {
+          "id": "ch05-04-open-chords-arpeggio-intro",
+          "order": 4,
+          "title": "Open Chords & Clean Metal Ballad Arpeggios",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 92,
+          "recommendedStartBpm": 65,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Open Chords",
+            "Arpeggios",
+            "Clean Tone"
+          ],
+          "focus": "Arpeggiate classic open shapes (Em, C, G, D) with full sustain so every note blooms cleanly like a classic metal intro.",
+          "tips": [
+            "Test each chord shape (Em, C, G, D) by strumming slowly one string at a time—fix any muted string immediately.",
+            "Practice the 8-note arpeggio wave at 68 BPM, letting every picked string continue ringing until the next bar’s chord change."
+          ],
+          "summary": "Arpeggiate classic open shapes (Em, C, G, D) with full sustain so every note blooms cleanly like a classic metal intro.",
+          "theoryExplanation": "Heavy metal thrives on dynamic contrast: clean, ringing open-chord arpeggios (Em → C → G → D) create atmospheric tension that makes a distorted riff feel ten times heavier when it enters. Holding the full chord shape while picking one string at a time lets the harmony overlap like a harp.",
+          "mechanics": {
+            "frettingHand": "Arch every fingertip steeply onto the fretboard so adjacent open strings ring completely unobstructed—especially the open G and B strings in Em and C.",
+            "pickingHand": "Use relaxed, light alternate picking (or sweeping downstrokes ascending and upstrokes descending) with even touch across all six strings."
+          },
+          "practiceSteps": [
+            "Test each chord shape (Em, C, G, D) by strumming slowly one string at a time—fix any muted string immediately.",
+            "Practice the 8-note arpeggio wave at 68 BPM, letting every picked string continue ringing until the next bar’s chord change.",
+            "Prepare the next chord shape mentally during beat 4& so beat 1 of the new measure lands seamlessly without a gap.",
+            "Ramp up to 92 BPM while maintaining bell-like, balanced volume across bass and treble strings."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Flattening the index finger on C major so the high open E string gets choked.",
+              "fix": "Drop your thumb slightly lower behind the neck to increase finger arch on the B string (fret 1)."
+            },
+            {
+              "mistake": "Lifting fingers off strings immediately after picking them, killing the lush chord sustain.",
+              "fix": "Keep the entire chord grip planted through all eight eighth notes of the measure."
+            }
+          ],
+          "checklist": [
+            "All open strings inside Em, C, G, and D ring clearly with zero accidental muting",
+            "Notes overlap into a smooth harp-like arpeggio rather than sounding staccato",
+            "Seamless chord transitions on beat 1 of every bar at 92 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Em (0-2-2-0-0) into C major (x-3-2-0-1-0) ascending/descending arpeggio."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "G major flowing into D major and resolving with a gentle open D strum."
+            }
+          ],
+          "fileName": "ch05-04-open-chords-arpeggio-intro.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch05-04-open-chords-arpeggio-intro.gp",
+          "fileSize": 3775
+        },
+        {
+          "id": "ch05-05-ch05-rhythm-study",
+          "order": 5,
+          "title": "Chapter 5 Rhythm Study: Calm Before the Storm",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 8,
+          "trackCount": 2,
+          "techniques": [
+            "Open Chords",
+            "Hammer-On",
+            "String Bends",
+            "Double Upbeat",
+            "Etude"
+          ],
+          "focus": "Open with an atmospheric Em–C–D arpeggio intro before launching into legato riffs, half/whole-step bends, and double upbeat accents.",
+          "tips": [
+            "Practice the transition from Bar 2 (D arpeggio) directly into Bar 3 (heavy E5 power chord) at 80 BPM so the dynamic jump hits cleanly on beat 1.",
+            "Isolate Bar 6 to ensure your 5h7 hammer-on flows straight into the 3-finger whole-step bend on G-string fret 5."
+          ],
+          "summary": "Open with an atmospheric Em–C–D arpeggio intro before launching into legato riffs, half/whole-step bends, and double upbeat accents.",
+          "theoryExplanation": "This 8-bar capstone study mirrors a classic metal song arrangement. Bars 1–2 build suspense with open-chord arpeggios, Bars 3–4 explode into hammer-ons, pull-offs, and a snarling 6th-string bend, Bars 5–6 fuse double upbeat accents with a screaming G-string whole-step bend, and Bars 7–8 drive to a triumphant E5 finale.",
+          "mechanics": {
+            "frettingHand": "Transition cleanly from arched open-chord fingering (Bars 1–2) to flattened power-chord/legato muting posture (Bars 3–8) right on Bar 3 beat 1.",
+            "pickingHand": "Keep your pick touch light and flowing across Bars 1–2, then dig in confidently with tight bridge palm muting from Bar 3 onward."
+          },
+          "practiceSteps": [
+            "Practice the transition from Bar 2 (D arpeggio) directly into Bar 3 (heavy E5 power chord) at 80 BPM so the dynamic jump hits cleanly on beat 1.",
+            "Isolate Bar 6 to ensure your 5h7 hammer-on flows straight into the 3-finger whole-step bend on G-string fret 5.",
+            "Keep Bars 5 and 7 upbeat accents razor sharp against your foot tapping on downbeats.",
+            "Run all 8 bars cleanly and ramp from 80 BPM up to 112 BPM."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing the arpeggio intro too stiffly and then rushing Bar 3 when the heavy riff kicks in.",
+              "fix": "Keep the exact same eighth-note pulse ticking inside your head across the dynamic shift."
+            },
+            {
+              "mistake": "Falling flat on the Bar 6 whole-step bend after the quick 5h7 legato move.",
+              "fix": "Plant your ring finger on G-string fret 5 immediately as your index and middle fingers brace behind it."
+            }
+          ],
+          "checklist": [
+            "Smooth dynamic transition from Bar 1–2 open arpeggios into Bar 3 heavy E5 riff",
+            "All hammer-ons, pull-offs, and half/whole-step bends sound clear and in tune",
+            "Clean execution of the entire 8-bar study at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Open Em → C → D arpeggio intro setting dramatic contrast."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Heavy riff entry combining 0h2 / 2p0 legato and a 6th-string half-step bend."
+            },
+            {
+              "bars": "Bars 5–6",
+              "note": "Double upbeat groove followed by 5h7 hammer-on into a G-string whole-step bend."
+            },
+            {
+              "bars": "Bars 7–8",
+              "note": "Full-bar upbeat climb and 7p5 legato turnaround resolving to E5."
+            }
+          ],
+          "fileName": "ch05-05-ch05-rhythm-study.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch05-05-ch05-rhythm-study.gp",
+          "fileSize": 5471
+        }
+      ]
+    },
+    {
+      "id": "ch06",
+      "number": 6,
+      "title": "Chapter 6 — Blues Scale & Rhythm Patterns",
+      "summary": "Master the low-register blues scale, blues-based heavy riffs, compound upbeat accents, multi-bar motif building, and the Vol. 1 capstone study.",
+      "overview": "Chapter 6 brings Volume 1 to a powerful climax by unlocking single-note blues-scale metal riffing—the exact melodic engine behind Sabbath, Zeppelin, and classic heavy metal. You will learn the low-register E minor blues scale with its menacing flat-5 passing tone, turn it into heavy riff hooks, chain compound upbeat accents, construct cohesive multi-bar motifs, and conquer the 12-bar Volume 1 Capstone Study.",
+      "keyConcepts": [
+        "Map the low-register E minor blues scale (E–G–A–Bb–B–D–E) across strings 6, 5, and 4 using one-finger-per-fret economy.",
+        "Use the chromatic flat-5 (Bb, 5th string fret 1) as a gritty passing tone between A and B inside heavy riffs.",
+        "Sustain momentum across two-bar phrases using compound upbeat syncopation chains.",
+        "Assemble full songs by pairing a core riff hook with rhythmic variations and a decisive turnaround."
+      ],
+      "exercises": [
+        {
+          "id": "ch06-01-low-register-blues-scale",
+          "order": 1,
+          "title": "Low-Register E Minor Blues Scale",
+          "type": "exercise",
+          "difficulty": "Beginner",
+          "targetBpm": 108,
+          "recommendedStartBpm": 75,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Blues Scale",
+            "Alternate Picking",
+            "Low Register"
+          ],
+          "focus": "Memorize the open-position E minor blues scale across strings 6–3 with strict one-finger-per-fret discipline and even alternate picking.",
+          "tips": [
+            "Play Bar 1 ascending and Bar 2 descending slowly at 76 BPM, naming the b5 note (Bb, 5th string fret 1) aloud whenever you cross it.",
+            "In Bar 3, loop the chromatic turn 0–1–2–1–0 on the A string until index and middle fingers move cleanly without tension."
+          ],
+          "summary": "Memorize the open-position E minor blues scale across strings 6–3 with strict one-finger-per-fret discipline and even alternate picking.",
+          "theoryExplanation": "The E minor blues scale adds a single chromatic passing tone—the flat-5 (Bb, 5th string fret 1)—to the minor pentatonic scale (E–G–A–B–D). That tritone interval (E to Bb) is the iconic \"dark metal\" color heard across decades of doom, thrash, and classic metal riffs.",
+          "mechanics": {
+            "frettingHand": "Assign index to fret 1, middle to fret 2, and ring to fret 3; keep unused fingers hovering low over their assigned frets rather than flying away from the neck.",
+            "pickingHand": "Use strict alternate picking (down on beats, up on \"&\") with small, controlled wrist strokes and light palm damping so single notes stay punchy."
+          },
+          "practiceSteps": [
+            "Play Bar 1 ascending and Bar 2 descending slowly at 76 BPM, naming the b5 note (Bb, 5th string fret 1) aloud whenever you cross it.",
+            "In Bar 3, loop the chromatic turn 0–1–2–1–0 on the A string until index and middle fingers move cleanly without tension.",
+            "Listen carefully on string crossings (6 → 5 → 4) so open strings stop ringing as soon as the next note sounds.",
+            "Ramp smoothly from 76 BPM up to 108 BPM with zero buzz."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Using only the index finger to slide across frets 1, 2, and 3.",
+              "fix": "Commit strictly to index = fret 1, middle = fret 2, ring = fret 3 so your hand never shifts out of position."
+            },
+            {
+              "mistake": "Letting the open E and open A strings ring into each other like a chord.",
+              "fix": "Lightly brush the bridge with your palm edge and touch the previous string subtly when crossing."
+            }
+          ],
+          "checklist": [
+            "Strict one-finger-per-fret assignment (1=index, 2=middle, 3=ring) throughout",
+            "Clean strict alternate picking with zero open-string bleed",
+            "Smooth ascending/descending flow and Bar 3 chromatic turn at 108 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Full open-position E minor blues scale ascending to open G and descending back to low E."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Chromatic A–Bb–B–Bb–A turnaround resolving cleanly into E5."
+            }
+          ],
+          "fileName": "ch06-01-low-register-blues-scale.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch06-01-low-register-blues-scale.gp",
+          "fileSize": 4010
+        },
+        {
+          "id": "ch06-02-blues-scale-heavy-riffs",
+          "order": 2,
+          "title": "Heavy Blues-Scale Metal Riffing",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 112,
+          "recommendedStartBpm": 80,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Blues Scale",
+            "Single-Note Riffs",
+            "Power Chords"
+          ],
+          "focus": "Turn the E minor blues scale into a heavy, snarling single-note riff anchored by E5 and G5 power-chord punctuation.",
+          "tips": [
+            "Loop Bar 1 at 78 BPM, locking the chromatic climb 0–1–2 on string 5 squarely with the bass track.",
+            "In Bar 2, practice the descending blue-note tail (2–1–0 on string 5 into 3 on string 6) until every note punches equally."
+          ],
+          "summary": "Turn the E minor blues scale into a heavy, snarling single-note riff anchored by E5 and G5 power-chord punctuation.",
+          "theoryExplanation": "Some of the heaviest riffs in history are mostly single-note blues-scale lines doubled in unison by the bass guitar. Punctuating beat 1 with an E5 power chord and snaking through G–A–Bb–B–D–E gives massive weight and unmistakable melodic identity.",
+          "mechanics": {
+            "frettingHand": "Keep your index finger poised over fret 1 (Bb) and middle over fret 2 (B/E) while your ring finger handles fret 3 (G) on string 6—zero wasted hand motion.",
+            "pickingHand": "Strike beat 1’s E5 with a wide, authoritative downstroke, then tighten your pick sweep immediately for crisp single-note precision."
+          },
+          "practiceSteps": [
+            "Loop Bar 1 at 78 BPM, locking the chromatic climb 0–1–2 on string 5 squarely with the bass track.",
+            "In Bar 2, practice the descending blue-note tail (2–1–0 on string 5 into 3 on string 6) until every note punches equally.",
+            "In Bar 3, nail the quick 1h2 hammer-on on string 5 right into open D and E on string 4.",
+            "Ramp all 4 bars from 78 BPM to 112 BPM with ferocious heavy-rock swagger."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing the single notes timidly after hitting the loud E5 power chord.",
+              "fix": "Dig into the single notes with confident pick attack so the riff line stays just as heavy as the chords."
+            },
+            {
+              "mistake": "Smearing the 1–2–0 chromatic notes together with sloppy finger timing.",
+              "fix": "Lift each finger cleanly as the next note sounds so every pitch speaks distinctly."
+            }
+          ],
+          "checklist": [
+            "Single-note blues lines hit with authoritative weight matching the E5/G5 chords",
+            "b5 chromatic passing tones (fret 1) sound crisp and intentional",
+            "All 4 bars lock tightly with the unison bass track at 112 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Unison bass/guitar blues-scale hook ascending through b5 and descending back to G."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "1h2 legato push up to high E (4th string fret 2), tumbling down through b5 into G5 → E5."
+            }
+          ],
+          "fileName": "ch06-02-blues-scale-heavy-riffs.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch06-02-blues-scale-heavy-riffs.gp",
+          "fileSize": 4188
+        },
+        {
+          "id": "ch06-03-compound-upbeat-accents",
+          "order": 3,
+          "title": "Compound Multi-Bar Upbeat Accent Chains",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 120,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Compound Syncopation",
+            "Upbeat Accents",
+            "Palm Muting"
+          ],
+          "focus": "Sustain rolling syncopated tension across two-bar phrases by linking staggered upbeat chord hits over driving palm mutes.",
+          "tips": [
+            "Clap and count Bars 1–2 as a single two-bar sentence at 82 BPM before picking up the guitar.",
+            "Notice how Bar 2 opens with a palm-muted open E before stabbing A5 on 1-& and pushing B5 across beat 3."
+          ],
+          "summary": "Sustain rolling syncopated tension across two-bar phrases by linking staggered upbeat chord hits over driving palm mutes.",
+          "theoryExplanation": "In advanced rhythm arrangements, syncopation doesn’t stop after one beat—it ripples across the bar line. Here, Bar 1’s push on the \"&\" of beat 2 leads into a downbeat 4 chord, while Bar 2 immediately shifts the accent onto 1-& and 2-&, creating an exciting rhythmic twist that resolves powerfully in Bar 4.",
+          "mechanics": {
+            "frettingHand": "Keep your power-chord hand locked across frets 3, 5, and 7 so rapid jumps across syncopated hits never overshoot.",
+            "pickingHand": "Maintain continuous eighth-note forearm motion across every bar line—never freeze your wrist during quarter-note sustains."
+          },
+          "practiceSteps": [
+            "Clap and count Bars 1–2 as a single two-bar sentence at 82 BPM before picking up the guitar.",
+            "Notice how Bar 2 opens with a palm-muted open E before stabbing A5 on 1-& and pushing B5 across beat 3.",
+            "Connect Bars 3–4 tightly so the final B5 → E5 resolution feels grounded and inevitable.",
+            "Ramp smoothly from 82 BPM up to 120 BPM with unwavering metronome lock."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Stopping to breathe at the bar line between Bar 1 and Bar 2, breaking the two-bar groove.",
+              "fix": "Treat Bars 1–2 as one unbroken 16-eighth-note phrase."
+            },
+            {
+              "mistake": "Playing Bar 2 beat 1 as a full ringing E5 instead of a tight palm-muted open E.",
+              "fix": "Keep Bar 2 beat 1 muted so the 1-& A5 chord pops with explosive contrast."
+            }
+          ],
+          "checklist": [
+            "Bars 1–2 flow across the bar line as one connected syncopated phrase",
+            "All quarter-note syncopations hold exact full value across downbeats",
+            "Clean, authoritative execution at 120 BPM with steady foot tap"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–2",
+              "note": "Two-bar compound syncopation shifting from beat 2-& push to 1-&/2-& stabs."
+            },
+            {
+              "bars": "Bars 3–4",
+              "note": "Answer phrase building to B5–A5–G5–B5 before hammering home on E5."
+            }
+          ],
+          "fileName": "ch06-03-compound-upbeat-accents.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch06-03-compound-upbeat-accents.gp",
+          "fileSize": 4107
+        },
+        {
+          "id": "ch06-04-multi-bar-motif-building",
+          "order": 4,
+          "title": "Multi-Bar Riff Motif Architecture (A–B–A′–C)",
+          "type": "riff",
+          "difficulty": "Intermediate",
+          "targetBpm": 118,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 4,
+          "trackCount": 2,
+          "techniques": [
+            "Riff Composition",
+            "Blues Scale",
+            "Syncopation"
+          ],
+          "focus": "Build a memorable 4-bar metal verse riff by alternating a chugging power-chord statement (A), blues-scale answer (B), escalated variation (A′), and turnaround (C).",
+          "tips": [
+            "Study the structure first: Bar 1 = A (Hook), Bar 2 = B (Blues Fill), Bar 3 = A′ (High Escalation), Bar 4 = C (Turnaround).",
+            "Practice the hand-posture switch between Bar 1’s power chords and Bar 2’s single-note blues run at 84 BPM."
+          ],
+          "summary": "Build a memorable 4-bar metal verse riff by alternating a chugging power-chord statement (A), blues-scale answer (B), escalated variation (A′), and turnaround (C).",
+          "theoryExplanation": "Great metal songwriting relies on balancing repetition (so the listener hooks onto the groove) with subtle variation (so the riff tells a story). Notice how Bar 1 and Bar 3 share an identical opening rhythm, except Bar 3 climbs higher to B5 (7/9), launching into Bar 4’s decisive turnaround.",
+          "mechanics": {
+            "frettingHand": "Switch effortlessly between two-string power-chord shapes (Bars 1, 3) and single-note one-finger-per-fret blues shapes (Bars 2, 4).",
+            "pickingHand": "Keep your right-hand chug engine steady at all times—tight palm mutes on open-E transitions glue the chords and single-note fills into one unified groove."
+          },
+          "practiceSteps": [
+            "Study the structure first: Bar 1 = A (Hook), Bar 2 = B (Blues Fill), Bar 3 = A′ (High Escalation), Bar 4 = C (Turnaround).",
+            "Practice the hand-posture switch between Bar 1’s power chords and Bar 2’s single-note blues run at 84 BPM.",
+            "Highlight the Bar 3 peak on B5 (7/9) so the listener hears the melodic lift clearly.",
+            "Loop all 4 bars continuously up to 118 BPM, paying special attention to the Bar 4 blues turnaround re-entering Bar 1."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Playing Bar 3 identically to Bar 1 out of muscle memory instead of climbing to B5 (7/9).",
+              "fix": "Visualize Bar 3’s final \"&\" reaching up to fret 7 as the climax of the 4-bar story."
+            },
+            {
+              "mistake": "Dragging the single-note turnaround in the second half of Bar 4.",
+              "fix": "Keep alternate picking tight on 1.5–0.5–3.6–0.6 so beat 1 of Bar 1 slams back in right on time."
+            }
+          ],
+          "checklist": [
+            "Clear musical phrasing across all four roles (A → B → A′ → C)",
+            "Effortless transitions between power-chord chugs and single-note blues runs",
+            "Seamless multi-loop repetition at 118 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bar 1 (A)",
+              "note": "Core E5/G5/A5/G5 palm-muted rhythm hook."
+            },
+            {
+              "bars": "Bar 2 (B)",
+              "note": "Single-note E blues-scale answer phrase."
+            },
+            {
+              "bars": "Bar 3 (A′)",
+              "note": "Hook variation escalating up to B5 (7/9)."
+            },
+            {
+              "bars": "Bar 4 (C)",
+              "note": "Power-chord descent + blues-scale turnaround back to Bar 1."
+            }
+          ],
+          "fileName": "ch06-04-multi-bar-motif-building.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch06-04-multi-bar-motif-building.gp",
+          "fileSize": 4312
+        },
+        {
+          "id": "ch06-05-ch06-capstone-study",
+          "order": 5,
+          "title": "Vol. 1 Capstone Study: Forge of Thunder",
+          "type": "etude",
+          "difficulty": "Intermediate",
+          "targetBpm": 122,
+          "recommendedStartBpm": 85,
+          "tuning": "E Standard",
+          "measureCount": 12,
+          "trackCount": 2,
+          "techniques": [
+            "Power Chords",
+            "Palm Muting",
+            "Fourth Dyads",
+            "Blues Scale",
+            "Syncopation",
+            "Capstone Etude"
+          ],
+          "focus": "Synthesize every Volume 1 foundation—power chords, palm muting, left-hand scratches, fourth dyads, legato, rhythm bends, upbeat syncopation, and blues-scale riffs—in a 12-bar concert-ready metal anthem.",
+          "tips": [
+            "Master each 4-bar section separately using A–B loop at 84 BPM: Section A (Bars 1–4), Section B (Bars 5–8), and Section C (Bars 9–12).",
+            "Pay close attention to Bar 3’s left-hand dead mute (`x.6`) and Bar 4’s 0h2 legato → 3rd-fret half-step bend transition."
+          ],
+          "summary": "Synthesize every Volume 1 foundation—power chords, palm muting, left-hand scratches, fourth dyads, legato, rhythm bends, upbeat syncopation, and blues-scale riffs—in a 12-bar concert-ready metal anthem.",
+          "theoryExplanation": "This 12-bar graduation piece celebrates everything you built across Chapters 1 through 6. Section A (Bars 1–4) unites power-chord chugs, a percussive left-hand scratch, blues-scale runs, legato hammer-ons, and a snarling bend; Section B (Bars 5–8) lifts into A-pedal fourth dyads and compound upbeat syncopation; Section C (Bars 9–12) fires an aggressive blues-scale sprint and full-bar upbeat climb into a thunderous G5–B5–E5 finish.",
+          "mechanics": {
+            "frettingHand": "Stay calm and economical across every technique transition—anticipate the Bar 5 shift to strings 4–3 fourth dyads and the Bar 9 return to low blues position one beat ahead.",
+            "pickingHand": "Anchor your palm gently near the saddle for instant mute/open toggling, keeping your eighth-note down/alternate engine effortless across all 12 bars."
+          },
+          "practiceSteps": [
+            "Master each 4-bar section separately using A–B loop at 84 BPM: Section A (Bars 1–4), Section B (Bars 5–8), and Section C (Bars 9–12).",
+            "Pay close attention to Bar 3’s left-hand dead mute (`x.6`) and Bar 4’s 0h2 legato → 3rd-fret half-step bend transition.",
+            "Chain all 12 bars together at 96 BPM to verify smooth section transitions with zero hesitation.",
+            "Use Progressive Speed Training (96 → 122 BPM) to earn full mastery of Heavy Metal Rhythm Vol. 1."
+          ],
+          "commonMistakes": [
+            {
+              "mistake": "Tensing your shoulders by Bar 9 and rushing the final upbeat climb in Bar 11.",
+              "fix": "Exhale on the open A shift in Bar 5 and let your wrist—not your forearm—drive the final 4 bars."
+            },
+            {
+              "mistake": "Blurring the rhythmic distinction between palm-muted chugs, left-hand dead notes, and ringing syncopations.",
+              "fix": "Keep every articulation crisp and purposeful; slow down by 10 BPM if any detail smears."
+            }
+          ],
+          "checklist": [
+            "Section A (Bars 1–4): power chords, left-hand mute, blues riff, legato, and bend all clean",
+            "Section B (Bars 5–8): bright A-pedal fourth dyads and tight cross-bar syncopation",
+            "Section C (Bars 9–12): ferocious blues run, upbeat climb, and thunderous E5 finale at 122 BPM"
+          ],
+          "measureNotes": [
+            {
+              "bars": "Bars 1–4",
+              "note": "Section A — E5 main hook, blues answer, left-hand scratch, legato + bend."
+            },
+            {
+              "bars": "Bars 5–8",
+              "note": "Section B — Open A pedal + 4th dyads transitioning into compound syncopation."
+            },
+            {
+              "bars": "Bars 9–12",
+              "note": "Section C — Blues-scale sprint, upbeat accent climax, and G5–B5–E5 finale."
+            }
+          ],
+          "fileName": "ch06-05-ch06-capstone-study.gp",
+          "scoreUrl": "books/heavy-metal-rhythm-1/exercises/ch06-05-ch06-capstone-study.gp",
+          "fileSize": 6733
+        }
+      ]
+    }
+  ]
+}

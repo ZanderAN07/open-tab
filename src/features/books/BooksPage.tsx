@@ -310,7 +310,10 @@ export function BooksPage() {
                         </div>
                       </div>
                       <span className="shrink-0 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                        {chStats.mastered}/{chStats.total} Mastered
+                        {t('books.masteredProgress', {
+                          mastered: chStats.mastered,
+                          total: chStats.total,
+                        })}
                       </span>
                     </button>
 

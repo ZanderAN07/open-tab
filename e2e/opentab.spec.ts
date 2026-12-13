@@ -505,4 +505,75 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('3-book curriculum shelf (Rhythm Vol. 1, Rhythm Vol. 2, Lead Vol. 1) in EN & 简体中文 with multi-track solo switching', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await page.getByTestId('nav-books').click();
+    await expect(page.getByTestId('books-page')).toBeVisible();
+
+    // Verify all 3 books render in exact curriculum order with zero user upload UI
+    const bookCards = page.locator('[data-testid^="book-card-"]');
+    await expect(bookCards).toHaveCount(3);
+    await expect(bookCards.nth(0)).toHaveAttribute('data-testid', 'book-card-heavy-metal-rhythm-1');
+    await expect(bookCards.nth(1)).toHaveAttribute('data-testid', 'book-card-heavy-metal-rhythm-2');
+    await expect(bookCards.nth(2)).toHaveAttribute('data-testid', 'book-card-heavy-metal-lead-1');
+    await expect(page.getByTestId('books-page')).not.toContainText(/import book|upload book/i);
+
+    // Open Rhythm Vol. 1 -> verify Exercise 1 renders SVG notation & full Lesson Guide in EN + zh-CN
+    await page.getByTestId('open-book-heavy-metal-rhythm-1').click();
+    await expect(page.getByTestId('book-outline-view')).toContainText('0 / 31 Mastered');
+    await page.getByTestId('book-exercise-row-ch01-01-sixth-string-power-chords').click();
+    await expect(page.getByTestId('book-strip-counter')).toHaveText('1 / 31');
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('6th-String Power Chords');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Switch live to Simplified Chinese -> verify Rhythm Vol. 1 Lesson Guide localizes immediately
+    await page.getByTestId('language-toggle-button').click();
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('6 弦强力和弦');
+    await expect(page.getByTestId('book-outline-sidebar')).toContainText('重金属节奏吉他 · 第一册');
+
+    // Return to Books shelf in Simplified Chinese -> verify all 3 localized titles -> open Lead Vol. 1
+    await page.getByTestId('nav-books').click();
+    await page.getByTestId('books-back-to-catalog').click();
+    await expect(page.getByTestId('book-card-heavy-metal-rhythm-1')).toContainText('重金属节奏吉他 · 第一册');
+    await expect(page.getByTestId('book-card-heavy-metal-rhythm-2')).toContainText('重金属节奏吉他 · 第二册');
+    await expect(page.getByTestId('book-card-heavy-metal-lead-1')).toContainText('重金属主奏吉他 · 第一册');
+
+    // Open Lead Vol. 1 Capstone Solo Study -> verify 3-track Mixer (Lead + Rhythm + Bass) & track switching
+    await page.getByTestId('open-book-heavy-metal-lead-1').click();
+    await page.getByTestId('book-exercise-row-ch06-05-ch06-capstone-solo-study').click();
+    await expect(page.getByTestId('book-strip-counter')).toHaveText('33 / 33');
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('闪电之冠');
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // Switch to English & verify Lead Vol. 1 multi-track mixer switching
+    await page.getByTestId('language-toggle-button').click();
+    await expect(page.getByTestId('lesson-guide-title')).toContainText('Crown of Lightning');
+
+    await page.getByTestId('inspector-tab-mixer').click();
+    await expect(page.getByTestId('mixer-track-0')).toContainText('Lead Guitar');
+    await expect(page.getByTestId('mixer-track-1')).toContainText('Rhythm Guitar');
+    await expect(page.getByTestId('mixer-track-2')).toContainText('Electric Bass');
+
+    // Switch rendered track from Lead Guitar to Rhythm Guitar and back cleanly
+    await page.getByTestId('select-track-1').click();
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await page.getByTestId('select-track-0').click();
+    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+      timeout: 10_000,
+    });
+
+    expect(pageErrors).toEqual([]);
+  });
 });

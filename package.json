@@ -14,7 +14,7 @@
     "generate:samples": "node scripts/generate-samples.mjs",
     "catalog:import": "python3 -m pipeline.cli import --dataset all --limit 80",
     "catalog:verify": "node scripts/verify-catalog.mjs",
-    "books:generate": "node scripts/generate-book-exercises.mjs",
+    "books:generate": "node scripts/generate-rhythm-vol1.mjs && node scripts/generate-book-exercises.mjs && node scripts/generate-lead-vol1.mjs && node scripts/sync-books.mjs",
     "books:sync": "node scripts/sync-books.mjs",
     "soundfonts:upload": "node scripts/upload-soundfonts-r2.mjs",
     "cf:types": "wrangler types",
