@@ -118,6 +118,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
         onPlayerReady: () => usePlayerStore.getState().handlePlayerReady(),
         onPlayerStateChanged: (status) =>
           usePlayerStore.getState().handlePlayerStateChanged(status),
+        onLoopWrapped: () => usePlayerStore.getState().handleLoopWrapped(),
         onPositionChanged: (position) =>
           usePlayerStore.getState().handlePositionChanged(position),
         onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),
@@ -173,7 +174,11 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
 
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
+          <button data-testid="toggle-stage" className="flex shrink-0 items-center gap-1 px-1.5 hover:text-[var(--accent)]"
+            title={t('stage.toggle') + ' (S)'} onClick={() => useUiStore.getState().toggleStage()}>
+            <Music2 size={13} />{t('stage.title')}
+          </button>
           <div
             role="group"
             aria-label="Notation display mode"
@@ -244,7 +249,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
           {(!isSoundFontLoaded || isRendering || isLoadingTab) && (
             <span
               data-testid="notation-status-banner"
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]"
+              className="hidden xl:inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]"
             >
               <Loader2 className="h-3 w-3 animate-spin text-[var(--accent)]" />
               {isLoadingTab

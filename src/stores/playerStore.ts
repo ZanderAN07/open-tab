@@ -117,6 +117,7 @@ interface PlayerState {
   handleSoundFontLoaded: () => void;
   handlePlayerReady: () => void;
   handlePlayerStateChanged: (status: PlaybackStatus) => void;
+  handleLoopWrapped: () => void;
   handlePositionChanged: (position: PlaybackPosition) => void;
   handleBeatChanged: (beat: ActiveBeatSnapshot) => void;
   handlePlaybackRangeChanged: (range: PlaybackRange | null) => void;
@@ -256,6 +257,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const defaultStartBpm = Math.max(40, Math.round(score.tempo * 0.7));
     set({
       activeSongKey: key,
+      isPlayerReady: false,
       score: hydratedScore,
       renderedTrackIndices,
       status: 'stopped',
@@ -294,85 +296,48 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     state.engine?.setCountInVolume(state.countInEnabled ? 0.8 : 0);
     set({ isPlayerReady: true });
   },
-  handlePlayerStateChanged: (status) => set({ status }),
+  handlePlayerStateChanged: (status) => {
+    set({ status });
+    // alphaTab snaps to the cursor beat on pause, which can still be the
+    // previous loop's last beat. Restore A after the worker confirms pause.
+    if (status === 'paused' && get().trainer.isResting) get().engine?.restart();
+  },
 
-  handlePositionChanged: (position) => {
-    const prev = get().position;
-    const { trainer, playbackRange, status, engine } = get();
+  handlePositionChanged: (position) => set({ position }),
 
-    // Detect authoritative loop wrap-around for Progressive Speed Trainer
-    if (trainer.enabled && !trainer.isResting && status === 'playing') {
-      const rangeStart = playbackRange?.startTick ?? 0;
-      const rangeEnd = playbackRange?.endTick ?? position.endTick;
-      const span = Math.max(1, rangeEnd - rangeStart);
-      const wasNearEnd = prev.currentTick >= rangeStart + span * 0.65;
-      const wrappedToStart = position.currentTick <= rangeStart + span * 0.35;
+  handleLoopWrapped: () => {
+    const { trainer, status, engine, isLooping } = get();
+    if (!isLooping || !trainer.enabled || trainer.isResting || status !== 'playing') return;
 
-      if (wasNearEnd && wrappedToStart && prev.currentTick > position.currentTick) {
-        const nextRep = trainer.currentRep + 1;
-        if (nextRep >= trainer.repsPerLevel) {
-          const nextBpm = Math.min(trainer.targetBpm, trainer.currentBpm + trainer.stepBpm);
-          const reachedTarget = trainer.currentBpm >= trainer.targetBpm;
-
-          if (reachedTarget) {
-            set({
-              position,
-              trainer: {
-                ...trainer,
-                currentRep: trainer.repsPerLevel,
-                completedLevels: trainer.completedLevels + 1,
-                enabled: false,
-              },
-            });
-            return;
-          }
-
-          if (trainer.restSeconds > 0 && typeof window !== 'undefined') {
-            engine?.pause();
-            set({
-              position,
-              trainer: {
-                ...trainer,
-                currentRep: 0,
-                currentBpm: nextBpm,
-                completedLevels: trainer.completedLevels + 1,
-                isResting: true,
-              },
-            });
-            clearTrainerTimer();
-            trainerRestTimer = window.setTimeout(() => {
-              const latest = get();
-              if (!latest.trainer.enabled) return;
-              latest.setTargetBpm(latest.trainer.currentBpm);
-              set((s) => ({ trainer: { ...s.trainer, isResting: false } }));
-              latest.engine?.play();
-            }, trainer.restSeconds * 1000);
-            return;
-          }
-
-          // Immediate step up without rest
-          get().setTargetBpm(nextBpm);
-          set({
-            position,
-            trainer: {
-              ...trainer,
-              currentRep: 0,
-              currentBpm: nextBpm,
-              completedLevels: trainer.completedLevels + 1,
-            },
-          });
-          return;
-        }
-
-        set({
-          position,
-          trainer: { ...trainer, currentRep: nextRep },
-        });
-        return;
-      }
+    const currentRep = trainer.currentRep + 1;
+    if (currentRep < trainer.repsPerLevel) {
+      set({ trainer: { ...trainer, currentRep } });
+      return;
     }
 
-    set({ position });
+    const completedLevels = trainer.completedLevels + 1;
+    if (trainer.currentBpm >= trainer.targetBpm) {
+      set({ trainer: { ...trainer, currentRep, completedLevels, enabled: false } });
+      return;
+    }
+
+    const currentBpm = Math.min(trainer.targetBpm, trainer.currentBpm + trainer.stepBpm);
+    const isResting = trainer.restSeconds > 0 && typeof window !== 'undefined';
+    set({ trainer: { ...trainer, currentRep: 0, currentBpm, completedLevels, isResting } });
+    if (!isResting) {
+      get().setTargetBpm(currentBpm);
+      return;
+    }
+
+    engine?.pause();
+    clearTrainerTimer();
+    trainerRestTimer = window.setTimeout(() => {
+      const latest = get();
+      if (!latest.trainer.enabled || !latest.trainer.isResting) return;
+      latest.setTargetBpm(latest.trainer.currentBpm);
+      set((s) => ({ trainer: { ...s.trainer, isResting: false } }));
+      latest.engine?.play();
+    }, trainer.restSeconds * 1000);
   },
 
   handleBeatChanged: (activeBeat) => set({ activeBeat }),

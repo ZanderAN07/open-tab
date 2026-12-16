@@ -27,6 +27,10 @@ export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFulls
       }
 
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (ui.stageOpen && event.key === 'Escape' && !ui.commandPaletteOpen && !ui.shortcutsOpen) {
+        ui.toggleStage();
+        return;
+      }
       if (isEditableTarget(event.target)) return;
       if (ui.commandPaletteOpen) return;
 
@@ -51,6 +55,12 @@ export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFulls
       }
 
       const lower = event.key.toLowerCase();
+
+      if (lower === 's' && !event.repeat && !ui.shortcutsOpen) {
+        event.preventDefault();
+        ui.toggleStage();
+        return;
+      }
 
       if (lower === 'l') {
         event.preventDefault();

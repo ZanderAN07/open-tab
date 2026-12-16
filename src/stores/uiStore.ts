@@ -34,6 +34,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   defaultPlaybackSpeed: 1.0,
   defaultMetronomeVolume: 0.7,
   defaultCountIn: false,
+  stageWood: 'maple',
   fretboardLeftHanded: false,
   fretboardFretCount: 22,
   fretboardEvenSpacing: false,
@@ -128,6 +129,8 @@ interface UiState {
   inspectorWidth: number;
   mobileBookPane: MobileBookPane;
   fretboardOpen: boolean;
+  stageOpen: boolean;
+  toggleStage: () => void;
   shortcutsOpen: boolean;
   commandPaletteOpen: boolean;
   isFullscreen: boolean;
@@ -212,13 +215,15 @@ export const useUiStore = create<UiState>((set, get) => ({
   inspectorWidth: initialLayout.inspectorWidth,
   mobileBookPane: 'score',
   fretboardOpen: initialLayout.fretboardOpen,
+  stageOpen: false,
+  toggleStage: () => set((s) => ({ stageOpen: !s.stageOpen, route: 'player' })),
   shortcutsOpen: false,
   commandPaletteOpen: false,
   isFullscreen: false,
   zoom: initialLayout.zoom,
   toasts: [],
 
-  setRoute: (route) => set({ route }),
+  setRoute: (route) => set({ route, stageOpen: false }),
 
   setLanguage: (language) => {
     const nextPrefs: UserPreferences = { ...get().preferences, language };

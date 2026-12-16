@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Keyboard, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -19,6 +20,7 @@ const SHORTCUTS: ReadonlyArray<{ keys: string[]; description: string }> = [
 ];
 
 export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -46,7 +48,7 @@ export function ShortcutsModal({ open, onOpenChange }: ShortcutsModalProps) {
           </p>
 
           <div className="mt-4 divide-y divide-[var(--border-subtle)]">
-            {SHORTCUTS.map((item) => (
+            {[...SHORTCUTS, { keys: ['S'], description: t('stage.toggle') }, { keys: ['Esc'], description: t('stage.exit') }].map((item) => (
               <div key={item.description} className="flex items-center justify-between py-2.5 text-xs">
                 <span className="text-[var(--text-secondary)]">{item.description}</span>
                 <div className="flex items-center gap-1">

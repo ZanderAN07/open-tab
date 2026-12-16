@@ -1,0 +1,282 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CircleDashed,
+  Hash,
+  Minus,
+  Pause,
+  Play,
+  Repeat,
+  RotateCcw,
+  X,
+  Metronome,
+} from 'lucide-react';
+import { usePlayerStore } from '@/stores/playerStore';
+import { useUiStore } from '@/stores/uiStore';
+import { useTranslation } from '@/i18n/useTranslation';
+import { lowerBound } from '@/engines/timeline';
+import { CinematicFretboard, type BoardOptions } from './CinematicFretboard';
+import { ScrollingTabRibbon } from './ScrollingTabRibbon';
+import '@fontsource/instrument-serif/latin-400.css';
+import './stage.css';
+
+const markerTick = (s: { tick: number }) => s.tick;
+export default function Stage() {
+  const { t, toggleLanguage, isZh } = useTranslation();
+  const score = usePlayerStore((s) => s.score),
+    engine = usePlayerStore((s) => s.engine),
+    ready = usePlayerStore((s) => s.isPlayerReady);
+  const index = usePlayerStore((s) => s.renderedTrackIndices[0] ?? 0),
+    track = score?.tracks[index];
+  const playing = usePlayerStore((s) => s.status === 'playing'),
+    loop = usePlayerStore((s) => s.isLooping),
+    speed = usePlayerStore((s) => s.playbackSpeed),
+    metro = usePlayerStore((s) => s.metronomeEnabled);
+  const timeline = useMemo(
+    () => (ready && track ? engine?.getTrackTimeline(index) : null),
+    [engine, index, track, ready],
+  );
+  const left = useUiStore((s) => s.preferences.fretboardLeftHanded),
+    wood = useUiStore((s) => s.preferences.stageWood);
+  const [vertical, setVertical] = useState(() => innerHeight > innerWidth);
+  const [numbers, setNumbers] = useState(true),
+    [ghost, setGhost] = useState(true),
+    [flat, setFlat] = useState(false);
+  const ribbon = useRef<HTMLCanvasElement>(null),
+    neck = useRef<HTMLCanvasElement>(null);
+  const badge = useRef<HTMLDivElement>(null),
+    progress = useRef<HTMLDivElement>(null),
+    section = useRef<HTMLSpanElement>(null),
+    hud = useRef<HTMLDivElement>(null);
+  const idle = useRef(0);
+  const reveal = useCallback(() => {
+    clearTimeout(idle.current);
+    hud.current?.classList.remove('quiet');
+    if (playing) idle.current = window.setTimeout(() => hud.current?.classList.add('quiet'), 2400);
+  }, [playing]);
+  useEffect(() => {
+    reveal();
+    return () => clearTimeout(idle.current);
+  }, [reveal]);
+  const playable = Boolean(timeline?.notes.length && track && track.tuningMidi.length > 1);
+  useEffect(() => {
+    const tab = ribbon.current!,
+      board = neck.current!;
+    tab.width = 0;
+    board.width = 0;
+    badge.current!.style.opacity = '0';
+    section.current!.textContent = '';
+    if (!timeline || !track) return;
+    let frame = 0,
+      anchor = performance.now(),
+      last = anchor;
+    let strip: ReturnType<typeof ScrollingTabRibbon>, draw: ReturnType<typeof CinematicFretboard>;
+    function resize() {
+      if (!playable || !track || !timeline) return;
+      badge.current!.style.opacity = '0';
+      strip = ScrollingTabRibbon(tab, badge.current!, timeline, track, t);
+      draw = CinematicFretboard(board, timeline, track, { wood, flat, ghost, numbers, left });
+    }
+    resize();
+    const observer = new ResizeObserver(() => {
+      resize();
+      wake();
+    });
+    observer.observe(tab);
+    let advancing = false;
+    const unsubscribe = usePlayerStore.subscribe((s, prev) => {
+      if (
+        s.position !== prev.position ||
+        s.status !== prev.status ||
+        s.playbackSpeed !== prev.playbackSpeed
+      ) {
+        anchor = performance.now();
+        const delta = s.position.currentTick - prev.position.currentTick;
+        // Wait for the first advancing sample after startup, a seek or a loop.
+        // An audio worker can spend several frames buffering before it plays.
+        advancing = s.status === 'playing' && delta > 0;
+        if (delta < 0) {
+          // The external media pump can run after our RAF in the same frame.
+          // Paint A immediately so B isn't displayed over the new downbeat.
+          cancelAnimationFrame(frame);
+          render(anchor);
+        } else {
+          wake();
+        }
+      }
+    });
+    let label = '';
+    function wake() {
+      if (!frame) frame = requestAnimationFrame(render);
+    }
+    function render(now: number) {
+      frame = 0;
+      if (!timeline) return;
+      const { position: p, status, playbackSpeed, playbackRange } = usePlayerStore.getState();
+      // Bound extrapolation during an audio stall. Each engine event resets the anchor,
+      // including seeks, trainer speed changes and loop wraps.
+      const elapsed =
+        status === 'playing' && advancing ? Math.max(0, Math.min(now - anchor, 100)) * playbackSpeed : 0;
+      const tick = elapsed
+        ? Math.min(
+            playbackRange?.endTick || p.endTick || Infinity,
+            timeline.tickAt(timeline.timeAt(p.currentTick) + elapsed),
+          )
+        : p.currentTick;
+      const markers = timeline.sectionMarkers;
+      const next = markers[lowerBound(markers, Math.floor(tick) + 1, markerTick) - 1]?.label ?? '';
+      if (next !== label) {
+        label = next;
+        section.current!.textContent = label ? label + ' · ' : '';
+      }
+      progress.current!.style.transform = 'scaleX(' + Math.min(1, tick / (p.endTick || 1)) + ')';
+      let moving = false;
+      if (playable) {
+        strip.draw(tick);
+        moving = draw(tick, Math.max(0, Math.min(64, now - last)), playbackSpeed, status === 'playing');
+      }
+      last = now;
+      if (moving || status === 'playing') wake();
+    }
+    wake();
+    let origin = 0,
+      start = 0;
+    function seek(tick: number) {
+      const state = usePlayerStore.getState();
+      state.seekToTick(Math.max(0, Math.min(tick, state.position.endTick || Infinity)));
+    }
+    tab.onpointerdown = (e) => {
+      if (!playable) return;
+      origin = e.clientX;
+      start = usePlayerStore.getState().position.currentTick;
+      tab.setPointerCapture(e.pointerId);
+    };
+    tab.onpointermove = (e) => {
+      if (
+        tab.hasPointerCapture(e.pointerId) &&
+        usePlayerStore.getState().status !== 'playing' &&
+        Math.abs(origin - e.clientX) > 3
+      )
+        seek(start + (origin - e.clientX) / strip.scale);
+    };
+    tab.onpointerup = (e) => {
+      if (playable && Math.abs(origin - e.clientX) <= 3)
+        seek(start + (e.offsetX - strip.head) / strip.scale);
+    };
+    tab.onwheel = (e) => {
+      if (playable && usePlayerStore.getState().status !== 'playing')
+        seek(usePlayerStore.getState().position.currentTick + (e.deltaX || e.deltaY) / strip.scale);
+    };
+    return () => {
+      unsubscribe();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      tab.onpointerdown = tab.onpointermove = tab.onpointerup = tab.onwheel = null;
+    };
+  }, [timeline, track, playable, t, wood, flat, ghost, numbers, left]);
+  const actions = usePlayerStore.getState();
+  const frameTitle = t(vertical ? 'stage.wide' : 'stage.vertical');
+  const bpm = usePlayerStore((s) => Math.round(s.position.originalTempo * s.playbackSpeed));
+  const controls = [
+    [
+      playing ? Pause : Play,
+      t(playing ? 'transport.pause' : 'transport.play'),
+      actions.playPause,
+      undefined,
+    ],
+    [RotateCcw, t('transport.restart'), actions.restart, undefined],
+    [Repeat, t('transport.loop'), actions.toggleLoop, loop],
+    [Metronome, t('cmd.toggleMetronome'), actions.toggleMetronome, metro],
+    [CircleDashed, t('stage.ghost'), () => setGhost(!ghost), ghost],
+    [Hash, t('stage.numbers'), () => setNumbers(!numbers), numbers],
+    [Minus, t('stage.flat'), () => setFlat(!flat), flat],
+  ] as const;
+  return (
+    <div className="ot-stage" onPointerMove={reveal} onPointerDown={reveal} onFocus={reveal}>
+      <main className={vertical ? 'vertical' : ''}>
+        <div className="stage-progress">
+          <div ref={progress} />
+        </div>
+        <header>
+          <div>
+            <span>{score?.artist || 'OpenTab'}</span>
+            <small>
+              {track?.tuningLabel}
+              {track?.capo ? ' · ' + t('stage.capo') + ' ' + track.capo : ''}
+            </small>
+          </div>
+          <h1>{score?.title}</h1>
+          <p>
+            <span ref={section} />
+            {track?.name} · {bpm || score?.tempo} BPM · {Math.round(speed * 100)}%
+          </p>
+        </header>
+        <canvas className="stage-tab" ref={ribbon} title={t('stage.seek')} />
+        <div className="stage-tech" ref={badge} />
+        <canvas className="stage-neck" ref={neck} />
+        {!playable && <strong>{!ready ? t('notation.loadingTab') : t('stage.empty')}</strong>}
+      </main>
+      <div className="stage-hud" ref={hud}>
+        {controls.map(([Icon, label, run, on]) => (
+          <button key={label} title={label} aria-label={label} aria-pressed={on} onClick={run}>
+            <Icon size={17} />
+          </button>
+        ))}
+        <select
+          aria-label={t('stage.speed')}
+          title={t('stage.speed')}
+          value={speed}
+          onChange={(e) => actions.setPlaybackSpeed(+e.target.value)}
+        >
+          {[...new Set([0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])]
+            .sort((a, b) => a - b)
+            .map((s) => (
+              <option key={s} value={s}>
+                {Math.round(s * 100)}%
+              </option>
+            ))}
+        </select>
+        <select
+          aria-label={t('stage.track')}
+          title={t('stage.track')}
+          value={index}
+          onChange={(e) => actions.selectTrack(+e.target.value)}
+        >
+          {score?.tracks.map((a) => (
+            <option key={a.index} value={a.index}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        <button title={frameTitle} onClick={() => setVertical(!vertical)}>
+          {frameTitle}
+        </button>
+        <select
+          aria-label={t('stage.wood')}
+          title={t('stage.wood')}
+          value={wood}
+          onChange={(e) =>
+            useUiStore
+              .getState()
+              .updatePreferences({ stageWood: e.target.value as BoardOptions['wood'] })
+          }
+        >
+          {(['maple', 'rosewood', 'ebony'] as const).map((v) => (
+            <option key={v} value={v}>
+              {t(`stage.${v}`)}
+            </option>
+          ))}
+        </select>
+        <button title={t('topbar.languageSwitch')} onClick={toggleLanguage}>
+          {isZh ? 'EN' : '中文'}
+        </button>
+        <button
+          aria-label={t('stage.exit')}
+          title={t('stage.exit') + ' (Esc)'}
+          onClick={useUiStore.getState().toggleStage}
+        >
+          <X size={17} />
+        </button>
+      </div>
+    </div>
+  );
+}

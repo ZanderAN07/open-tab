@@ -103,3 +103,7 @@ OpenTab enforces a strict allowlist of legally redistributable licenses for all 
 ### 6. DadaGP (Research-Only Compatibility Policy)
 - **Upstream**: https://github.com/dada-bots/dadaGP
 - **Policy**: **Never publicly redistributed.** `pipeline/importers/dadagp.py` evaluates local DadaGP `.gp` files strictly as `visibility: "research_only"` and `redistributable: false`, never copying copyrighted Guitar Pro arrangements into `public/`.
+
+## Stage typography
+
+Stage uses Instrument Serif Regular from `@fontsource/instrument-serif`. Copyright 2022 The Instrument Serif Project Authors. The [SIL Open Font License 1.1](public/licenses/InstrumentSerif-OFL.txt) ships with the font.

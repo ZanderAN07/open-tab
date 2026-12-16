@@ -32,6 +32,7 @@ export interface UserPreferences {
   defaultPlaybackSpeed: number;
   defaultMetronomeVolume: number;
   defaultCountIn: boolean;
+  stageWood: 'maple' | 'rosewood' | 'ebony';
   fretboardLeftHanded: boolean;
   fretboardFretCount: number;
   fretboardEvenSpacing: boolean;

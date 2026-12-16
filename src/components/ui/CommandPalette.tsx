@@ -96,6 +96,7 @@ export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
 
     const actionItems: CommandItem[] = [
       { id: 'act-play', group: 'Practice & Playback', label: t('cmd.playPause'), meta: 'Space', icon: Play, run: playPause },
+      { id: 'act-stage', group: 'Practice & Playback', label: t('stage.toggle'), icon: Guitar, run: () => useUiStore.getState().toggleStage() },
       { id: 'act-fretboard', group: 'Practice & Playback', label: t('cmd.toggleFretboard'), icon: Guitar, run: () => { setRoute('player'); toggleFretboard(); } },
       { id: 'act-loop', group: 'Practice & Playback', label: t('cmd.toggleLoop'), meta: 'L', icon: Repeat, run: toggleLoop },
       { id: 'act-metro', group: 'Practice & Playback', label: t('cmd.toggleMetronome'), meta: 'M', icon: Timer, run: toggleMetronome },

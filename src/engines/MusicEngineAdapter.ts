@@ -10,6 +10,7 @@ import type {
   PlaybackStatus,
   ScoreMetadata,
   StaveDisplayMode,
+  TrackNoteTimeline,
   VibratoPresetId,
 } from '@/types/music';
 
@@ -21,6 +22,7 @@ export interface MusicEngineEventHandlers {
   onSoundFontLoaded?: () => void;
   onPlayerReady?: () => void;
   onPlayerStateChanged?: (status: PlaybackStatus) => void;
+  onLoopWrapped?: () => void;
   onPositionChanged?: (position: PlaybackPosition) => void;
   onBeatChanged?: (beat: ActiveBeatSnapshot) => void;
   onPlaybackRangeChanged?: (range: PlaybackRange | null) => void;
@@ -54,6 +56,7 @@ export interface MusicEngineAdapter {
   stop(): void;
   restart(): void;
   seekToTime(timeMs: number): void;
+  getTrackTimeline(index: number): TrackNoteTimeline | null;
   seekToTick(tick: number): void;
   setPlaybackSpeed(speed: number): void;
   setMasterVolume(volume: number): void;

@@ -13,6 +13,7 @@ function createMockEngine(): MusicEngineAdapter {
     stop: vi.fn(),
     restart: vi.fn(),
     seekToTime: vi.fn(),
+    getTrackTimeline: vi.fn(),
     seekToTick: vi.fn(),
     setPlaybackSpeed: vi.fn(),
     setMasterVolume: vi.fn(),
@@ -128,6 +129,40 @@ describe('playerStore + MusicEngineAdapter delegation', () => {
     expect(engine.setPlaybackRange).toHaveBeenLastCalledWith(null);
     expect(engine.setLooping).toHaveBeenLastCalledWith(false);
     expect(usePlayerStore.getState().playbackRange).toBeNull();
+  });
+
+  it('counts engine wraps only, including at trainer rest boundaries', () => {
+    vi.useFakeTimers();
+    try {
+      const store = usePlayerStore.getState();
+      store.setLoopRangeTicks({ startTick: 1920, endTick: 3840 });
+      store.configureTrainer({
+        startBpm: 90, targetBpm: 120, stepBpm: 30, repsPerLevel: 2, restSeconds: 1,
+      });
+      store.startTrainer();
+      store.handlePlayerStateChanged('playing');
+      store.handlePositionChanged({ ...store.position, currentTick: 3800 });
+      store.handlePositionChanged({ ...store.position, currentTick: 1920 });
+      expect(usePlayerStore.getState().trainer.currentRep).toBe(0);
+      store.handleLoopWrapped();
+      expect(usePlayerStore.getState().trainer.currentRep).toBe(1);
+      store.handleLoopWrapped();
+      expect(engine.pause).toHaveBeenCalledTimes(1);
+      store.handlePlayerStateChanged('paused');
+      expect(engine.restart).toHaveBeenCalledTimes(2);
+      expect(usePlayerStore.getState().trainer.isResting).toBe(true);
+      vi.advanceTimersByTime(1000);
+      expect(engine.setPlaybackSpeed).toHaveBeenLastCalledWith(1);
+      expect(engine.play).toHaveBeenCalledTimes(2);
+      store.handlePlayerStateChanged('playing');
+      store.handleLoopWrapped();
+      store.handleLoopWrapped();
+      expect(usePlayerStore.getState().trainer).toMatchObject({
+        completedLevels: 2, enabled: false, isResting: false,
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('switches rendered tracks and toggles solo, mute, and volume', () => {

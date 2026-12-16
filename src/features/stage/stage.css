@@ -1,0 +1,187 @@
+.ot-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  display: grid;
+  place-items: center;
+  background: #0b0b09;
+  color: #edebe4;
+  color-scheme: dark;
+  font: 500 14px system-ui;
+}
+.ot-stage main {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 52% 73%, #2b2920 0%, #191915 43%, #161613 78%);
+  container-type: size;
+}
+.ot-stage main.vertical {
+  width: min(100vw, 56.25dvh);
+  height: min(177.77778vw, 100dvh);
+}
+.stage-progress {
+  height: 2px;
+  background: #34342e;
+}
+.stage-progress div {
+  height: 100%;
+  background: #b8cebf;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.ot-stage header {
+  position: absolute;
+  top: 4.7%;
+  left: 8%;
+  right: 8%;
+  font-size: clamp(12px, 2.1cqh, 23px);
+  letter-spacing: 0.02em;
+}
+.ot-stage header div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  align-items: baseline;
+}
+.ot-stage header small,
+.ot-stage header p {
+  font-size: clamp(10px, 1.55cqh, 16px);
+  color: #99978c;
+  font-weight: 400;
+}
+.ot-stage header :is(span, small, p) {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ot-stage h1 {
+  font:
+    400 min(9.8cqh, 12cqw)/0.96 'Instrument Serif',
+    Georgia,
+    serif;
+  letter-spacing: -0.026em;
+  margin: 0.65cqh 0 1.1cqh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-bottom: 0.4cqh;
+}
+.ot-stage canvas {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: block;
+}
+.stage-tab {
+  top: 22%;
+  height: 28%;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.stage-tech {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  color: #9ee2bc;
+  font-size: clamp(9px, 1.35cqh, 14px);
+  text-transform: uppercase;
+  letter-spacing: 0.23em;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.stage-neck {
+  bottom: 0;
+  height: 47%;
+  mask-image:
+    radial-gradient(ellipse 65% 67%, black 45%, transparent 100%),
+    linear-gradient(transparent, black 13%, black 84%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.ot-stage strong {
+  position: absolute;
+  top: 44%;
+  width: 100%;
+  text-align: center;
+  color: #aaa79d;
+}
+.stage-hud {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 24px;
+  background: #292823f5;
+  box-shadow: 0 4px 30px #0006;
+  max-width: 96vw;
+  transition: opacity 0.35s;
+  font-size: 12px;
+}
+.stage-hud.quiet:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+.stage-hud :is(button, select) {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 19px;
+  max-width: 125px;
+  color: #dedbd1;
+  background: transparent;
+}
+.stage-hud option {
+  background: #24241e;
+}
+.stage-hud button[aria-pressed='true'] {
+  color: #9ee2bc;
+}
+.stage-hud :is(button, select):hover {
+  background: #ffffff15;
+}
+.stage-hud button:first-child {
+  background: #edebe4;
+  color: #161613;
+}
+@container (aspect-ratio < 1) {
+  .ot-stage header {
+    top: 5.7%;
+  }
+  .ot-stage h1 {
+    font-size: 6.5cqh;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .stage-tab {
+    top: 26%;
+    height: 24%;
+  }
+  .stage-neck {
+    height: 48%;
+  }
+}
+@media (max-width: 700px) {
+  .stage-hud {
+    gap: 1px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .stage-hud :is(button, select) {
+    max-width: 90px;
+    padding: 0 5px;
+    height: 31px;
+    min-width: 30px;
+  }
+}

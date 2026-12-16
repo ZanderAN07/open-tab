@@ -28,6 +28,8 @@ import { useUiStore, type MobileBookPane } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import { FILE_ACCEPT_STRING } from '@/utils/fileValidation';
 
+const Stage = lazy(() => import('@/features/stage/Stage'));
+
 // Lazy-load secondary pages so startup and notation playback stay lean
 const HomePage = lazy(() =>
   import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })),
@@ -89,6 +91,7 @@ export function App() {
   const setMixerOpen = useUiStore((s) => s.setMixerOpen);
   const mobileBookPane = useUiStore((s) => s.mobileBookPane);
   const setMobileBookPane = useUiStore((s) => s.setMobileBookPane);
+  const stageOpen = useUiStore((s) => s.stageOpen);
   const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const isFullscreen = useUiStore((s) => s.isFullscreen);
@@ -310,7 +313,7 @@ export function App() {
           {/* Central Tablature Workspace (always mounted; hidden on mobile when viewing Lesson/Outline tabs) */}
           <div
             className={cn(
-              'min-h-0 min-w-0 flex-1 overflow-hidden',
+              'isolate min-h-0 min-w-0 flex-1 overflow-hidden',
               isBookMode && mobileBookPane !== 'score' ? 'hidden lg:flex' : 'flex',
             )}
           >
@@ -378,6 +381,8 @@ export function App() {
 
       {/* Dedicated Mobile Navigation Bar */}
       {!isFullscreen && <MobileBottomNav />}
+
+      {stageOpen && route === 'player' && <Suspense fallback={null}><Stage /></Suspense>}
 
       {/* Modals & Toasts */}
       <CommandPalette onOpenImportPicker={openImportPicker} />
