@@ -21,7 +21,8 @@ export interface VibratoSettingsConfig {
   beatWideAmplitude: number;
 }
 
-export type TonePresetId = 'bypass' | 'studio-clean' | 'warm-tube' | 'rock-cabinet' | 'acoustic-room';
+export type TonePresetId =
+  'bypass' | 'studio-clean' | 'warm-tube' | 'rock-cabinet' | 'acoustic-room';
 
 export type CabinetIrProfile = 'none' | '1x12-clean' | '2x12-warm' | '4x12-rock' | 'acoustic-body';
 
@@ -143,7 +144,8 @@ export interface EngineError {
   details?: string;
 }
 
-export type PitchCurve = readonly Readonly<{ offset: number; value: number }>[];
+export type PitchPoint = Readonly<{ offset: number; value: number }>;
+
 export type TimelineNoteEvent = Readonly<
   FretboardNoteEvent & {
     id: string;
@@ -155,19 +157,29 @@ export type TimelineNoteEvent = Readonly<
     beatIndex: number;
     sectionLabel: string;
     vibrato: boolean;
-    bend: PitchCurve;
-    whammy: PitchCurve;
-    wide: boolean;
-    beatVibrato: boolean;
-    slideFrom: number;
-    slideTo: number;
+    bendPoints: readonly PitchPoint[];
+    whammyPoints: readonly PitchPoint[];
+    bendType: number;
+    whammyType: number;
+    noteVibrato: number;
+    beatVibrato: number;
+    articulationEnd: number;
+    soundingEnd: number;
+    vibratoStart: number;
+    slideFrom: number | null;
+    slideTo: number | null;
+    slideIn: number;
+    slideOut: number;
+    legatoFrom: number | null;
+    legatoTo: number | null;
+    harmonicType: number;
     dead: boolean;
-    tied: boolean;
-    ring: boolean;
-    tapped: boolean;
-    legato: boolean;
-    harmonicKind: number;
+    tapping: boolean;
+    letRing: boolean;
     tremoloTicks: number;
+    tieFrom: number | null;
+    tieTo: number | null;
+    heldBend: number;
     bendSemitones: number;
     slideType: 'up' | 'down' | null;
     hammerPull: 'H' | 'P' | null;

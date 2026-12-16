@@ -6,6 +6,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import { useTranslation } from '@/i18n/useTranslation';
 import { lowerBound } from '@/engines/timeline';
+import { interpolateTick } from './motion';
 import { CinematicFretboard } from './CinematicFretboard';
 import { ScrollingTabRibbon } from './ScrollingTabRibbon';
 import '@fontsource/instrument-serif/latin-400.css';
@@ -121,14 +122,14 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
       const { position: p, status, playbackSpeed, playbackRange } = usePlayerStore.getState();
       // Bound extrapolation during an audio stall. Each engine event resets the anchor,
       // including seeks, trainer speed changes and loop wraps.
-      const elapsed =
-        status === 'playing' && advancing ? Math.max(0, Math.min(now - anchor, 100)) * playbackSpeed : 0;
-      const tick = elapsed
-        ? Math.min(
-            playbackRange?.endTick || p.endTick || Infinity,
-            timeline.tickAt(timeline.timeAt(p.currentTick) + elapsed),
-          )
-        : p.currentTick;
+      const elapsed = status === 'playing' && advancing ? now - anchor : 0;
+      const tick = interpolateTick(
+        timeline,
+        p.currentTick,
+        elapsed,
+        playbackSpeed,
+        playbackRange?.endTick || p.endTick || Infinity,
+      );
       const markers = timeline.sectionMarkers;
       const next = markers[lowerBound(markers, Math.floor(tick) + 1, markerTick) - 1]?.label ?? '';
       if (next !== label) {

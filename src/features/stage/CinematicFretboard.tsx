@@ -1,5 +1,6 @@
 import type { UserPreferences } from '@/types/settings';
-import { expression, slideFret } from './expression';
+import { expression } from './expression';
+import { contactPulse, evaluateSlidePosition } from './physics';
 import type {
   TimelineNoteEvent,
   TrackInfo,
@@ -168,13 +169,13 @@ export function CinematicFretboard(
     const now = t.timeAt(tick);
     for (let i = win.first; i < win.next; i++) {
       const n = t.notes[i]!;
-      if (tick < n.endTick || (n.ring && now - n.endMs < 250)) active[count - n.stringNumber] = n;
+      if (tick < n.endTick || (n.letRing && now - n.endMs < 250)) active[count - n.stringNumber] = n;
     }
     for (let i = 0; i < count; i++) {
       const n = active[i],
         y = (i + 0.65) * step;
       const r = (count <= 5 ? 1 : 0.65) + 1.65 * (i / (count - 1)) ** 1.7;
-      const x = n ? location(slideFret(n, tick) + capo) : width / 2;
+      const x = n ? location(evaluateSlidePosition(n, tick) + capo) : width / 2;
       const age = n ? now - n.startMs : 0;
       const pull = n ? expression(n, tick, prefs, vibrato) * step * (i < count / 2 ? 1 : -1) : 0;
       const center = y + pull;
@@ -219,13 +220,7 @@ export function CinematicFretboard(
       c.lineWidth = 0.56;
       c.stroke();
       if (!n) continue;
-      const elapsed = n.tremoloTicks
-        ? now - t.timeAt(tick - ((tick - n.startTick) % n.tremoloTicks))
-        : age;
-      const attack =
-        prefs.stageReduced || n.tied
-          ? 0
-          : Math.exp(-elapsed / 70) * (n.tapped || n.legato ? 0.68 : 0.28);
+      const attack = prefs.stageReduced ? 0 : contactPulse(n, tick);
       const decay =
         n.dead || n.palmMute
           ? Math.max(0.16, 1 - age / 150)
@@ -252,7 +247,7 @@ export function CinematicFretboard(
       c.fillStyle = '#f4fff8';
       c.fill();
       if (n.harmonic) {
-        circle(c, 0, 0, radius * (1.3 + n.harmonicKind * 0.14));
+        circle(c, 0, 0, radius * (1.3 + n.harmonicType * 0.14));
         c.stroke();
       }
       if (n.dead) {

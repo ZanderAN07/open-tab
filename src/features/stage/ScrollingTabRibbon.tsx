@@ -12,8 +12,8 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
     names = [];
   if (n.bendSemitones) {
     const amount = bendLabel(n.bendSemitones / 2);
-    const release = (n.bend.at(-1)?.value ?? 0) < n.bendSemitones * 2;
-    const pre = (n.bend[0]?.value ?? 0) > 0;
+    const release = (n.bendPoints.at(-1)?.value ?? 0) < n.bendSemitones * 2;
+    const pre = (n.bendPoints[0]?.value ?? 0) > 0;
     signs.push((pre ? '↑' : '↗') + amount + (release ? '↘' : ''));
     if (pre) names.push(t('stage.preBend'));
     if (release) names.push(t('stage.release'));
@@ -35,11 +35,11 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
     signs.push('P.M.');
     names.push(t('stage.mute'));
   }
-  if (n.tapped) {
+  if (n.tapping) {
     signs.push('T');
     names.push(t('stage.tap'));
   }
-  if (n.ring) {
+  if (n.letRing) {
     signs.push('l.r.');
     names.push(t('stage.ring'));
   }
@@ -47,18 +47,18 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
     signs.push('///');
     names.push(t('stage.tremolo'));
   }
-  if (n.whammy.length) {
+  if (n.whammyPoints.length) {
     signs.push('⌁');
     names.push(t('stage.whammy'));
   }
   if (n.harmonic) {
-    signs.push(['', 'N.H.', 'A.H.', 'P.H.'][n.harmonicKind] || '◇');
+    signs.push(['', 'N.H.', 'A.H.', 'P.H.'][n.harmonicType] || '◇');
     names.push(t('stage.harmonic'));
   }
   return {
     sign: signs.join(' '),
     name: names.join(' · '),
-    text: n.dead ? '×' : n.tied ? '(' + n.fret + ')' : String(n.fret),
+    text: n.dead ? '×' : n.tieFrom !== null ? '(' + n.fret + ')' : String(n.fret),
   };
 }
 const identity = (n: number) => n;
