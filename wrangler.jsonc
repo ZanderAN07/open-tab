@@ -7,7 +7,17 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/soundfont/*"]
+    "run_worker_first": [
+      "/",
+      "/home",
+      "/books",
+      "/library",
+      "/tools",
+      "/practice",
+      "/editor",
+      "/soundfont/*",
+      "/google319d94c7f02c2811.html"
+    ]
   },
   "observability": {
     "enabled": true,

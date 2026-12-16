@@ -29,7 +29,7 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
   {
     id: 'studio-clean',
     label: 'Studio Clean',
-    shortLabel: 'Studio Clean',
+    shortLabel: 'Clean',
     description: '1×12 clean combo IR smoothing harsh GM fizz with tight studio room air',
     config: {
       presetId: 'studio-clean',
@@ -45,7 +45,7 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
   {
     id: 'warm-tube',
     label: 'Warm Tube',
-    shortLabel: 'Warm Tube',
+    shortLabel: 'Warm',
     description: 'Asymmetric tube warmth, pushed guitar mids, and vintage 2×12 speaker IR',
     config: {
       presetId: 'warm-tube',
@@ -61,7 +61,7 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
   {
     id: 'rock-cabinet',
     label: 'Rock Cabinet',
-    shortLabel: 'Rock Cab',
+    shortLabel: 'Crunch',
     description: '4×12 closed-back cabinet IR (5.2 kHz rolloff) with punchy harmonic crunch',
     config: {
       presetId: 'rock-cabinet',
@@ -72,6 +72,24 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
       cabEnabled: true,
       cabProfile: '4x12-rock',
       reverbMix: 14,
+    },
+  },
+  {
+    id: 'lead',
+    label: 'Sustaining Lead',
+    shortLabel: 'Lead',
+    description: 'Focused upper mids, compressed sustain and a dark single echo',
+    config: {
+      presetId: 'lead',
+      drive: 68,
+      bassDb: -1.5,
+      midDb: 3,
+      trebleDb: -1,
+      cabEnabled: true,
+      cabProfile: '4x12-rock',
+      reverbMix: 19,
+      delayMix: 19,
+      delayMs: 285,
     },
   },
   {
@@ -103,6 +121,8 @@ export function sanitizeToneConfig(config: GuitarToneConfig): GuitarToneConfig {
     bassDb: clamp(Number(config.bassDb.toFixed(1)), -6, 6),
     midDb: clamp(Number(config.midDb.toFixed(1)), -6, 6),
     trebleDb: clamp(Number(config.trebleDb.toFixed(1)), -6, 6),
+    delayMix: clamp(Math.round(config.delayMix ?? 0), 0, 45),
+    delayMs: clamp(Math.round(config.delayMs ?? 250), 60, 600),
     reverbMix: clamp(Math.round(config.reverbMix), 0, 100),
   };
 }
@@ -111,7 +131,10 @@ export function sanitizeToneConfig(config: GuitarToneConfig): GuitarToneConfig {
  * Generates an asymmetric soft-clipping tube transfer curve (2nd + 3rd harmonic warmth).
  * At drive=0 it is linear y=x; higher drive introduces smooth triode compression without harsh clipping.
  */
-export function createAsymmetricTubeCurve(drivePercent: number, samples = 1024): Float32Array<ArrayBuffer> {
+export function createAsymmetricTubeCurve(
+  drivePercent: number,
+  samples = 1024,
+): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(new ArrayBuffer(samples * 4));
   const d = clamp(drivePercent, 0, 100) / 100;
   const k = 1 + d * 4.5;
@@ -251,8 +274,7 @@ export function createCabinetImpulseBuffer(
         val += spec.resGain * Math.exp(-t * 280) * Math.sin(2 * Math.PI * spec.resHz * t) * 0.12;
         val +=
           spec.midDipGain * Math.exp(-t * 420) * Math.sin(2 * Math.PI * spec.midDipHz * t) * 0.1;
-        val +=
-          spec.presGain * Math.exp(-t * 650) * Math.sin(2 * Math.PI * spec.presHz * t) * 0.08;
+        val += spec.presGain * Math.exp(-t * 650) * Math.sin(2 * Math.PI * spec.presHz * t) * 0.08;
       }
 
       // 3. Subtle cabinet baffle / close-mic early reflection
@@ -307,6 +329,10 @@ export function createStudioRoomImpulseBuffer(
       lpState += alpha * (noise - lpState);
       out[i] = lpState * env * 0.35;
     }
+    // Bound late energy independently of device sample rate and room length.
+    const energy = out.reduce((sum, v) => sum + v * v, 0);
+    const scale = 0.68 / Math.sqrt(energy);
+    for (let i = 0; i < length; i++) out[i] = out[i]! * scale;
     // Crisp early room reflections (11ms, 19ms, 29ms, slightly staggered L/R)
     const tapsMs = ch === 0 ? [11.2, 18.7, 28.4] : [12.9, 21.1, 31.3];
     const gains = [0.28, 0.2, 0.14];
@@ -345,6 +371,7 @@ export class GuitarToneChain {
   private readonly bassEq: BiquadFilterNode;
   private readonly midEq: BiquadFilterNode;
   private readonly trebleEq: BiquadFilterNode;
+  private readonly dryAlignment: DelayNode;
   private readonly cabDryGain: GainNode;
   private readonly cabWetGain: GainNode;
   private readonly cabConvolver: ConvolverNode;
@@ -352,6 +379,10 @@ export class GuitarToneChain {
   private readonly reverbDryGain: GainNode;
   private readonly reverbWetGain: GainNode;
   private readonly roomConvolver: ConvolverNode;
+  private readonly echo: DelayNode;
+  private readonly echoFilter: BiquadFilterNode;
+  private readonly echoReturn: GainNode;
+  private readonly ceiling: WaveShaperNode;
   private readonly limiter: DynamicsCompressorNode;
 
   private cabBufferCache = new Map<CabinetIrProfile, AudioBuffer>();
@@ -381,6 +412,8 @@ export class GuitarToneChain {
     this.trebleEq.type = 'highshelf';
     this.trebleEq.frequency.value = 3200;
 
+    this.dryAlignment = context.createDelay(0.01);
+    this.dryAlignment.delayTime.value = 32 / context.sampleRate;
     this.cabDryGain = context.createGain();
     this.cabWetGain = context.createGain();
     this.cabConvolver = context.createConvolver();
@@ -393,12 +426,17 @@ export class GuitarToneChain {
     this.roomConvolver.normalize = false;
     this.roomConvolver.buffer = createStudioRoomImpulseBuffer(context, 0.65);
 
+    this.echo = context.createDelay(0.65);
+    this.echoFilter = context.createBiquadFilter();
+    this.echoFilter.frequency.value = 3100;
+    this.echoReturn = context.createGain();
+    this.echoReturn.gain.value = 0;
     this.limiter = context.createDynamicsCompressor();
-    this.limiter.threshold.value = -3;
-    this.limiter.knee.value = 6;
-    this.limiter.ratio.value = 12;
+    this.limiter.threshold.value = -10;
+    this.limiter.knee.value = 8;
+    this.limiter.ratio.value = 4;
     this.limiter.attack.value = 0.002;
-    this.limiter.release.value = 0.08;
+    this.limiter.release.value = 0.14;
 
     // Wire bypass path
     this.inputNode.connect(this.bypassGain);
@@ -412,7 +450,7 @@ export class GuitarToneChain {
     this.midEq.connect(this.trebleEq);
 
     // Parallel cab dry/wet blend for glitch-free toggling
-    this.trebleEq.connect(this.cabDryGain);
+    this.trebleEq.connect(this.dryAlignment).connect(this.cabDryGain);
     this.cabDryGain.connect(this.cabSumGain);
 
     this.trebleEq.connect(this.cabConvolver);
@@ -428,7 +466,24 @@ export class GuitarToneChain {
     this.reverbWetGain.connect(this.limiter);
 
     // Final output through protective limiter to AudioContext destination
-    this.limiter.connect(context.destination);
+    this.cabSumGain
+      .connect(this.echo)
+      .connect(this.echoFilter)
+      .connect(this.echoReturn)
+      .connect(this.limiter);
+    // Web Audio's compressor can pass peaks above 0 dBFS. Keep the last
+    // stage linear below the knee and round only the largest transients.
+    this.ceiling = context.createWaveShaper();
+    this.ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => {
+      const x = i / 2048 - 1;
+      return Math.abs(x) <= 0.58
+        ? x
+        : Math.sign(x) * (0.58 + 0.28 * Math.tanh((Math.abs(x) - 0.58) / 0.28));
+    });
+    this.limiter.connect(this.ceiling).connect(context.destination);
+    this.bypassGain.gain.value = 0;
+    this.cabDryGain.gain.value = 0;
+    this.reverbWetGain.gain.value = 0;
 
     this.applyConfig(initialConfig);
   }
@@ -441,20 +496,28 @@ export class GuitarToneChain {
     return built;
   }
 
-  applyConfig(rawConfig: GuitarToneConfig): void {
+  applyConfig(rawConfig: GuitarToneConfig, ensemble = false): void {
     if (this.disposed) return;
     const cfg = sanitizeToneConfig(rawConfig);
     const now = this.context.currentTime;
     const tau = 0.015;
 
+    // alphaTab returns a single stereo bus. Most coloration lives in the
+    // instrument zones. Reduce drive and room on a full arrangement.
+    const drive = cfg.drive * (ensemble ? 0.46 : 1);
+    const amount = ensemble ? 0.55 : 1;
+    this.inputNode.gain.setTargetAtTime(0.65, now, tau);
+    this.limiter.threshold.setTargetAtTime(cfg.presetId === 'lead' ? -13 : -10, now, tau);
+    this.echo.delayTime.setTargetAtTime((cfg.delayMs ?? 250) / 1000, now, tau);
+    this.echoReturn.gain.setTargetAtTime((cfg.delayMix ?? 0) * 0.01 * amount, now, tau);
     const isBypass = cfg.presetId === 'bypass';
     this.bypassGain.gain.setTargetAtTime(isBypass ? 1.0 : 0.0, now, tau);
-    this.toneSendGain.gain.setTargetAtTime(isBypass ? 0.0 : 1.0, now, tau);
+    this.toneSendGain.gain.setTargetAtTime(isBypass ? 0 : 1 / (1 + 0.00023 * drive ** 2), now, tau);
 
-    this.shaper.curve = createAsymmetricTubeCurve(cfg.drive);
-    this.bassEq.gain.setTargetAtTime(cfg.bassDb, now, tau);
-    this.midEq.gain.setTargetAtTime(cfg.midDb, now, tau);
-    this.trebleEq.gain.setTargetAtTime(cfg.trebleDb, now, tau);
+    this.shaper.curve = createAsymmetricTubeCurve(drive);
+    this.bassEq.gain.setTargetAtTime(cfg.bassDb * amount, now, tau);
+    this.midEq.gain.setTargetAtTime(cfg.midDb * amount, now, tau);
+    this.trebleEq.gain.setTargetAtTime(cfg.trebleDb * amount, now, tau);
 
     const activeCab = cfg.cabEnabled && cfg.cabProfile !== 'none';
     if (activeCab && this.currentCabProfile !== cfg.cabProfile) {
@@ -462,11 +525,11 @@ export class GuitarToneChain {
       this.currentCabProfile = cfg.cabProfile;
     }
 
-    // Blend cab IR with a subtle 18% direct clarity feed so multi-instrument tabs (bass/drums) stay punchy
-    this.cabWetGain.gain.setTargetAtTime(activeCab ? 0.85 : 0.0, now, tau);
-    this.cabDryGain.gain.setTargetAtTime(activeCab ? 0.2 : 1.0, now, tau);
+    // Compensate the cabinet passband gain and preserve transient detail.
+    this.cabWetGain.gain.setTargetAtTime(activeCab ? 0.42 * amount : 0, now, tau);
+    this.cabDryGain.gain.setTargetAtTime(activeCab ? 1 - 0.8 * amount : 1, now, tau);
 
-    const wet = (cfg.reverbMix / 100) * 0.55;
+    const wet = (cfg.reverbMix / 100) * amount;
     this.reverbWetGain.gain.setTargetAtTime(wet, now, tau);
     this.reverbDryGain.gain.setTargetAtTime(1.0 - wet * 0.22, now, tau);
   }
@@ -482,6 +545,7 @@ export class GuitarToneChain {
       this.bassEq,
       this.midEq,
       this.trebleEq,
+      this.dryAlignment,
       this.cabDryGain,
       this.cabWetGain,
       this.cabConvolver,
@@ -489,6 +553,10 @@ export class GuitarToneChain {
       this.reverbDryGain,
       this.reverbWetGain,
       this.roomConvolver,
+      this.echo,
+      this.echoFilter,
+      this.echoReturn,
+      this.ceiling,
       this.limiter,
     ];
     for (const node of nodes) {

@@ -16,17 +16,17 @@ function makeDefaultSettings(): VibratoSettingsConfig {
 }
 
 describe('vibratoPresets', () => {
-  it('applies calibrated Natural guitarist vibrato defaults accurately', () => {
+  it('applies calibrated Natural semitone depths as alphaTab quarter tones', () => {
     const target = makeDefaultSettings();
     applyVibratoPresetToSettings(target, 'natural');
     expect(target).toEqual({
-      noteSlightAmplitude: 0.2,
+      noteSlightAmplitude: 0.4,
       noteSlightLength: 420,
-      noteWideAmplitude: 0.38,
+      noteWideAmplitude: 0.76,
       noteWideLength: 320,
-      beatSlightAmplitude: 0.28,
+      beatSlightAmplitude: 0.56,
       beatSlightLength: 440,
-      beatWideAmplitude: 0.52,
+      beatWideAmplitude: 1.04,
       beatWideLength: 360,
     });
   });

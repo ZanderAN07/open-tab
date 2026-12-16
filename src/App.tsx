@@ -12,6 +12,7 @@ import { TrackMixerPanel } from '@/features/mixer/TrackMixerPanel';
 import { NotationViewport } from '@/features/notation/NotationViewport';
 import { TransportBar } from '@/features/player/TransportBar';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { useRouteSeo } from '@/hooks/useRouteSeo';
 import { useThemeSync } from '@/hooks/useThemeSync';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
@@ -58,6 +59,7 @@ function RouteLoadingFallback() {
 
 export function App() {
   useThemeSync();
+  useRouteSeo();
   const { t } = useTranslation();
 
   const shellRef = useRef<HTMLDivElement>(null);

@@ -25,12 +25,13 @@ function createMockAudioContext(sampleRate = 44100): BaseAudioContext {
 }
 
 describe('guitarToneChain DSP & presets', () => {
-  it('provides all 5 studio tone presets and clamps out-of-range parameters safely', () => {
+  it('provides all 6 studio tone presets and clamps out-of-range parameters safely', () => {
     expect(TONE_PRESETS.map((p) => p.id)).toEqual([
       'bypass',
       'studio-clean',
       'warm-tube',
       'rock-cabinet',
+      'lead',
       'acoustic-room',
     ]);
 

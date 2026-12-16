@@ -1,4 +1,4 @@
-import type { VibratoPresetId, VibratoSettingsConfig } from '@/types/music';
+import type { TimelineNoteEvent, VibratoPresetId, VibratoSettingsConfig } from '@/types/music';
 
 export interface VibratoPresetInfo {
   id: VibratoPresetId;
@@ -88,12 +88,32 @@ export function applyVibratoPresetToSettings(
   presetId: VibratoPresetId,
 ): void {
   const { settings } = getVibratoPreset(presetId);
-  target.noteSlightAmplitude = settings.noteSlightAmplitude;
+  // alphaTab passes amplitudes into getPitchWheel in quarter tones.
+  // Preset values shared with Stage are expressed in semitones.
+  target.noteSlightAmplitude = settings.noteSlightAmplitude * 2;
   target.noteSlightLength = settings.noteSlightLength;
-  target.noteWideAmplitude = settings.noteWideAmplitude;
+  target.noteWideAmplitude = settings.noteWideAmplitude * 2;
   target.noteWideLength = settings.noteWideLength;
-  target.beatSlightAmplitude = settings.beatSlightAmplitude;
+  target.beatSlightAmplitude = settings.beatSlightAmplitude * 2;
   target.beatSlightLength = settings.beatSlightLength;
-  target.beatWideAmplitude = settings.beatWideAmplitude;
+  target.beatWideAmplitude = settings.beatWideAmplitude * 2;
   target.beatWideLength = settings.beatWideLength;
+}
+
+const unit = (v: number) => Math.max(0, Math.min(1, v));
+const ease = (v: number) => v * v * (3 - 2 * v);
+
+export function evaluateNoteVibrato(n: TimelineNoteEvent, tick: number, s: VibratoSettingsConfig) {
+  if (n.noteVibrato) {
+    const wide = n.noteVibrato === 2;
+    const elapsed = tick - n.vibratoStart;
+    const end = n.tieTo === null ? n.endTick : n.soundingEnd;
+    return (
+      (wide ? s.noteWideAmplitude : s.noteSlightAmplitude) *
+      Math.sin((2 * Math.PI * elapsed) / (wide ? s.noteWideLength : s.noteSlightLength)) *
+      ease(unit(elapsed / 85)) *
+      ease(unit((end - tick) / 65))
+    );
+  }
+  return 0;
 }

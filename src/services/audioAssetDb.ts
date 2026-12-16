@@ -5,6 +5,16 @@ const BASE = import.meta.env.BASE_URL ?? '/';
 
 export const BUILTIN_SOUNDFONT_PRESETS: readonly SoundFontProfile[] = [
   {
+    id: 'practice',
+    name: 'OpenTab Practice',
+    shortName: 'Practice',
+    description: 'Velocity-layered electric guitars with the lightweight GM ensemble',
+    license: 'MIT + Apache-2.0',
+    sizeBytes: 2_038_524,
+    source: 'preset',
+    url: `${BASE}audio/practice.sf3`,
+  },
+  {
     id: 'sonivox-lite',
     name: 'Sonivox General MIDI (Lite)',
     shortName: 'Sonivox Lite',
@@ -62,6 +72,8 @@ export async function loadSoundFontManifest(): Promise<readonly SoundFontProfile
       source: 'preset',
       url: entry.url.startsWith('http') ? entry.url : `${BASE}${entry.url.replace(/^\/+/, '')}`,
     }));
+    if (!manifestCache.some((p) => p.id === 'practice'))
+      manifestCache.unshift(BUILTIN_SOUNDFONT_PRESETS[0]!);
     return manifestCache;
   } catch {
     return BUILTIN_SOUNDFONT_PRESETS;

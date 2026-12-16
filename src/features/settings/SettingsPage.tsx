@@ -449,7 +449,7 @@ export function SettingsPage() {
                         <span className="font-mono text-[10px] text-[var(--text-muted)]">
                           {formatBytesCompact(sf.sizeBytes)} · {sf.license}
                         </span>
-                        {sf.cached && sf.id !== 'sonivox-lite' && (
+                        {sf.cached && sf.id !== 'practice' && (
                           <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--text-secondary)]">
                             <HardDrive className="h-2.5 w-2.5" /> Cached locally
                           </span>
@@ -474,7 +474,7 @@ export function SettingsPage() {
                     </Button>
                   )}
 
-                  {sf.source === 'preset' && sf.id !== 'sonivox-lite' && sf.cached && (
+                  {sf.source === 'preset' && sf.id !== 'practice' && sf.cached && (
                     <Button
                       variant="ghost"
                       size="sm"

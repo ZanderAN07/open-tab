@@ -1,3 +1,4 @@
+import { isElectric, initialBackingVolume, rememberSound, restoreSound } from '@/engines/songSound';
 import { create } from 'zustand';
 import { getTonePreset, sanitizeToneConfig } from '@/engines/guitarToneChain';
 import {
@@ -44,8 +45,8 @@ interface AudioStoreState {
   boundBackingTrack: BoundBackingTrackMeta | null;
   boundTrackCount: number;
   syncOffsetMs: number;
-  backingVolume:number;
-  setBackingVolume:(volume:number)=>void;
+  backingVolume: number;
+  setBackingVolume: (volume: number) => void;
   mixBalance: number;
   isLoadingBackingTrack: boolean;
   backingTrackError: string | null;
@@ -57,7 +58,7 @@ interface AudioStoreState {
   clearCachedPreset: (id: SoundFontPresetId) => Promise<void>;
 
   setVibratoPreset: (preset: VibratoPresetId) => void;
-  selectTonePreset: (presetId: TonePresetId) => void;
+  selectTonePreset: (presetId: TonePresetId, trackIndex?: number) => void;
   updateToneConfig: (patch: Partial<Omit<GuitarToneConfig, 'presetId'>>) => void;
   setToneChainAttached: (attached: boolean) => void;
 
@@ -100,7 +101,10 @@ function probeAudioDurationMs(blobUrl: string): Promise<number> {
     };
     audio.preload = 'metadata';
     audio.onloadedmetadata = () => {
-      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? Math.round(audio.duration * 1000) : 0;
+      const dur =
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? Math.round(audio.duration * 1000)
+          : 0;
       cleanup();
       resolve(dur);
     };
@@ -121,7 +125,7 @@ async function buildSoundFontList(): Promise<SoundFontProfile[]> {
 
   const presets: SoundFontProfile[] = manifestPresets.map((p) => ({
     ...p,
-    cached: p.id === 'sonivox-lite' ? true : cachedIds.has(p.id),
+    cached: p.id === 'practice' ? true : cachedIds.has(p.id),
   }));
 
   const customs: SoundFontProfile[] = storedMeta
@@ -145,7 +149,7 @@ async function buildSoundFontList(): Promise<SoundFontProfile[]> {
 export const useAudioStore = create<AudioStoreState>((set, get) => ({
   isInitialized: false,
   soundFonts: [...BUILTIN_SOUNDFONT_PRESETS],
-  activeSoundFontId: useUiStore.getState().preferences.soundFontId || 'sonivox-lite',
+  activeSoundFontId: useUiStore.getState().preferences.soundFontId || 'practice',
   isSwitchingSoundFont: false,
   soundFontDownloadPercent: 0,
   soundFontError: null,
@@ -171,8 +175,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       buildSoundFontList(),
       audioAssetDb.listBackingTrackMeta(),
     ]);
-    const preferredId = useUiStore.getState().preferences.soundFontId || 'sonivox-lite';
-    const validPreferred = list.some((s) => s.id === preferredId) ? preferredId : 'sonivox-lite';
+    const preferredId = useUiStore.getState().preferences.soundFontId || 'practice';
+    // Older installs persisted the implicit Lite default without a bank
+    // selection. Keep explicitly cached choices, including Lite.
+    const validPreferred = list.find((s) => s.id === preferredId && s.cached)?.id ?? 'practice';
 
     set({
       isInitialized: true,
@@ -182,11 +188,11 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     });
 
     // If user previously chose Studio HQ or a custom SoundFont, auto-load it from local IndexedDB cache
-    if (validPreferred !== 'sonivox-lite') {
+    if (validPreferred !== 'practice') {
       const cached = await audioAssetDb.getSoundFont(validPreferred);
       if (cached && cached.data.byteLength > 1024) {
         const engine = usePlayerStore.getState().engine;
-        engine?.loadSoundFont(new Uint8Array(cached.data));
+        engine?.loadSoundFont(new Uint8Array(cached.data), cached.source === 'preset');
       }
     }
   },
@@ -221,7 +227,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       }
 
       const engine = usePlayerStore.getState().engine;
-      engine?.loadSoundFont(bytes);
+      engine?.loadSoundFont(bytes, profile.source === 'preset');
 
       useUiStore.getState().updatePreferences({ soundFontId: id });
       const refreshedList = await buildSoundFontList();
@@ -255,7 +261,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       const bytes = new Uint8Array(buffer);
       const binCheck = validateSoundFontFile(file, bytes);
       if (!binCheck.valid) {
-        set({ isSwitchingSoundFont: false, soundFontError: binCheck.error ?? 'Invalid SoundFont.' });
+        set({
+          isSwitchingSoundFont: false,
+          soundFontError: binCheck.error ?? 'Invalid SoundFont.',
+        });
         return { ok: false, error: binCheck.error };
       }
 
@@ -295,17 +304,17 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     const refreshedList = await buildSoundFontList();
     set({ soundFonts: refreshedList });
     if (get().activeSoundFontId === id) {
-      await get().selectSoundFont('sonivox-lite');
+      await get().selectSoundFont('practice');
     }
   },
 
   clearCachedPreset: async (id) => {
-    if (id === 'sonivox-lite') return;
+    if (id === 'practice') return;
     await audioAssetDb.deleteSoundFont(id);
     const refreshedList = await buildSoundFontList();
     set({ soundFonts: refreshedList });
     if (get().activeSoundFontId === id) {
-      await get().selectSoundFont('sonivox-lite');
+      await get().selectSoundFont('practice');
     }
   },
 
@@ -315,11 +324,32 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     usePlayerStore.getState().engine?.setVibratoPreset(preset);
   },
 
-  selectTonePreset: (presetId) => {
-    const nextConfig = { ...getTonePreset(presetId).config };
-    set({ toneConfig: nextConfig });
-    useUiStore.getState().updatePreferences({ tonePreset: presetId });
-    usePlayerStore.getState().engine?.setToneConfig(nextConfig);
+  selectTonePreset: (presetId, trackIndex) => {
+    const programs = { ...get().toneConfig.guitarPrograms };
+    const target = usePlayerStore
+      .getState()
+      .score?.tracks.find((t) => t.index === trackIndex && isElectric(t));
+    if (target) {
+      const program = {
+        'studio-clean': 27,
+        'warm-tube': 26,
+        'rock-cabinet': 29,
+        lead: 30,
+        'acoustic-room': null,
+        bypass: null,
+      }[presetId];
+      if (program === null || program === target.instrumentProgram) delete programs[target.index];
+      else programs[target.index] = program;
+    }
+    const changed =
+      JSON.stringify(programs) !== JSON.stringify(get().toneConfig.guitarPrograms ?? {});
+    const toneConfig = {
+      ...getTonePreset(presetId).config,
+      guitarPrograms: changed ? programs : get().toneConfig.guitarPrograms,
+    };
+    set({ toneConfig });
+    rememberSound(get().activeTabId ?? '', get());
+    usePlayerStore.getState().engine?.setToneConfig(toneConfig);
   },
 
   updateToneConfig: (patch) => {
@@ -330,6 +360,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       presetId: prev.presetId === 'bypass' ? 'studio-clean' : prev.presetId,
     });
     set({ toneConfig: next });
+    rememberSound(get().activeTabId ?? '', get());
     usePlayerStore.getState().engine?.setToneConfig(next);
   },
 
@@ -338,8 +369,12 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
   syncActiveTabAudio: async (tabId, hasEmbeddedBackingTrack) => {
     const engine = usePlayerStore.getState().engine;
     revokeActiveBlobUrl();
-
+    const sound = restoreSound(tabId);
+    engine?.setToneConfig(sound.toneConfig, true);
+    engine?.setBackingVolume?.(sound.backingVolume);
+    engine?.setMixBalance(sound.mixBalance);
     set({
+      ...sound,
       activeTabId: tabId,
       hasEmbeddedBackingTrack,
       backingTrackError: null,
@@ -353,6 +388,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     }
 
     const stored = await audioAssetDb.getBackingTrack(tabId);
+    if (get().activeTabId !== tabId) return;
     if (stored && stored.data.byteLength > 0) {
       const blob = new Blob([stored.data], { type: stored.mimeType });
       activeBlobUrl = URL.createObjectURL(blob);
@@ -417,7 +453,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       const bytes = new Uint8Array(buffer);
       const bin = validateAudioFile(file, bytes);
       if (!bin.valid) {
-        set({ isLoadingBackingTrack: false, backingTrackError: bin.error ?? 'Invalid audio file.' });
+        set({
+          isLoadingBackingTrack: false,
+          backingTrackError: bin.error ?? 'Invalid audio file.',
+        });
         return { ok: false, error: bin.error };
       }
 
@@ -437,7 +476,13 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
         addedAt: Date.now(),
         data: buffer,
       };
+      const level = await initialBackingVolume(record.data, record.durationMs);
       await audioAssetDb.putBackingTrack(record);
+      if (get().activeTabId !== tabId) {
+        URL.revokeObjectURL(blobUrl);
+        return { ok: false, error: 'The active song changed during import.' };
+      }
+      get().setBackingVolume(level);
 
       revokeActiveBlobUrl();
       activeBlobUrl = blobUrl;
@@ -472,7 +517,9 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     await audioAssetDb.deleteBackingTrack(tabId);
     revokeActiveBlobUrl();
     const allBound = await audioAssetDb.listBackingTrackMeta();
-    const nextMode: AudioSourceMode = get().hasEmbeddedBackingTrack ? get().audioSourceMode : 'synth';
+    const nextMode: AudioSourceMode = get().hasEmbeddedBackingTrack
+      ? get().audioSourceMode
+      : 'synth';
     const safeMode: AudioSourceMode = nextMode === 'mix' ? 'synth' : nextMode;
     set({
       boundBackingTrack: null,
@@ -505,14 +552,16 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     get().setSyncOffsetMs(get().syncOffsetMs + deltaMs);
   },
 
-  backingVolume:1,
-  setBackingVolume:(backingVolume)=>{
-    set({backingVolume})
-    usePlayerStore.getState().engine?.setBackingVolume?.(backingVolume)
+  backingVolume: 1,
+  setBackingVolume: (backingVolume) => {
+    set({ backingVolume });
+    rememberSound(get().activeTabId ?? '', get());
+    usePlayerStore.getState().engine?.setBackingVolume?.(backingVolume);
   },
   setMixBalance: (balance) => {
     const clamped = Math.max(0, Math.min(1, balance));
     set({ mixBalance: clamped });
+    rememberSound(get().activeTabId ?? '', get());
     usePlayerStore.getState().engine?.setMixBalance(clamped);
   },
 
@@ -550,7 +599,13 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
         addedAt: Date.now(),
         data: wavBuf,
       };
+      const level = await initialBackingVolume(record.data, record.durationMs);
       await audioAssetDb.putBackingTrack(record);
+      if (get().activeTabId !== tabId) {
+        URL.revokeObjectURL(blobUrl);
+        return { ok: false, error: 'The active song changed during import.' };
+      }
+      get().setBackingVolume(level);
 
       revokeActiveBlobUrl();
       activeBlobUrl = blobUrl;

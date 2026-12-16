@@ -22,7 +22,7 @@ export interface VibratoSettingsConfig {
 }
 
 export type TonePresetId =
-  'bypass' | 'studio-clean' | 'warm-tube' | 'rock-cabinet' | 'acoustic-room';
+  'bypass' | 'studio-clean' | 'warm-tube' | 'rock-cabinet' | 'lead' | 'acoustic-room';
 
 export type CabinetIrProfile = 'none' | '1x12-clean' | '2x12-warm' | '4x12-rock' | 'acoustic-body';
 
@@ -40,6 +40,10 @@ export interface GuitarToneConfig {
   cabProfile: CabinetIrProfile;
   /** 0..100% stereo studio room reverb wet mix */
   reverbMix: number;
+  delayMix?: number;
+  delayMs?: number;
+  /** Overrides affect only the selected track's electric guitar programs. */
+  guitarPrograms?: Record<number, number>;
 }
 
 export type SoundFontPresetId = 'sonivox-lite' | 'musescore-hq' | (string & {});

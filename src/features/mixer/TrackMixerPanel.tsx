@@ -1,3 +1,4 @@
+import { PracticeTone } from '@/features/player/SongTone';
 import { Eye as Visual, AudioWaveform, X } from 'lucide-react';
 import { Visuals } from '@/features/stage/Visuals';
 import { AudioSourceControl } from '@/features/player/AudioSourceControl';
@@ -885,6 +886,7 @@ function PracticeSettings() {
   const a = usePlayerStore.getState();
   return (
     <div className="practice-options">
+      <PracticeTone />
       <LoopEditor panel />
       <label>
         BPM

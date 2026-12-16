@@ -1,3 +1,4 @@
+import { evaluateNoteVibrato } from '@/engines/vibratoPresets';
 import type { PitchPoint, TimelineNoteEvent as Note, VibratoSettingsConfig } from '@/types/music';
 
 const unit = (v: number) => Math.max(0, Math.min(1, v));
@@ -29,17 +30,7 @@ export function evaluateWhammy(n: Note, tick: number) {
 export function evaluateVibrato(n: Note, tick: number, s: VibratoSettingsConfig) {
   const age = tick - n.startTick;
   if (age < 0 || tick >= n.endTick) return 0;
-  let wave = 0;
-  if (n.noteVibrato) {
-    const wide = n.noteVibrato === 2;
-    const elapsed = tick - n.vibratoStart;
-    const end = n.tieTo === null ? n.endTick : n.soundingEnd;
-    wave +=
-      (wide ? s.noteWideAmplitude : s.noteSlightAmplitude) *
-      Math.sin((2 * Math.PI * elapsed) / (wide ? s.noteWideLength : s.noteSlightLength)) *
-      ease(unit(elapsed / 85)) *
-      ease(unit((end - tick) / 65));
-  }
+  let wave = evaluateNoteVibrato(n,tick,s);
   if (n.beatVibrato) {
     const wide = n.beatVibrato === 2;
     wave +=

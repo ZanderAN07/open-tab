@@ -11,6 +11,8 @@
  *        (`cf: { cacheEverything: true, cacheTtl: 31536000 }`), `HEAD`, and HTTP `Range` support.
  */
 
+import { getRouteSeo, rewriteHtmlForSeo } from './seo';
+
 interface WorkerEnv {
   ASSETS: Fetcher;
   SOUNDFONTS?: R2Bucket;
@@ -282,9 +284,29 @@ async function handleSoundFontRequest(
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/google319d94c7f02c2811.html') {
+      return new Response('google-site-verification: google319d94c7f02c2811.html', {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
     if (url.pathname.startsWith(SOUNDFONT_PREFIX)) {
       return handleSoundFontRequest(request, env, url);
     }
-    return env.ASSETS.fetch(request);
+
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (request.method === 'GET' && assetResponse.status === 200) {
+      const contentType = assetResponse.headers.get('content-type') || '';
+      if (contentType.includes('text/html')) {
+        const seo = getRouteSeo(url.pathname);
+        if (seo) {
+          return rewriteHtmlForSeo(assetResponse, seo);
+        }
+      }
+    }
+    return assetResponse;
   },
 } satisfies ExportedHandler<WorkerEnv>;

@@ -25,12 +25,12 @@ OpenTab builds on open-source software and properly licensed music typography an
 ### 4. MuseScore General SoundFont (`MuseScore_General.sf3`, v0.2)
 - **Authors**: S. Christian Collins (MuseScore adaptation, Copyright (c) 2018–2019), derived from FluidR3Mono by Michael Cowgill (Copyright (c) 2014–2017) and FluidR3 by Frank Wen (Copyright (c) 2000–2002, 2008), with Temple Blocks by Ethan Winer (2002) and Drumline Cymbals by Michael Schorsch (2016).
 - **Upstream**: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ (`39,900,972` bytes / ~38.1 MB compressed SF3)
-- **License**: `MIT` (full upstream license text preserved in `public/soundfont/MuseScore_General_License.md`)
+- **License**: `MIT` (full upstream license text preserved in `public/licenses/MuseScore-General.md`)
 - **Notice**: Powers OpenTab's `Studio HQ (SF3)` soundbank preset with richer electric/acoustic guitars, bass, and studio drum samples. In Cloudflare Workers deployments, `worker/index.ts` streams `MuseScore_General.sf3` from the official OSUOSL mirror (`ftp.osuosl.org` / `ftp-chi.osuosl.org`) via Cloudflare Edge Cache (or an optional self-hosted R2 bucket), and OpenTab caches it locally in browser Cache API & IndexedDB after initial load.
 
 ### 5. OpenTab Original Audio Demo & Synthesized Cabinet IR DSP (`public/audio/`, `src/engines/guitarToneChain.ts`)
 - **License**: `CC0-1.0` / `MIT` (Original OpenTab Compositions & DSP)
-- **Notice**: Original 8-bar CC0 guitar rock study (`studio-demo-emerald-groove.{gp,wav}`) and mathematically synthesized minimum-phase Guitar Cabinet / Room Reverb impulse responses generated cleanly at runtime with zero third-party proprietary IR assets.
+- **Notice**: Original 8-bar CC0 guitar rock study (`studio-demo-emerald-groove.{gp,wav}`) and mathematically synthesized Guitar Cabinet / Room Reverb impulse responses generated cleanly at runtime with zero third-party proprietary IR assets.
 
 ---
 
@@ -107,3 +107,12 @@ OpenTab enforces a strict allowlist of legally redistributable licenses for all 
 ## Stage typography
 
 Stage uses Instrument Serif Regular from `@fontsource/instrument-serif`. Copyright 2022 The Instrument Serif Project Authors. The [SIL Open Font License 1.1](public/licenses/InstrumentSerif-OFL.txt) ships with the font.
+
+### OpenTab Practice SoundFont
+
+OpenTab modifies the [Sonivox GM SF3 distributed with alphaTab](https://www.npmjs.com/package/@coderline/alphatab) and electric guitar samples from [MuseScore General v0.2](https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/). The resulting file is `public/audio/practice.sf3`. This bank is separate from the CC0 composition above.
+
+- Sonivox EAS, copyright 2004–2006 Sonic Network Inc., supplies the General MIDI base. The [Apache License 2.0](public/licenses/Apache-2.0.txt) applies to this material.
+- MuseScore General, derived from FluidR3 and FluidR3Mono, supplies the guitar samples. The [MIT terms and upstream credits](public/licenses/MuseScore-General.md) apply to this material. Retain both license files when distributing the bank.
+- OpenTab replaces the instrument zones for zero-based General MIDI programs 26–30. It revoices clean, neck, palm-muted and overdriven instruments, layers a velocity-dependent pick sound, and generates the lead samples by processing the clean recordings. No released song recordings, proprietary amplifier models or third-party cabinet responses are included in the bank.
+- To rebuild, place the alphaTab Sonivox SF3 from `node_modules/@coderline/alphatab/dist/soundfont/` and MuseScore General v0.2 SF3 in `public/soundfont/` under their original filenames, install Python packages `numpy`, `scipy` and `soundfile` with Vorbis support, then run `python3 scripts/build-practice-bank.py`. This is an optional offline step. Playback uses the checked-in SF3 and requires no Python installation.

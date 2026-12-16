@@ -1,3 +1,6 @@
+import { isElectric } from '@/engines/songSound';
+import { SongMatch } from './SongTone';
+import { usePlayerStore } from '@/stores/playerStore';
 import {
   AlertCircle,
   AudioWaveform,
@@ -36,7 +39,12 @@ import { formatTimeMs } from '@/utils/musicMath';
 export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
   const { t, isZh } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [toneFineTuneOpen, setToneFineTuneOpen] = useState(false);
+  const [toneFineTuneOpen, setToneFineTuneOpen] = useState(inline);
+  const activeTrack = usePlayerStore(
+    (s) =>
+      s.score?.tracks.find((t) => t.index === s.renderedTrackIndices[0] && isElectric(t)) ??
+      s.score?.tracks.find(isElectric),
+  );
   const popoverRef = useRef<HTMLDivElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
   const sfInputRef = useRef<HTMLInputElement>(null);
@@ -364,7 +372,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                           <span className="font-mono text-[9.5px] text-[var(--text-muted)]">
                             {formatBytesCompact(sf.sizeBytes)}
                           </span>
-                          {sf.cached && sf.id !== 'sonivox-lite' && (
+                          {sf.cached && sf.id !== 'practice' && (
                             <span
                               title="Cached locally in IndexedDB"
                               className="inline-flex items-center gap-0.5 rounded bg-[var(--bg-elevated)] px-1 py-0.5 font-mono text-[9px] text-[var(--text-secondary)]"
@@ -373,7 +381,9 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-[10px] text-[var(--text-muted)]">{sf.description}</p>
+                        <p className="truncate text-[10px] text-[var(--text-muted)]">
+                          {sf.description}
+                        </p>
                       </div>
                     </button>
 
@@ -460,7 +470,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   data-testid="tone-finetune-toggle"
                   className="inline-flex items-center gap-0.5 text-[10.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                 >
-                  <span>Fine-Tune</span>
+                  <span>{isZh ? '匹配本曲' : 'Match this song'}</span>
                   {toneFineTuneOpen ? (
                     <ChevronUp className="h-3 w-3" />
                   ) : (
@@ -474,7 +484,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   <button
                     key={tp.id}
                     type="button"
-                    onClick={() => selectTonePreset(tp.id)}
+                    onClick={() => selectTonePreset(tp.id, activeTrack?.index)}
                     data-testid={`tone-preset-${tp.id}`}
                     aria-pressed={toneConfig.presetId === tp.id}
                     title={tp.description}
@@ -495,6 +505,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   data-testid="tone-finetune-panel"
                   className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] p-2.5 text-[10.5px]"
                 >
+                  <SongMatch attach={() => audioInputRef.current?.click()} />
                   <div className="space-y-1">
                     <div className="flex justify-between font-mono text-[10px]">
                       <span className="text-[var(--text-secondary)]">Tube Drive</span>
@@ -657,9 +668,11 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                 {audioSourceMode === 'mix' && (
                   <div className="space-y-1 pt-0.5">
                     <div className="flex justify-between font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
-                      <span>Synth {Math.round(Math.min(1, (1 - mixBalance) * 2) * 100)}%</span>
+                      <span>Synth {Math.round(Math.cos((mixBalance * Math.PI) / 2) * 100)}%</span>
                       <span className="text-[var(--text-secondary)]">Mix Balance</span>
-                      <span>Original {Math.round(Math.min(1, mixBalance * 2) * 100)}%</span>
+                      <span>
+                        Original {Math.round(Math.sin((mixBalance * Math.PI) / 2) * 100)}%
+                      </span>
                     </div>
                     <Slider
                       value={mixBalance}
@@ -692,12 +705,16 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                     onValueChange={(v) => setSyncOffsetMs(v)}
                   />
                   <div className="flex items-center justify-between gap-1">
-                    {[-50, -10, 0, 10, 50].map((delta) => (
+                    {[-50, -10, -1, 0, 1, 10, 50].map((delta) => (
                       <button
                         key={delta}
                         type="button"
-                        onClick={() => (delta === 0 ? setSyncOffsetMs(0) : nudgeSyncOffsetMs(delta))}
-                        data-testid={delta === 0 ? 'sync-offset-reset' : `sync-offset-nudge-${delta}`}
+                        onClick={() =>
+                          delta === 0 ? setSyncOffsetMs(0) : nudgeSyncOffsetMs(delta)
+                        }
+                        data-testid={
+                          delta === 0 ? 'sync-offset-reset' : `sync-offset-nudge-${delta}`
+                        }
                         className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-0.5 font-mono text-[10px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
                       >
                         {delta === 0 ? '0 ms' : delta > 0 ? `+${delta}` : `${delta}`}

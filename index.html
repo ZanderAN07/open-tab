@@ -3,7 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>OpenTab — Open-Source Guitar Tablature Studio</title>
+    <title>OpenTab — Free Songsterr Alternative &amp; Online Guitar Pro Tab Player</title>
+    <meta
+      name="description"
+      content="Free, open-source online Guitar Pro (GP3/GP4/GP5/GPX/GP) &amp; MusicXML tab player — the local-first Songsterr alternative with zero paywalls. Play tabs with synchronized virtual fretboard, A–B loop, progressive BPM speed trainer, Studio HQ SoundFont, track mixer, tuner &amp; metronome. 免费开源吉他六线谱播放器与练琴工作室。"
+    />
+    <meta
+      name="keywords"
+      content="OpenTab, Songsterr alternative, free guitar tabs, online Guitar Pro player, GP5 player online, GPX viewer, GP7 tab player, MusicXML guitar player, interactive guitar tablature, virtual guitar fretboard, guitar speed trainer, A-B loop guitar practice, open source guitar app, 免费吉他谱, 开源六线谱播放器, 在线打开GP5吉他谱, Songsterr免费替代, 吉他练习软件"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="google-site-verification"
+      content="vE9NPA2DzpDp-o-H3cK0zDYZ6Y5C_pXIl0bsApcDT-s"
+    />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="canonical" href="https://opentab.opentab-studio.workers.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenTab" />
+    <meta property="og:title" content="OpenTab — Free Songsterr Alternative &amp; Online Guitar Pro Tab Player" />
+    <meta
+      property="og:description"
+      content="Free, open-source Guitar Pro (GP3–GP8) &amp; MusicXML interactive tab player with virtual fretboard, A–B loop, progressive BPM trainer, track mixer, tuner, metronome &amp; bilingual guitar workbooks."
+    />
+    <meta property="og:url" content="https://opentab.opentab-studio.workers.dev/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="OpenTab — Free Songsterr Alternative &amp; Online Guitar Pro Tab Player" />
+    <meta
+      name="twitter:description"
+      content="Free open-source online Guitar Pro &amp; MusicXML tab player with synchronized fretboard, speed trainer, track mixer, tuner, metronome &amp; bilingual guitar workbooks."
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "OpenTab",
+        "alternateName": "OpenTab Guitar Tablature Studio",
+        "url": "https://opentab.opentab-studio.workers.dev/",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["en", "zh-CN"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free, open-source, local-first Songsterr alternative and interactive Guitar Pro (GP3–GP8) & MusicXML tablature player with synchronized playback, virtual fretboard, multi-track mixer, progressive BPM trainer, tuner, metronome, and curated bilingual guitar workbooks."
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +71,28 @@
   </head>
   <body class="antialiased">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.65;">
+        <h1>OpenTab — Free Songsterr Alternative &amp; Online Guitar Pro Tab Player</h1>
+        <p>
+          OpenTab is a free, open-source, local-first guitar tablature player and music practice
+          studio supporting Guitar Pro (GP3, GP4, GP5, GPX, GP) and MusicXML scores with
+          synchronized audio playback, virtual fretboard, track mixer, A–B loop, progressive BPM
+          trainer, chromatic microphone tuner, metronome, 828-chord library, tab editor, and
+          bilingual English / 简体中文 heavy metal guitar workbooks.
+        </p>
+        <nav aria-label="OpenTab sections">
+          <ul>
+            <li><a href="/">Interactive Guitar Tab Player</a></li>
+            <li><a href="/books">Curated Heavy Metal Guitar Workbooks (96 Bilingual Lessons)</a></li>
+            <li><a href="/library">Open Guitar Tab Library &amp; Local GP Importer</a></li>
+            <li><a href="/tools">Free Online Guitar Tuner, Metronome, Chords &amp; Scales</a></li>
+            <li><a href="/practice">Guitar Practice Tracker &amp; Routine Planner</a></li>
+            <li><a href="/editor">Free Online Guitar Tab Editor (.gp Exporter)</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

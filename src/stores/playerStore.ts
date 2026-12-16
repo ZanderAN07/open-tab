@@ -292,6 +292,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     state.engine?.setPlaybackSpeed(state.playbackSpeed);
     state.engine?.setMasterVolume(state.masterVolume);
     if(state.playbackRange)state.engine?.setPlaybackRange(state.playbackRange);
+    // A new synth worker starts with its own mute/solo and transposition state.
+    for (const track of state.score?.tracks ?? []) {
+      state.engine?.setTrackMute(track.index,track.isMuted);
+      state.engine?.setTrackSolo(track.index,track.isSolo);
+      if (track.transposeSemitones) state.engine?.setTrackTranspose(track.index,track.transposeSemitones);
+    }
     state.engine?.setLooping(state.isLooping);
     state.engine?.setMetronomeVolume(state.metronomeEnabled ? state.metronomeVolume : 0);
     state.engine?.setCountInVolume(state.countInEnabled ? 0.8 : 0);
