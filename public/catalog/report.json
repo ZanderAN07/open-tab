@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T16:21:49.920Z",
-  "totalPublicScores": 73,
-  "alphaTabVerifiedCount": 73,
+  "generatedAt": "2026-12-16T21:44:15.435Z",
+  "totalPublicScores": 228,
+  "alphaTabVerifiedCount": 228,
   "alphaTabFailedCount": 0,
   "datasets": [
     {
@@ -9,14 +9,28 @@
       "sourceUrl": "https://music.apple.com/ca/playlist/guitar-greats-essentials/pl.a75ead475e36476088f5769b4850aac7",
       "visibility": "private",
       "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
-      "notes": "Imported directly from local Guitar Greats Essentials Tabs folder and verified through alphaTab.",
-      "scanned": 73,
+      "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
+      "scanned": 228,
       "imported": 73,
+      "duplicates": 228,
+      "failed": 0,
+      "licenseConflicts": 0,
+      "researchOnly": 0,
+      "lastRunAt": "2026-12-16T21:44:15.435Z"
+    },
+    {
+      "dataset": "Rock Classics",
+      "sourceUrl": "",
+      "visibility": "private",
+      "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
+      "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
+      "scanned": 155,
+      "imported": 155,
       "duplicates": 0,
       "failed": 0,
       "licenseConflicts": 0,
       "researchOnly": 0,
-      "lastRunAt": "2026-12-12T16:21:49.920Z"
+      "lastRunAt": "2026-12-16T21:44:15.435Z"
     }
   ],
   "chordsDb": {

@@ -191,7 +191,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('tools-page')).toBeVisible();
   });
 
-  test('integrates all 73 Guitar Greats Essentials GP tabs, Song Detail, Dataset Management, and chords-db explorer', async ({
+  test('integrates all 228 deduplicated Guitar Greats Essentials & Rock Classics GP tabs, Song Detail, Dataset Management, and chords-db explorer', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -200,10 +200,10 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.goto('/');
     await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
 
-    // 1. Home Discovery displays exact 73 Guitar Greats Essentials scores (old songs completely removed)
+    // 1. Home Discovery displays exact 228 deduplicated scores
     await page.getByTestId('nav-home').click();
     await expect(page.getByTestId('home-page')).toBeVisible();
-    await expect(page.getByTestId('home-total-scores')).toHaveText('73');
+    await expect(page.getByTestId('home-total-scores')).toHaveText('228');
     await expect(page.getByTestId('home-page')).not.toContainText('Emerald Drive');
 
     // 2. Search & open Led Zeppelin - Stairway to Heaven -> Song Detail -> Play

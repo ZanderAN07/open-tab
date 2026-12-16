@@ -1,10 +1,11 @@
 /**
- * Replaces OpenTab's catalog with all valid Guitar Pro / MusicXML files from a local folder,
+ * Imports valid Guitar Pro / MusicXML files from a local folder into OpenTab's catalog,
  * parsing every score through @coderline/alphatab's real ScoreLoader to extract authentic
  * tracks, tuning, tempo, time signature, key, duration, techniques, and verify 100% playability.
  *
  * Usage:
- *   node scripts/import-local-folder.mjs "/Users/zander/Downloads/Guitar Greats Essentials Tabs"
+ *   node scripts/import-local-folder.mjs --append "/Users/zander/Downloads/Guitar Greats Essentials Tabs"
+ *   node scripts/import-local-folder.mjs --replace "/Users/zander/Downloads/Guitar Greats Essentials Tabs"
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -21,9 +22,11 @@ const indexPath = path.join(publicDir, 'catalog', 'index.json');
 const reportPath = path.join(publicDir, 'catalog', 'report.json');
 const chordsDbPath = path.join(publicDir, 'data', 'chords-db.json');
 
-const sourceDir = process.argv[2];
+const cliArgs = process.argv.slice(2);
+const isReplace = cliArgs.includes('--replace');
+const sourceDir = cliArgs.find((arg) => !arg.startsWith('--'));
 if (!sourceDir || !fs.existsSync(sourceDir)) {
-  console.error('Usage: node scripts/import-local-folder.mjs <source-folder>');
+  console.error('Usage: node scripts/import-local-folder.mjs [--append|--replace] <source-folder>');
   process.exit(1);
 }
 
@@ -240,73 +243,128 @@ function extractScoreMetrics(score) {
 
 function guessGenre(artist, title, instruments) {
   const text = `${artist} ${title}`.toLowerCase();
-  if (/metallica|pantera|black sabbath|ozzy|iron maiden|slayer|megadeth|van halen|deep purple/.test(text)) {
+  if (/metallica|pantera|black sabbath|ozzy|iron maiden|slayer|megadeth|van halen|deep purple|judas priest|def leppard|tool|motley|ac-dc|ac\/dc|guns n|aerosmith|kiss|scorpions|dio|motorhead|rush|dio/.test(text)) {
     return 'Hard Rock / Metal';
   }
-  if (/robert johnson|stevie ray|b\.b\. king|albert king|freddie king|muddy waters|john lee|allman|cream|derek|hendrix/.test(text)) {
+  if (/robert johnson|stevie ray|b\.b\. king|albert king|freddie king|muddy waters|john lee|allman|cream|derek|hendrix|george thorogood|zz top|clapton/.test(text)) {
     return 'Blues Rock';
   }
   if (/chic|meters|prince|james brown|funk|curtis mayfield|nile rodgers|parliament|sly/.test(text)) {
     return 'Funk / Soul';
   }
-  if (/ramones|stooges|clash|sex pistols|smiths|television|radiohead|white stripes|nirvana|pixies|sonic youth|u2|police/.test(text)) {
+  if (/ramones|stooges|clash|sex pistols|smiths|television|radiohead|white stripes|nirvana|pixies|sonic youth|u2|police|soundgarden|pearl jam|stone temple|smashing pumpkins|cranberries|muse|killers|hole|beck|devo|midnight oil|black keys|red hot chili|foo fighters|green day|weezer|oasis|blur|r\.e\.m\.|cure|talking heads/.test(text)) {
     return 'Alternative / Punk';
   }
   if (/dick dale|link wray|chuck berry|surf|miserlou|rumble/.test(text)) {
     return 'Classic Rock & Surf';
   }
-  if (/nick drake|joni mitchell|chet atkins|fingerstyle|acoustic/.test(text)) {
+  if (/nick drake|joni mitchell|chet atkins|fingerstyle|acoustic|bob dylan|simon & garfunkel|neil young|cat stevens|james taylor/.test(text)) {
     return 'Acoustic / Folk';
   }
-  if (/santana|booker t|django|wes montgomery|jazz/.test(text)) {
+  if (/santana|booker t|django|wes montgomery|jazz|steely dan/.test(text)) {
     return 'Jazz / Fusion';
   }
   if (instruments.includes('Electric Guitar')) return 'Classic Rock';
   return 'Guitar Essentials';
 }
 
-// 1. Delete ALL existing songs from public/catalog/scores and public/samples
-fs.rmSync(scoresDir, { recursive: true, force: true });
-fs.mkdirSync(scoresDir, { recursive: true });
-if (fs.existsSync(samplesDir)) {
-  for (const name of fs.readdirSync(samplesDir)) {
-    const p = path.join(samplesDir, name);
-    if (fs.statSync(p).isFile()) {
-      fs.unlinkSync(p);
+function normalizeArtistKey(str) {
+  return (str || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function normalizeTitleKey(str) {
+  return (str || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, '')
+    .replace(/\b(remastered|live|version|single|radio|edit|mono|stereo|classic|extended|album)\b/g, '')
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function makeSongDedupKey(artist, title) {
+  return `${normalizeArtistKey(artist)}::${normalizeTitleKey(title)}`;
+}
+
+// 1. Preserve existing catalog by default (--append); wipe only if --replace is explicitly requested
+const existingScores = [];
+const seenHashes = new Set();
+const seenSongKeys = new Set();
+const seenIds = new Set();
+
+if (isReplace) {
+  fs.rmSync(scoresDir, { recursive: true, force: true });
+  fs.mkdirSync(scoresDir, { recursive: true });
+  if (fs.existsSync(samplesDir)) {
+    for (const name of fs.readdirSync(samplesDir)) {
+      const p = path.join(samplesDir, name);
+      if (fs.statSync(p).isFile()) {
+        fs.unlinkSync(p);
+      }
+    }
+  }
+} else {
+  fs.mkdirSync(scoresDir, { recursive: true });
+  if (fs.existsSync(indexPath)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+      for (const score of prev.scores || []) {
+        const key = makeSongDedupKey(score.artist, score.title);
+        if (score.fileHash && seenHashes.has(score.fileHash)) continue;
+        if (seenSongKeys.has(key)) continue;
+        if (score.id && seenIds.has(score.id)) continue;
+        if (score.fileHash) seenHashes.add(score.fileHash);
+        seenSongKeys.add(key);
+        if (score.id) seenIds.add(score.id);
+        existingScores.push(score);
+      }
+    } catch (err) {
+      console.warn('Warning: could not read existing index.json:', err.message);
     }
   }
 }
 
-// 2. Load manifest.json if present for clean title / artist / playlist order
-const manifestPath = path.join(sourceDir, 'manifest.json');
+// 2. Load all manifest *.json files if present for clean title / artist / playlist order
 const manifestByFile = new Map();
-if (fs.existsSync(manifestPath)) {
+const manifestFiles = fs
+  .readdirSync(sourceDir)
+  .filter((name) => name.toLowerCase().endsWith('.json'))
+  .sort();
+for (const mf of manifestFiles) {
   try {
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(sourceDir, mf), 'utf8'));
     for (const item of manifest.items || []) {
-      if (item.file) {
+      if (item.file && !manifestByFile.has(item.file)) {
         manifestByFile.set(item.file, item);
       }
     }
   } catch (err) {
-    console.warn('Warning: could not parse manifest.json:', err.message);
+    console.warn(`Warning: could not parse ${mf}:`, err.message);
   }
 }
 
-// 3. Scan, parse, verify with alphaTab, and copy valid Guitar Pro files
+// 3. Scan, parse, verify with alphaTab, deduplicate, and copy valid Guitar Pro files
 const entries = fs
   .readdirSync(sourceDir)
   .filter((name) => SUPPORTED_EXTS.has(path.extname(name).toLowerCase()))
   .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
 const settings = new alphaTab.Settings();
-const seenHashes = new Set();
-const catalogScores = [];
+const newlyAddedScores = [];
 const failedItems = [];
 let duplicateCount = 0;
 
 const importDate = new Date().toISOString();
-const baseAddedAt = Date.now();
+const oldestExistingAddedAt =
+  existingScores.length > 0
+    ? Math.min(...existingScores.map((s) => Number(s.addedAt) || Date.now()))
+    : Date.now();
+const baseAddedAt = isReplace ? Date.now() : oldestExistingAddedAt;
 
 for (let idx = 0; idx < entries.length; idx += 1) {
   const fileName = entries[idx];
@@ -325,13 +383,14 @@ for (let idx = 0; idx < entries.length; idx += 1) {
   const itemNo = manifestItem?.no ?? fallbackNo;
   const title = (manifestItem?.title || fallbackTitle).trim();
   const artist = (manifestItem?.artist || fallbackArtist).trim();
+  const songKey = makeSongDedupKey(artist, title);
 
   try {
     const buf = fs.readFileSync(fullPath);
     const bytes = new Uint8Array(buf);
     const hash = crypto.createHash('sha256').update(buf).digest('hex');
 
-    if (seenHashes.has(hash)) {
+    if (seenHashes.has(hash) || seenSongKeys.has(songKey)) {
       duplicateCount += 1;
       continue;
     }
@@ -341,11 +400,20 @@ for (let idx = 0; idx < entries.length; idx += 1) {
       throw new Error('Parsed score contains no tracks or measures');
     }
 
-    seenHashes.add(hash);
-    const metrics = extractScoreMetrics(score);
-    const genre = guessGenre(artist, title, metrics.instruments);
     const paddedNo = String(itemNo).padStart(3, '0');
     const slug = `${paddedNo}-${slugify(`${artist}-${title}`)}`;
+    const id = `gge-${slug}`;
+    if (seenIds.has(id)) {
+      duplicateCount += 1;
+      continue;
+    }
+
+    seenHashes.add(hash);
+    seenSongKeys.add(songKey);
+    seenIds.add(id);
+
+    const metrics = extractScoreMetrics(score);
+    const genre = guessGenre(artist, title, metrics.instruments);
     const outFileName = `${slug}${ext}`;
     const outPath = path.join(scoresDir, outFileName);
     fs.writeFileSync(outPath, buf);
@@ -358,8 +426,11 @@ for (let idx = 0; idx < entries.length; idx += 1) {
     if (metrics.techniques.includes('Bends')) tags.push('lead');
     if (metrics.techniques.includes('Palm Muting') || metrics.techniques.includes('Power Chords')) tags.push('riff');
 
-    catalogScores.push({
-      id: `gge-${slug}`,
+    const datasetLabel =
+      manifestItem?.playlist === 'Rock Classics' ? 'Rock Classics' : 'Guitar Greats Essentials';
+
+    newlyAddedScores.push({
+      id,
       title,
       artist,
       composer: artist,
@@ -381,7 +452,7 @@ for (let idx = 0; idx < entries.length; idx += 1) {
       fileSize: buf.length,
       fileHash: hash,
       scoreUrl: `catalog/scores/${outFileName}`,
-      dataset: 'Guitar Greats Essentials',
+      dataset: datasetLabel,
       sourceUrl: manifestItem?.apple_url || manifestItem?.tab_url || '',
       license: 'Personal Local Collection (Private Practice)',
       licenseSpdx: 'LOCAL-PRIVATE',
@@ -393,7 +464,7 @@ for (let idx = 0; idx < entries.length; idx += 1) {
       visibility: 'private',
       redistributable: false,
       tags: [...new Set(tags)],
-      // Preserve exact playlist order (#001 at top) when sorted by addedAt desc
+      // Preserve playlist order (#001 at top, then #101..#299 cleanly below existing items)
       addedAt: baseAddedAt - itemNo * 1000,
     });
   } catch (err) {
@@ -402,11 +473,13 @@ for (let idx = 0; idx < entries.length; idx += 1) {
       title,
       artist,
       file: fileName,
-      dataset: 'Guitar Greats Essentials',
+      dataset: manifestItem?.playlist || 'Guitar Greats Essentials',
       error: err instanceof Error ? err.message : String(err),
     });
   }
 }
+
+const catalogScores = [...existingScores, ...newlyAddedScores];
 
 // 4. Write public/catalog/index.json
 const catalogPayload = {
@@ -433,34 +506,42 @@ if (fs.existsSync(chordsDbPath)) {
   }
 }
 
+const byDatasetCounts = new Map();
+for (const s of catalogScores) {
+  byDatasetCounts.set(s.dataset, (byDatasetCounts.get(s.dataset) || 0) + 1);
+}
+
+const datasetsReport = [...byDatasetCounts.entries()].map(([dsName, count]) => ({
+  dataset: dsName,
+  sourceUrl:
+    dsName === 'Guitar Greats Essentials'
+      ? 'https://music.apple.com/ca/playlist/guitar-greats-essentials/pl.a75ead475e36476088f5769b4850aac7'
+      : '',
+  visibility: 'private',
+  licensePolicy: 'Personal local Guitar Pro collection (not for public redistribution)',
+  notes: 'Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.',
+  scanned: dsName === 'Guitar Greats Essentials' ? entries.length : count,
+  imported: count,
+  duplicates: dsName === 'Guitar Greats Essentials' ? duplicateCount : 0,
+  failed: dsName === 'Guitar Greats Essentials' ? failedItems.length : 0,
+  licenseConflicts: 0,
+  researchOnly: 0,
+  lastRunAt: importDate,
+}));
+
 const reportPayload = {
   generatedAt: importDate,
   totalPublicScores: catalogScores.length,
   alphaTabVerifiedCount: catalogScores.length,
   alphaTabFailedCount: failedItems.length,
-  datasets: [
-    {
-      dataset: 'Guitar Greats Essentials',
-      sourceUrl: 'https://music.apple.com/ca/playlist/guitar-greats-essentials/pl.a75ead475e36476088f5769b4850aac7',
-      visibility: 'private',
-      licensePolicy: 'Personal local Guitar Pro collection (not for public redistribution)',
-      notes: 'Imported directly from local Guitar Greats Essentials Tabs folder and verified through alphaTab.',
-      scanned: entries.length,
-      imported: catalogScores.length,
-      duplicates: duplicateCount,
-      failed: failedItems.length,
-      licenseConflicts: 0,
-      researchOnly: 0,
-      lastRunAt: importDate,
-    },
-  ],
+  datasets: datasetsReport,
   chordsDb: chordsDbStats,
   recentErrors: failedItems,
 };
 fs.writeFileSync(reportPath, JSON.stringify(reportPayload, null, 2), 'utf8');
 
 console.log(
-  `Replaced catalog with Guitar Greats Essentials: ${catalogScores.length} verified playable GP tabs, ${duplicateCount} duplicates skipped, ${failedItems.length} failed.`
+  `${isReplace ? 'Replaced' : 'Updated'} catalog: ${existingScores.length} existing preserved, ${newlyAddedScores.length} new verified GP tabs added (${catalogScores.length} total), ${duplicateCount} duplicates skipped, ${failedItems.length} failed.`
 );
 if (failedItems.length > 0) {
   console.log('Failed items:', failedItems);
