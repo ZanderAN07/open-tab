@@ -1,7 +1,17 @@
+import { getVibratoPreset } from '@/engines/vibratoPresets';
+import {
+  bendTravel,
+  calculateNoteEnvelope,
+  calculateStringDisplacement,
+  contactPulse,
+  evaluateBendEnvelope,
+  evaluateSlidePosition,
+  evaluateVibrato,
+} from './physics';
 import { describe, it, expect } from 'vitest';
 import type { AlphaTabApi, model } from '@coderline/alphatab';
 import { extractTimeline } from '@/engines/timeline';
-import { cameraTarget, glide, updateWindow } from './motion';
+import { interpolateTick, cameraTarget, glide, updateWindow } from './motion';
 
 function fixture() {
   const note = {
@@ -43,7 +53,7 @@ describe('Stage playback map', () => {
       slideType: 'down',
       sectionLabel: 'Intro',
     });
-    expect(t.notes[0]?.endMs).toBeCloseTo(500);
+    expect(t.notes[0]?.endMs).toBeCloseTo((160 * 500) / 960);
     expect(Object.isFrozen(t.notes[0])).toBe(true);
     expect(t.sectionMarkers).toEqual([{ tick: 0, label: 'Intro' }]);
   });
@@ -91,5 +101,99 @@ describe('Stage playback map', () => {
     expect(mid).toBeGreaterThan(5);
     expect(mid).toBeLessThan(16);
     expect(glide(mid, 16, 100)).toBeCloseTo(glide(5, 16, 200));
+  });
+});
+
+describe('score-driven string motion', () => {
+  const note = {
+    ...extractTimeline(fixture(), 0).notes[0]!,
+    palmMute: false,
+    endTick: 960,
+    slideTo: null,
+    slideOut: 0,
+    bendPoints: [
+      { offset: 0, value: 0 },
+      { offset: 18, value: 4 },
+      { offset: 39, value: 4 },
+      { offset: 60, value: 0 },
+    ],
+  };
+  const preset = getVibratoPreset('natural').settings;
+  it('interpolates rise, hold and release at their authored offsets', () => {
+    expect(evaluateBendEnvelope(note, 144)).toBe(1);
+    expect(evaluateBendEnvelope(note, 288)).toBe(2);
+    expect(evaluateBendEnvelope(note, 624)).toBe(2);
+    expect(evaluateBendEnvelope(note, 792)).toBe(1);
+    expect(evaluateBendEnvelope(note, 960)).toBe(0);
+    expect(bendTravel(2)).toBeCloseTo(0.85);
+    expect(bendTravel(3)).toBeCloseTo(1.25);
+  });
+  it('preserves pre-bends, quarter tones and multiple peaks', () => {
+    const multi = {
+      ...note,
+      bendPoints: [
+        { offset: 0, value: 6 },
+        { offset: 20, value: 1 },
+        { offset: 40, value: 8 },
+        { offset: 60, value: 2 },
+      ],
+    };
+    expect([0, 320, 640, 960].map((t) => evaluateBendEnvelope(multi, t))).toEqual([3, 0.5, 4, 1]);
+  });
+  it('freezes phase at rest and reproduces the same displacement after backwards seeks', () => {
+    const sample = (tick: number) =>
+      bendTravel(evaluateBendEnvelope(note, tick)) + evaluateVibrato(note, tick, preset);
+    const held = sample(525);
+    expect(held).toBeGreaterThan(0.85);
+    expect(sample(525)).toBe(held);
+    expect(sample(315)).toBeLessThan(0.85);
+    expect(sample(525)).toBe(held);
+    expect(evaluateVibrato(note, 525, getVibratoPreset('off').settings)).toBe(0);
+    expect(evaluateVibrato({ ...note, noteVibrato: 2 }, 400, preset)).toBeGreaterThan(0.18);
+  });
+  it('carries the vibrato phase across tied segments without another onset', () => {
+    const sustained = { ...note, endTick: 1440, soundingEnd: 1440 };
+    const first = { ...sustained, endTick: 530, tieTo: 2 };
+    const next = { ...sustained, startTick: 530, tieFrom: 1 };
+    for (const tick of [521, 529, 530, 548]) {
+      expect(evaluateVibrato(tick < 530 ? first : next, tick, preset)).toBeCloseTo(
+        evaluateVibrato(sustained, tick, preset),
+      );
+    }
+  });
+  it('leaves both endpoints fixed while rounding the finger contact', () => {
+    const y = (x: number) => calculateStringDisplacement(x, 300, 1000, -18);
+    expect(y(0)).toBe(0);
+    expect(y(1000)).toBe(0);
+    expect(y(300)).toBe(-18);
+    expect(y(150)).toBeCloseTo(-9);
+    expect(y(650)).toBeCloseTo(-9);
+  });
+  it('moves through intermediate frets and suppresses fresh attacks on ties', () => {
+    const slide = { ...note, slideTo: 11, slideOut: 2 };
+    expect([0, 480, 720, 960].map((t) => evaluateSlidePosition(slide, t))).toEqual([5, 5, 8, 11]);
+    expect(evaluateSlidePosition({ ...slide, slideTo: 1 }, 720)).toBe(3);
+    expect(evaluateSlidePosition({ ...note, slideIn: 1 }, 0)).toBe(2);
+    expect(calculateNoteEnvelope({ ...note, tieFrom: 1 }, 0)).toBe(1);
+    expect(contactPulse({ ...note, tieFrom: 1 }, 0)).toBe(0);
+  });
+  it('converts speed changes, tempo changes and wraps without carrying phase between anchors', () => {
+    const score = fixture();
+    const timeline = extractTimeline(score, 0, {
+      masterBars: [
+        {
+          start: 0,
+          masterBar: score.masterBars[0],
+          tempoChanges: [
+            { tick: 0, tempo: 120 },
+            { tick: 960, tempo: 60 },
+          ],
+        },
+      ],
+    } as AlphaTabApi['tickCache']);
+    expect(interpolateTick(timeline, 912, 100, 0.25, 1920)).toBeCloseTo(960);
+    expect(interpolateTick(timeline, 912, 100, 2, 1920)).toBeCloseTo(1128);
+    expect(interpolateTick(timeline, 1915, 100, 1, 1920)).toBe(1920);
+    expect(interpolateTick(timeline, 480, 0, 2, 1920)).toBe(480);
   });
 });

@@ -13,25 +13,18 @@ import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
 import { AudioSourceControl } from '@/features/player/AudioSourceControl';
-import type { MessageKey } from '@/i18n/messages';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useAudioStore } from '@/stores/audioStore';
 import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
-import type { NotationLayoutMode, StaveDisplayMode } from '@/types/music';
+import type { NotationLayoutMode } from '@/types/music';
 import { cn } from '@/utils/cn';
 
 interface NotationViewportProps {
   onOpenImportPicker: () => void;
 }
-
-const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; labelKey: MessageKey }> = [
-  { id: 'scoreTab', labelKey: 'notation.tabAndScore' },
-  { id: 'tab', labelKey: 'notation.tabOnly' },
-  { id: 'score', labelKey: 'notation.scoreOnly' },
-];
 
 export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) {
   const { t } = useTranslation();
@@ -51,10 +44,8 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
   const score = usePlayerStore((s) => s.score);
   const engineError = usePlayerStore((s) => s.engineError);
   const clearEngineError = usePlayerStore((s) => s.clearEngineError);
-  const staveMode = usePlayerStore((s) => s.staveMode);
   const layoutMode = usePlayerStore((s) => s.layoutMode);
   const stretchForce = usePlayerStore((s) => s.stretchForce);
-  const setStaveMode = usePlayerStore((s) => s.setStaveMode);
   const setLayoutMode = usePlayerStore((s) => s.setLayoutMode);
   const setStretchForce = usePlayerStore((s) => s.setStretchForce);
 
@@ -175,37 +166,10 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
         <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
-          <button data-testid="toggle-stage" className="flex shrink-0 items-center gap-1 px-1.5 hover:text-[var(--accent)]"
-            title={t('stage.toggle') + ' (S)'} onClick={() => useUiStore.getState().toggleStage()}>
-            <Music2 size={13} />{t('stage.title')}
-          </button>
-          <div
-            role="group"
-            aria-label="Notation display mode"
-            className="flex shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5"
-          >
-            {STAVE_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setStaveMode(opt.id)}
-                data-testid={`stave-mode-${opt.id}`}
-                className={cn(
-                  'whitespace-nowrap rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
-                  staveMode === opt.id
-                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
-                )}
-              >
-                {t(opt.labelKey)}
-              </button>
-            ))}
-          </div>
-
           <div
             role="group"
             aria-label="Scroll layout mode"
-            className="hidden shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex"
+            className="flex shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5"
           >
             {(
               [
@@ -237,7 +201,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             aria-label="Measure spacing"
             value={String(stretchForce)}
             onChange={(e) => setStretchForce(Number(e.target.value))}
-            className="hidden h-6 min-w-[88px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none xl:block cursor-pointer"
+            className="hidden h-6 min-w-[80px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none md:block cursor-pointer"
           >
             <option value="0.8">{t('notation.compact')}</option>
             <option value="1">{t('notation.standard')}</option>

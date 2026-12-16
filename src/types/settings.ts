@@ -1,15 +1,7 @@
 import type { TonePresetId, VibratoPresetId } from '@/types/music';
 
 export type AppRoute =
-  | 'home'
-  | 'player'
-  | 'library'
-  | 'books'
-  | 'song'
-  | 'practice'
-  | 'tools'
-  | 'editor'
-  | 'settings';
+  'home' | 'player' | 'library' | 'books' | 'song' | 'practice' | 'tools' | 'editor' | 'settings';
 
 export type WorkspacePreset = 'minimal' | 'reading' | 'practice' | 'editing' | 'studio';
 
@@ -32,6 +24,15 @@ export interface UserPreferences {
   defaultPlaybackSpeed: number;
   defaultMetronomeVolume: number;
   defaultCountIn: boolean;
+  stageFrame: 'auto' | 'wide' | 'vertical';
+  stageCamera: 'cinematic' | 'horizontal' | 'fixed';
+  stageGhost: boolean;
+  stageNumbers: boolean;
+  stageZoom: boolean;
+  stageVibration: boolean;
+  stageExpressive: boolean;
+  stageGlow: number;
+  stageMotion: number;
   stageWood: 'maple' | 'rosewood' | 'ebony';
   fretboardLeftHanded: boolean;
   fretboardFretCount: number;

@@ -1,4 +1,19 @@
-import type { TrackInfo, TrackNoteTimeline } from '@/types/music';
+import {
+  bendTravel,
+  calculateNoteEnvelope,
+  calculateStringDisplacement,
+  contactPulse,
+  evaluateBendEnvelope,
+  evaluateSlidePosition,
+  evaluateVibrato,
+  evaluateWhammy,
+} from './physics';
+import type {
+  VibratoSettingsConfig,
+  TimelineNoteEvent,
+  TrackInfo,
+  TrackNoteTimeline,
+} from '@/types/music';
 import { cameraTarget, glide, surface, updateWindow } from './motion';
 
 const woods = {
@@ -8,7 +23,13 @@ const woods = {
 } as const;
 export interface BoardOptions {
   wood: keyof typeof woods;
-  flat: boolean;
+  camera: 'cinematic' | 'horizontal' | 'fixed';
+  vibration: boolean;
+  expressive: boolean;
+  zoom: boolean;
+  intensity: number;
+  glow: number;
+  preset: VibratoSettingsConfig;
   ghost: boolean;
   numbers: boolean;
   left: boolean;
@@ -24,13 +45,13 @@ function circle(c: Context, x: number, y: number, r: number) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
 }
-// Paint the detailed neck once in local coordinates. Only the camera and lights move.
+// The cached substrate contains only timber and hardware.
 function texture(
   width: number,
   h: number,
   step: number,
   dpr: number,
-  count: number,
+
   wire: (f: number) => number,
   location: (f: number) => number,
   wood: BoardOptions['wood'],
@@ -61,6 +82,22 @@ function texture(
   c.fillRect(0, 0, width, 7);
   c.fillStyle = gradient(c, 0, h, 0, 12, '#2d160ecc', '#150c06', '#0f0c09');
   c.fillRect(0, h, width, 12);
+  // Cross-grain satin reflection and darkened rolled edges.
+  c.fillStyle = gradient(
+    c,
+    0,
+    0,
+    0,
+    h,
+    '#190a0060',
+    '#fff5d314',
+    '#ffffff00',
+    '#fff7d91e',
+    '#190a0060',
+  );
+  c.fillRect(0, 0, width, h);
+  c.fillStyle = gradient(c, 0, 0, width, h, '#210c002c', '#ffefd510', '#ffffff00', '#35170040');
+  c.fillRect(0, 0, width, h);
   for (const f of dots) {
     const x = location(f),
       r = step * 0.34;
@@ -76,7 +113,10 @@ function texture(
     );
     for (const k of f % 12 ? [0.5] : [0.25, 0.75]) {
       circle(c, x, h * k, r);
+      c.shadowColor = '#18090088';
+      c.shadowBlur = 3;
       c.fill();
+      c.shadowBlur = 0;
       c.strokeStyle = '#0005';
       c.lineWidth = 0.9;
       c.stroke();
@@ -106,29 +146,6 @@ function texture(
     c.roundRect(x - r, 0, r * 2, h + 2, r * 0.6);
     c.fill();
   }
-  for (let i = 0; i < count; i++) {
-    const y = (i + 0.65) * step,
-      r = 0.55 + 1.55 * (i / (count - 1)) ** 1.8,
-      wound = i >= count - 3;
-    c.fillStyle = gradient(c, 0, y + 1, 0, r * 3, '#1b0e0466', '#1b0e0400');
-    c.fillRect(0, y + 1, width, r * 3);
-    c.fillStyle = gradient(
-      c,
-      0,
-      y - r,
-      0,
-      2 * r,
-      '#312c24',
-      wound ? '#f7d9ac' : '#ffffff',
-      '#88847b',
-      '#26221c',
-    );
-    c.fillRect(0, y - r, width, 2 * r);
-    if (wound) {
-      c.fillStyle = '#21190c80';
-      for (let x = 0; x < width; x += 1.45) c.fillRect(x, y - r, 0.48, r * 2);
-    }
-  }
   if (capo) {
     const x = location(capo);
     c.fillStyle = gradient(c, x - 9, 0, 18, 0, '#121212', '#57534d', '#151514');
@@ -146,16 +163,17 @@ export function CinematicFretboard(
   const { ctx: c, width: w, height, dpr } = surface(canvas);
   const count = track.tuningMidi.length,
     capo = track.capo;
-  const angle = options.flat
-    ? 0
-    : Math.min(w / height < 1.3 ? 0.63 : 0.28, Math.atan((height * 0.86) / w));
+  const angle =
+    options.camera === 'horizontal'
+      ? 0
+      : Math.min(w / height < 1.3 ? 0.63 : 0.28, Math.atan((height * 0.86) / w));
   const h = Math.min(height * 0.41, w * 0.32, 215),
     step = h / (count + 0.3);
   const length = Math.min(3500, Math.max(930, Math.min(w * 3.55, height * 5.3)));
   const wire = (f: number) => 8 + length * (1 - 2 ** (-f / 12));
   const location = (f: number) => (f <= 0 ? 8 : (wire(f) + wire(f - 1)) / 2);
   const width = wire(24) + Math.min(460, w * 0.4);
-  const board = texture(width, h, step, dpr, count, wire, location, options.wood, capo);
+  const board = texture(width, h, step, dpr, wire, location, options.wood, capo);
   const win = { first: 0, next: 0, last: 0 };
   let camera = NaN;
   const span = Math.min(5, Math.max(1.5, (w / length) * 7));
@@ -167,17 +185,216 @@ export function CinematicFretboard(
   glow.addColorStop(0.34, '#73faba9e');
   glow.addColorStop(0.62, '#72ffbd48');
   glow.addColorStop(1, '#50ffae00');
+  const expressive = options.expressive ? options.intensity : 0;
+  const strings = Array.from({ length: count }, (_, i) => ({
+    base: (i + 0.65) * step,
+    x: 0,
+    y: 0,
+    travel: 0,
+    energy: 0,
+    pulse: 0,
+    gauge: 0.95 + 3 * (i / (count - 1)) ** 1.65,
+    wound: i >= count - 3,
+    note: null as TimelineNoteEvent | null,
+  }));
+  const winding = [0.55, 1.12],
+    solid: number[] = [];
+  let zoom = 1;
+  const fixed = options.camera === 'fixed';
+  const bridge = wire(0) + length;
   function draw(tick: number, dt: number, speed: number, playing: boolean) {
     updateWindow(win, t, tick, speed);
-    const target = location(cameraTarget(t, win, tick, capo, span));
-    camera = Number.isNaN(camera) ? target : glide(camera, target, dt);
+    let low = 24,
+      high = 0,
+      whammy = 0;
+    for (const s of strings) {
+      s.note = null;
+      s.energy = 0;
+      s.travel = 0;
+      s.pulse = 0;
+      s.x = width * 0.5;
+      s.y = s.base;
+    }
+    for (let i = win.first; i < win.last; i++) {
+      const n = t.notes[i]!;
+      if (n.endTick > tick) {
+        low = Math.min(low, n.fret);
+        high = Math.max(high, n.fret);
+      }
+      if (i >= win.next) continue;
+      const s = strings[count - n.stringNumber];
+      if (!s || (!playing && n.endTick <= tick)) continue;
+      const energy = calculateNoteEnvelope(n, tick);
+      if (energy <= 0) continue;
+      s.note = n;
+      s.energy = energy;
+      const pitch = evaluateWhammy(n, tick);
+      if (Math.abs(pitch) > Math.abs(whammy)) whammy = pitch;
+    }
+    const targetZoom = fixed
+      ? Math.min(1, (w * 0.85) / wire(24))
+      : options.zoom && high >= low
+        ? Math.max(0.75, 1.09 - (high - low) * 0.025)
+        : 1;
+    zoom =
+      Number.isNaN(camera) || !options.intensity ? targetZoom : glide(zoom, targetZoom, dt * 0.46);
+    const target = fixed ? wire(24) / 2 : location(cameraTarget(t, win, tick, capo, span / zoom));
+    camera = Number.isNaN(camera) || !options.intensity ? target : glide(camera, target, dt);
+    let minX = Infinity,
+      maxX = -Infinity;
+    for (const s of strings) {
+      const n = s.note;
+      s.travel = whammy * 0.065 * step * expressive;
+      if (!n) continue;
+      const fret = expressive ? evaluateSlidePosition(n, tick) : n.fret;
+      s.x = location(Math.min(24, fret + capo));
+      if (tick < n.endTick) {
+        minX = Math.min(minX, s.x);
+        maxX = Math.max(maxX, s.x);
+      }
+      const direction = n.stringNumber > count / 2 ? 1 : -1;
+      s.pulse = contactPulse(n, tick) * expressive;
+      const vibrato = options.vibration ? evaluateVibrato(n, tick, options.preset) : 0;
+      const pull = n.legatoFrom !== null && n.legatoFrom > n.fret ? -0.16 * s.pulse : 0;
+      const pick =
+        options.vibration && !n.dead && n.tieFrom === null && n.legatoFrom === null
+          ? 0.038 *
+            Math.sin((tick - n.startTick) * 0.036) *
+            Math.exp(-(tick - n.startTick) / (n.palmMute ? 38 : 250))
+          : 0;
+      s.travel +=
+        step *
+        direction *
+        (expressive * (bendTravel(evaluateBendEnvelope(n, tick)) + vibrato) +
+          pick * options.intensity +
+          pull) *
+        s.energy;
+    }
+    // Adjacent strings yield at contact instead of passing through the finger.
+    for (let i = 0; i < count; i++) {
+      const s = strings[i]!;
+      if (Math.abs(s.travel) < step * 0.72) continue;
+      const other = strings[i + Math.sign(s.travel)];
+      if (other && !other.note) {
+        other.x = s.x;
+        other.travel = s.travel - Math.sign(s.travel) * step * 0.72;
+      }
+    }
+    const unconstrained = camera;
+    if (!fixed && minX <= maxX) {
+      const margin = (w * 0.355) / zoom;
+      camera =
+        maxX - minX > 2 * margin
+          ? (minX + maxX) / 2
+          : Math.max(maxX - margin, Math.min(minX + margin, camera));
+    }
     c.clearRect(0, 0, w, height);
     c.save();
     c.translate(w * 0.5, height * 0.48);
     c.rotate(angle);
-    if (options.left) c.scale(-1, 1);
+    c.scale(options.left ? -zoom : zoom, zoom);
     c.translate(-camera, -h / 2);
     c.drawImage(board, 0, 0, width, h + 16);
+    const nut = wire(capo);
+    // Trace one path per string. Reuse it for the shadow, wrap, metal and light.
+    for (let i = 0; i < count; i++) {
+      const s = strings[i]!;
+      const anchor = s.x <= nut ? 0 : nut;
+      s.y =
+        s.base + calculateStringDisplacement(s.x - anchor, s.x - anchor, bridge - anchor, s.travel);
+      c.beginPath();
+      c.moveTo(0, s.base);
+      c.lineTo(anchor, s.base);
+      if (s.travel !== 0 && s.x > anchor) {
+        for (let j = 1; j <= 32; j++) {
+          const x =
+            j <= 16 ? anchor + ((s.x - anchor) * j) / 16 : s.x + ((bridge - s.x) * (j - 16)) / 16;
+          const y =
+            s.base +
+            calculateStringDisplacement(x - anchor, s.x - anchor, bridge - anchor, s.travel);
+          c.lineTo(x, y);
+          if (x >= width) break;
+        }
+      } else c.lineTo(width, s.base);
+      c.save();
+      c.translate(0, 2 + s.gauge * 0.42);
+      c.lineWidth = s.gauge + 1.4;
+      c.strokeStyle = '#1c0b0044';
+      c.stroke();
+      c.restore();
+      c.strokeStyle = '#2c241e';
+      c.lineWidth = s.gauge + 0.65;
+      c.stroke();
+      c.strokeStyle = s.wound ? '#bea47f' : '#d2d2c9';
+      c.lineWidth = s.gauge;
+      c.stroke();
+      c.save();
+      c.translate(0, -s.gauge * 0.21);
+      c.lineWidth = Math.max(0.45, s.gauge * 0.27);
+      c.strokeStyle = s.wound ? '#ffebc8' : '#fff';
+      c.stroke();
+      c.restore();
+      if (s.wound) {
+        c.setLineDash(winding);
+        c.lineWidth = s.gauge;
+        c.strokeStyle = '#3025158c';
+        c.stroke();
+        c.setLineDash(solid);
+      }
+      if (s.note) {
+        c.save();
+        c.globalAlpha = s.energy * (s.note.palmMute ? 0.57 : 1);
+        c.lineWidth = Math.max(1.65, s.gauge * 0.65);
+        c.strokeStyle = '#d5ffea';
+        c.shadowColor = '#69fdb4';
+        c.shadowBlur = 8 * options.glow;
+        c.stroke();
+        c.restore();
+      }
+    }
+    // Reflections share the exact contact coordinates with the luminous core.
+    for (const s of strings) {
+      const n = s.note;
+      if (!n) continue;
+      c.save();
+      c.translate(s.x, s.y);
+      const shimmer = n.harmonic ? Math.sin((tick - n.startTick) * 0.044) * expressive : 0;
+      const size =
+        (n.dead ? 0.54 : n.harmonicType > 1 ? 0.79 : 1) + 0.27 * s.pulse + 0.045 * shimmer;
+      c.scale(size, size);
+      c.globalAlpha = Math.min(
+        1,
+        s.energy *
+          options.glow *
+          (n.harmonicType === 1 ? 0.55 : 1) *
+          (1 + 0.08 * shimmer + (Math.abs(s.travel) / step) * 0.08),
+      );
+      const r = radius * 3.8;
+      c.fillStyle = glow;
+      c.fillRect(-r, -r, r * 2, r * 2);
+      c.globalAlpha = s.energy;
+      circle(c, 0, 0, radius * 0.78);
+      c.fillStyle = n.dead ? '#979385' : n.harmonicType === 1 ? '#e4f6ff88' : '#f4fff8';
+      c.fill();
+      if (n.harmonic || s.pulse > 0.45) {
+        circle(c, 0, 0, radius * (1.28 + 0.18 * shimmer + s.pulse * 0.25));
+        c.strokeStyle = n.harmonic ? '#e9f6ffcf' : '#e1ffec98';
+        c.lineWidth = 1.1;
+        c.stroke();
+      }
+      c.restore();
+    }
+    if (options.ghost) {
+      const onset = t.notes[win.next]?.startTick;
+      for (let i = win.next; i < t.notes.length && t.notes[i]!.startTick === onset; i++) {
+        const n = t.notes[i]!;
+        if (n.tieFrom !== null) continue;
+        circle(c, location(n.fret + capo), (count - n.stringNumber + 0.65) * step, radius);
+        c.strokeStyle = 'rgba(220,238,226,.44)';
+        c.lineWidth = 1.7;
+        c.stroke();
+      }
+    }
     if (options.numbers) {
       c.fillStyle = '#bab6a9';
       c.font = '500 ' + Math.min(15, step * 0.65) + 'px system-ui';
@@ -191,39 +408,11 @@ export function CinematicFretboard(
         c.restore();
       }
     }
-    const nextTick = t.notes[win.next]?.startTick;
-    for (let i = win.first; i < t.notes.length; i++) {
-      const n = t.notes[i]!,
-        future = i >= win.next;
-      if (future && (!options.ghost || n.startTick !== nextTick)) break;
-      const x = location(n.fret + capo),
-        y = (count - n.stringNumber + 0.65) * step;
-      if (future) {
-        circle(c, x, y, radius);
-        c.strokeStyle = 'rgba(220,238,226,.28)';
-        c.lineWidth = 1.7;
-        c.stroke();
-        continue;
-      }
-      const now = t.timeAt(tick),
-        release = Math.max(0, now - n.endMs);
-      if ((!playing && tick >= n.endTick) || release > 110) continue;
-      c.save();
-      c.globalAlpha =
-        Math.min(1, playing ? 0.58 + (now - n.startMs) / 55 : 1) * (1 - release / 110);
-      c.shadowBlur = 9;
-      c.shadowColor = '#61ffb6';
-      c.fillStyle = '#cbffe5';
-      c.fillRect(0, y - 1, width, 2);
-      c.shadowBlur = 0;
-      c.translate(x, y);
-      c.fillStyle = glow;
-      const r = radius * 3.8;
-      c.fillRect(-r, -r, r * 2, r * 2);
-      c.restore();
-    }
     c.restore();
-    return Math.abs(camera - target) > 0.05;
+    return (
+      (Math.abs(camera - target) > 0.05 && camera === unconstrained) ||
+      Math.abs(zoom - targetZoom) > 0.001
+    );
   }
   return draw;
 }

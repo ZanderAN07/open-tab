@@ -52,3 +52,14 @@ export function surface(canvas: HTMLCanvasElement) {
   ctx.scale(dpr, dpr);
   return { ctx, width, height, dpr };
 }
+
+export function interpolateTick(
+  t: TrackNoteTimeline,
+  anchor: number,
+  elapsed: number,
+  speed: number,
+  end: number,
+) {
+  if (elapsed <= 0) return anchor;
+  return Math.min(end, t.tickAt(t.timeAt(anchor) + Math.min(100, elapsed) * speed));
+}

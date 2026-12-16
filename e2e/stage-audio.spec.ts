@@ -68,20 +68,22 @@ for (const mode of ['original', 'mix']) {
     await checkSync(1.5);
     await page.mouse.move(700, 300); // Reveal the idle HUD before clicking.
     await hud.getByLabel('Pause', { exact: true }).click();
-    await page.keyboard.press('Escape');
-    await id('inspector-tab-practice').click();
-    const trainer = id('progressive-speed-trainer');
+    await hud.getByRole('button', { name: 'Practice' }).click();
+    const trainer = hud.getByRole('region', { name: 'Practice' });
+    await expect(trainer.locator('select')).toHaveValue(mode);
     await trainer.getByLabel('Start BPM').fill('84');
     await trainer.getByLabel('Target BPM').fill('112');
-    await trainer.getByLabel('Step (+BPM)').fill('28');
-    await trainer.getByLabel('Reps / Level').fill('1');
-    await id('trainer-toggle-button').click();
-    await id('toggle-stage').click();
+    await trainer.getByLabel('Step BPM').fill('28');
+    await trainer.getByLabel('Repetitions').fill('1');
+    await trainer.getByRole('button', { name: 'Start trainer' }).click();
+    await expect(hud.locator('output')).toContainText('84 BPM');
     await expect(speed).toHaveValue('0.75');
     await checkSync(0.75);
     await expect(speed).toHaveValue('1', { timeout: 6000 });
     await checkSync(1);
-    await expect(id('trainer-toggle-button')).toContainText(/Start/i, { timeout: 6000 });
+    await expect(trainer.getByRole('button', { name: 'Start trainer' })).toBeVisible({
+      timeout: 6000,
+    });
     await checkSync(1);
     expect(errors).toEqual([]);
   });

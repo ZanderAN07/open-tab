@@ -291,6 +291,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const state = get();
     state.engine?.setPlaybackSpeed(state.playbackSpeed);
     state.engine?.setMasterVolume(state.masterVolume);
+    // Switching to Mix creates a new synth worker. Ranges set before
+    // its MIDI load completes are visible in the UI but lost by the worker.
+    if (state.playbackRange) state.engine?.setPlaybackRange(state.playbackRange);
     state.engine?.setLooping(state.isLooping);
     state.engine?.setMetronomeVolume(state.metronomeEnabled ? state.metronomeVolume : 0);
     state.engine?.setCountInVolume(state.countInEnabled ? 0.8 : 0);

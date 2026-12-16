@@ -109,7 +109,7 @@
 }
 .stage-hud {
   position: absolute;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  bottom: calc(12px + env(safe-area-inset-bottom));
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -131,8 +131,8 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  height: 34px;
-  min-width: 34px;
+  height: 39px;
+  min-width: 39px;
   padding: 0 8px;
   border-radius: 19px;
   max-width: 125px;
@@ -148,7 +148,7 @@
 .stage-hud :is(button, select):hover {
   background: #ffffff15;
 }
-.stage-hud button:first-child {
+.stage-hud button.stage-play {
   background: #edebe4;
   color: #161613;
 }
@@ -181,7 +181,191 @@
   .stage-hud :is(button, select) {
     max-width: 90px;
     padding: 0 5px;
-    height: 31px;
-    min-width: 30px;
+    height: 44px;
+    min-width: 40px;
+  }
+}
+.stage-panel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  background: #252520;
+  color: #e9e6da;
+  border-radius: 20px;
+  padding: 13px 20px 17px;
+  width: min(340px, 94vw);
+  box-shadow: 0 12px 42px #0007;
+  max-height: calc(100dvh - 150px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+}
+.stage-caption,
+.stage-panel label,
+.stage-loop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.stage-caption h2 {
+  font:
+    26px 'Instrument Serif',
+    Georgia,
+    serif;
+}
+.stage-panel h3 {
+  font-weight: 600;
+  color: #a3e8c5;
+  margin: 16px 0 6px;
+}
+.stage-panel p {
+  font-size: 11px;
+  color: #aaa99e;
+  margin: 4px 0;
+}
+.stage-panel :is(select, button, input[type='number']) {
+  background: #36362f;
+  border-radius: 8px;
+  height: 31px;
+  min-width: 36px;
+  max-width: 55%;
+  padding: 0 9px;
+}
+.stage-panel input {
+  accent-color: #9ee2bc;
+  max-width: 48%;
+}
+.stage-panel input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+}
+.stage-panel input[type='number'] {
+  width: 74px;
+}
+.stage-hud :disabled {
+  opacity: 0.55;
+}
+.stage-loop button {
+  flex: 1;
+}
+.stage-hud .stage-panel button.stage-ramp {
+  width: 100%;
+  max-width: none;
+  background: #a3e8c5;
+  color: #102c20;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.stage-hud .stage-panel button.stage-ramp:hover {
+  background: #c0f7d6;
+}
+.stage-hud button[aria-expanded='true'] {
+  color: #a3e8c5;
+  background: #ffffff12;
+}
+.stage-hud output {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  padding: 6px 11px;
+  border-radius: 14px;
+  color: #c4f5d9;
+  background: #252520;
+}
+.stage-hud:has(.stage-panel) output {
+  bottom: auto;
+  top: -48px;
+  left: 0;
+}
+@media (max-width: 700px) {
+  .stage-hud {
+    width: min(96vw, 385px);
+    border-radius: 20px;
+    column-gap: 5px;
+  }
+  .stage-hud > select {
+    order: 2;
+    max-width: 132px;
+  }
+  .stage-hud > button[aria-expanded] {
+    order: 2;
+  }
+  .stage-hud > button {
+    min-width: 44px;
+  }
+  .stage-hud > button:last-child {
+    margin-left: auto;
+  }
+  .stage-hud .stage-panel {
+    right: 50%;
+    transform: translateX(50%);
+    width: min(94vw, 360px);
+  }
+  .stage-hud:has(.stage-panel) output {
+    top: 0;
+    left: 0;
+    position: relative;
+    width: 100%;
+    text-align: center;
+  }
+  .stage-panel label {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-hud,
+  .stage-tech,
+  .view-switch button {
+    transition: none;
+  }
+}
+@media (min-width: 1050px) {
+  .stage-hud .stage-panel {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: 92px;
+  }
+}
+@media (max-width: 700px) {
+  .stage-hud {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    padding: 5px 8px;
+    width: min(96vw, 370px);
+  }
+  .stage-hud > select {
+    grid-column: span 2;
+    max-width: 100%;
+    width: 100%;
+    padding: 0 8px;
+  }
+  .stage-hud > button:last-child {
+    margin: auto;
+  }
+  .stage-hud:has(.stage-panel) output {
+    grid-column: span 6;
+  }
+  .stage-hud:has(output) .stage-panel {
+    max-height: calc(100dvh - 206px);
+  }
+}
+@media (max-height: 500px) {
+  .stage-hud {
+    bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .stage-panel {
+    max-height: calc(100dvh - 105px);
+  }
+  .ot-stage header {
+    top: 2%;
+  }
+  .ot-stage header p {
+    margin: 0;
+  }
+  .ot-stage h1 {
+    font-size: 8cqh;
   }
 }
