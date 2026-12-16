@@ -93,3 +93,36 @@ describe('Stage playback map', () => {
     expect(glide(mid, 16, 100)).toBeCloseTo(glide(5, 16, 200));
   });
 });
+
+import { pitchAt, expression, slideFret } from './expression';
+import { getVibratoPreset } from '@/engines/vibratoPresets';
+import { DEFAULT_PREFERENCES } from '@/stores/uiStore';
+
+describe('String expression in score ticks', () => {
+  it('follows pre-bends, holds and releases, including coincident control points', () => {
+    const curve = [
+      { offset: 0, value: 4 },
+      { offset: 20, value: 4 },
+      { offset: 20, value: 4 },
+      { offset: 40, value: 0 },
+      { offset: 60, value: 2 },
+    ];
+    expect([0, 1 / 3, 0.5, 2 / 3, 1].map((t) => pitchAt(curve, t))).toEqual([4, 4, 2, 0, 2]);
+  });
+  it('uses the configured wavelength on a held bend and is deterministic after a seek', () => {
+    const note = { ...extractTimeline(fixture(), 0).notes[0]!, bend: [{ offset: 0, value: 4 }] };
+    const v = getVibratoPreset('natural').settings;
+    const sample = (tick: number) =>
+      expression(note, tick, { ...DEFAULT_PREFERENCES, stageReduced: false }, v);
+    expect(sample(0)).toBeCloseTo(0.84);
+    expect(sample(315)).toBeCloseTo(0.64);
+    expect(sample(525)).toBeCloseTo(1.04);
+    expect(sample(315)).toBeCloseTo(0.64);
+    expect(expression(note, 315, DEFAULT_PREFERENCES, getVibratoPreset('off').settings)).toBeCloseTo(
+      0.84,
+    );
+    expect(slideFret(note, 0)).toBe(5);
+    expect(slideFret(note, 820)).toBeGreaterThan(3);
+    expect(slideFret(note, 960)).toBeCloseTo(3);
+  });
+});

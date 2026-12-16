@@ -291,6 +291,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const state = get();
     state.engine?.setPlaybackSpeed(state.playbackSpeed);
     state.engine?.setMasterVolume(state.masterVolume);
+    if(state.playbackRange)state.engine?.setPlaybackRange(state.playbackRange);
     state.engine?.setLooping(state.isLooping);
     state.engine?.setMetronomeVolume(state.metronomeEnabled ? state.metronomeVolume : 0);
     state.engine?.setCountInVolume(state.countInEnabled ? 0.8 : 0);
@@ -323,7 +324,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     const currentBpm = Math.min(trainer.targetBpm, trainer.currentBpm + trainer.stepBpm);
     const isResting = trainer.restSeconds > 0 && typeof window !== 'undefined';
-    set({ trainer: { ...trainer, currentRep: 0, currentBpm, completedLevels, isResting } });
+    set({ trainer: { ...trainer, currentRep: 0, currentBpm, completedLevels, isResting, restUntil:Date.now()+trainer.restSeconds*1000 } });
     if (!isResting) {
       get().setTargetBpm(currentBpm);
       return;
@@ -357,6 +358,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   playPause: () => {
     const { engine, isPlayerReady } = get();
     if (!engine || !isPlayerReady) return;
+    if(get().trainer.isResting)return;
     engine.playPause();
   },
 
@@ -438,6 +440,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   setLooping: (enabled) => {
+    if(!enabled && get().trainer.enabled)get().stopTrainer();
     get().engine?.setLooping(enabled);
     set({ isLooping: enabled });
   },
@@ -447,9 +450,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     if (!score || !engine) return;
     const range = measuresToPlaybackRange(score.measures, startBar, endBar);
     if (!range) return;
-    engine.setPlaybackRange(range);
-    engine.setLooping(true);
-    set({ playbackRange: range, isLooping: true, pendingLoopA: null });
+    get().setLoopRangeTicks(range);
   },
 
   setLoopRangeTicks: (range) => {
@@ -485,6 +486,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   clearLoopRange: () => {
+    if(get().trainer.enabled)get().stopTrainer();
     get().engine?.setPlaybackRange(null);
     get().engine?.setLooping(false);
     set({ playbackRange: null, pendingLoopA: null, isLooping: false });
@@ -578,7 +580,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   stopTrainer: () => {
     clearTrainerTimer();
     set((s) => ({
-      trainer: { ...s.trainer, enabled: false, isResting: false },
+      trainer: { ...s.trainer, enabled: false, isResting: false, completedLevels:0,currentRep:0 },
     }));
   },
 

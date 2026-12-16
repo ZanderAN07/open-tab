@@ -33,8 +33,8 @@ import {
 import { cn } from '@/utils/cn';
 import { formatTimeMs } from '@/utils/musicMath';
 
-export function AudioSourceControl() {
-  const { t } = useTranslation();
+export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
+  const { t, isZh } = useTranslation();
   const [open, setOpen] = useState(false);
   const [toneFineTuneOpen, setToneFineTuneOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -63,6 +63,7 @@ export function AudioSourceControl() {
   const hasEmbeddedBackingTrack = useAudioStore((s) => s.hasEmbeddedBackingTrack);
   const boundBackingTrack = useAudioStore((s) => s.boundBackingTrack);
   const syncOffsetMs = useAudioStore((s) => s.syncOffsetMs);
+  const backingVolume = useAudioStore((s) => s.backingVolume);
   const mixBalance = useAudioStore((s) => s.mixBalance);
   const isLoadingBackingTrack = useAudioStore((s) => s.isLoadingBackingTrack);
   const backingTrackError = useAudioStore((s) => s.backingTrackError);
@@ -79,7 +80,6 @@ export function AudioSourceControl() {
   const loadOriginalAudioDemo = useAudioStore((s) => s.loadOriginalAudioDemo);
   const clearErrors = useAudioStore((s) => s.clearErrors);
 
-  const activeSf = soundFonts.find((s) => s.id === activeSoundFontId) ?? soundFonts[0];
   const hasOriginalAudio = Boolean(boundBackingTrack || hasEmbeddedBackingTrack);
 
   // Close popover on outside click or Escape
@@ -195,7 +195,7 @@ export function AudioSourceControl() {
         <div
           role="group"
           aria-label="Audio source mode"
-          data-testid="audio-source-switcher"
+          data-testid={inline ? 'panel-source' : 'audio-source-switcher'}
           className="flex items-center rounded-md bg-[var(--bg-app)] p-0.5"
         >
           {modeOptions.map((opt) => (
@@ -204,7 +204,7 @@ export function AudioSourceControl() {
               type="button"
               disabled={opt.disabled}
               onClick={() => setAudioSourceMode(opt.id)}
-              data-testid={`audio-mode-${opt.id}`}
+              data-testid={`${inline ? 'panel-' : ''}audio-mode-${opt.id}`}
               className={cn(
                 'rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40',
                 audioSourceMode === opt.id
@@ -221,6 +221,7 @@ export function AudioSourceControl() {
       {/* Compact Audio & Tone Studio Trigger */}
       <button
         type="button"
+        hidden={inline}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         data-testid="audio-studio-trigger"
@@ -247,12 +248,14 @@ export function AudioSourceControl() {
         >
           {isSwitchingSoundFont
             ? `Bank ${soundFontDownloadPercent}%`
-            : activeSf?.shortName ?? 'Audio'}
+            : isZh
+              ? '音频工作室'
+              : 'Audio Studio'}
         </span>
       </button>
 
       {/* Progressive-Disclosure Studio Audio Popover */}
-      {open && (
+      {(open || inline) && (
         <div
           role="dialog"
           aria-label="Audio Engine & Original Audio Sync"
@@ -263,12 +266,12 @@ export function AudioSourceControl() {
             <div className="flex items-center gap-1.5">
               <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span className="text-xs font-semibold text-[var(--text-primary)]">
-                Audio Engine &amp; Sync
+                {t('audio.title')}
               </span>
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => (inline ? useUiStore.getState().setMixerOpen(false) : setOpen(false))}
               aria-label="Close audio settings"
               className="rounded p-0.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
             >
@@ -276,6 +279,19 @@ export function AudioSourceControl() {
             </button>
           </div>
 
+          {boundBackingTrack && (
+            <label className="my-3 flex items-center justify-between">
+              {isZh ? '伴奏音量' : 'Backing volume'}
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value={backingVolume}
+                onChange={(e) => useAudioStore.getState().setBackingVolume(+e.target.value)}
+              />
+            </label>
+          )}
           {activeError && (
             <div
               data-testid="audio-control-error"
@@ -298,7 +314,7 @@ export function AudioSourceControl() {
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Synthesizer Soundbank
+                {t('audio.soundbank')}
               </span>
               <button
                 type="button"
@@ -306,7 +322,7 @@ export function AudioSourceControl() {
                 data-testid="popover-import-soundfont-btn"
                 className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
               >
-                <Upload className="h-3 w-3" /> Import .sf2/.sf3
+                <Upload className="h-3 w-3" /> {t('audio.importSf')}
               </button>
             </div>
 
@@ -353,13 +369,11 @@ export function AudioSourceControl() {
                               title="Cached locally in IndexedDB"
                               className="inline-flex items-center gap-0.5 rounded bg-[var(--bg-elevated)] px-1 py-0.5 font-mono text-[9px] text-[var(--text-secondary)]"
                             >
-                              <HardDrive className="h-2.5 w-2.5" /> Cached
+                              <HardDrive className="h-2.5 w-2.5" /> {t('audio.cached')}
                             </span>
                           )}
                         </div>
-                        <p className="truncate text-[10px] text-[var(--text-muted)]">
-                          {sf.description}
-                        </p>
+                        <p className="truncate text-[10px] text-[var(--text-muted)]">{sf.description}</p>
                       </div>
                     </button>
 
@@ -400,7 +414,7 @@ export function AudioSourceControl() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Guitar Vibrato
+                  {t('audio.vibrato')}
                 </span>
                 <span className="font-mono text-[10px] text-[var(--text-muted)]">
                   {getVibratoPreset(vibratoPreset).label}
@@ -438,7 +452,7 @@ export function AudioSourceControl() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Amp &amp; Cabinet Tone
+                  {t('audio.toneChain')}
                 </span>
                 <button
                   type="button"
@@ -544,7 +558,8 @@ export function AudioSourceControl() {
 
                   <label className="flex items-center justify-between pt-0.5 cursor-pointer">
                     <span className="text-[var(--text-secondary)]">
-                      Speaker Cabinet IR ({toneConfig.cabProfile === 'none' ? 'Off' : toneConfig.cabProfile})
+                      Speaker Cabinet IR (
+                      {toneConfig.cabProfile === 'none' ? 'Off' : toneConfig.cabProfile})
                     </span>
                     <input
                       type="checkbox"
@@ -570,7 +585,7 @@ export function AudioSourceControl() {
           <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-3">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Original Audio Sync
+                {t('audio.backingTrack')}
               </span>
               {hasEmbeddedBackingTrack && !boundBackingTrack && (
                 <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--accent)]">
@@ -593,7 +608,8 @@ export function AudioSourceControl() {
                       {boundBackingTrack.durationMs > 0
                         ? formatTimeMs(boundBackingTrack.durationMs)
                         : 'Audio ready'}{' '}
-                      · {formatBytesCompact(boundBackingTrack.fileSize)} · Pitch-preserved
+                      · {formatBytesCompact(boundBackingTrack.fileSize)} ·{' '}
+                      {isZh ? '保持音高' : 'Pitch-preserved'}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -603,7 +619,7 @@ export function AudioSourceControl() {
                       title="Replace audio file"
                       className="rounded px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
-                      Replace
+                      {isZh ? '更换' : 'Replace'}
                     </button>
                     <button
                       type="button"
@@ -659,7 +675,7 @@ export function AudioSourceControl() {
                 {/* Precision Sync Offset Calibration */}
                 <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2">
                   <div className="flex items-center justify-between text-[10.5px]">
-                    <span className="text-[var(--text-secondary)]">Sync Offset (Measure 1)</span>
+                    <span className="text-[var(--text-secondary)]">{t('audio.syncOffset')}</span>
                     <span
                       className="font-mono font-medium text-[var(--text-primary)] tabular-nums"
                       data-testid="sync-offset-readout"
@@ -680,9 +696,7 @@ export function AudioSourceControl() {
                       <button
                         key={delta}
                         type="button"
-                        onClick={() =>
-                          delta === 0 ? setSyncOffsetMs(0) : nudgeSyncOffsetMs(delta)
-                        }
+                        onClick={() => (delta === 0 ? setSyncOffsetMs(0) : nudgeSyncOffsetMs(delta))}
                         data-testid={delta === 0 ? 'sync-offset-reset' : `sync-offset-nudge-${delta}`}
                         className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-0.5 font-mono text-[10px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
                       >
@@ -709,7 +723,7 @@ export function AudioSourceControl() {
                     data-testid="attach-local-audio-btn"
                   >
                     <Upload className="h-3.5 w-3.5" />
-                    Attach Audio File
+                    {isZh ? '绑定音频' : 'Attach Audio File'}
                   </Button>
                   <Button
                     variant="ghost"
@@ -720,7 +734,7 @@ export function AudioSourceControl() {
                     title="Open CC0 demo score with a pre-synced studio backing track"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    Try Demo
+                    {t('audio.tryDemo')}
                   </Button>
                 </div>
               </div>

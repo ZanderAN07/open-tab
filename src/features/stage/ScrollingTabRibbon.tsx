@@ -11,8 +11,12 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
   const signs = [],
     names = [];
   if (n.bendSemitones) {
-    const amount = bendLabel(n.bendSemitones);
-    signs.push('↗' + amount);
+    const amount = bendLabel(n.bendSemitones / 2);
+    const release = (n.bend.at(-1)?.value ?? 0) < n.bendSemitones * 2;
+    const pre = (n.bend[0]?.value ?? 0) > 0;
+    signs.push((pre ? '↑' : '↗') + amount + (release ? '↘' : ''));
+    if (pre) names.push(t('stage.preBend'));
+    if (release) names.push(t('stage.release'));
     names.push(t('stage.bend') + ' ' + (amount === 'full' ? t('stage.full') : amount));
   }
   if (n.vibrato) {
@@ -31,11 +35,31 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
     signs.push('P.M.');
     names.push(t('stage.mute'));
   }
+  if (n.tapped) {
+    signs.push('T');
+    names.push(t('stage.tap'));
+  }
+  if (n.ring) {
+    signs.push('l.r.');
+    names.push(t('stage.ring'));
+  }
+  if (n.tremoloTicks) {
+    signs.push('///');
+    names.push(t('stage.tremolo'));
+  }
+  if (n.whammy.length) {
+    signs.push('⌁');
+    names.push(t('stage.whammy'));
+  }
   if (n.harmonic) {
-    signs.push('◇');
+    signs.push(['', 'N.H.', 'A.H.', 'P.H.'][n.harmonicKind] || '◇');
     names.push(t('stage.harmonic'));
   }
-  return { sign: signs.join(' '), name: names.join(' · '), text: String(n.fret) };
+  return {
+    sign: signs.join(' '),
+    name: names.join(' · '),
+    text: n.dead ? '×' : n.tied ? '(' + n.fret + ')' : String(n.fret),
+  };
 }
 const identity = (n: number) => n;
 export function ScrollingTabRibbon(
@@ -44,6 +68,8 @@ export function ScrollingTabRibbon(
   timeline: TrackNoteTimeline,
   track: TrackInfo,
   t: ReturnType<typeof useTranslation>['t'],
+  labelsOn = true,
+  annotations = true,
 ) {
   const { ctx: c, width: w, height: h } = surface(canvas);
   const count = track.tuningMidi.length;
@@ -54,10 +80,10 @@ export function ScrollingTabRibbon(
   const head = w * 0.28,
     step = Math.min(39, h / (count + 1)),
     top = (h - step * (count - 1)) / 2;
-  const font = Math.min(21, step * 0.68),
+  const font = Math.max(9, Math.min(21, step * 0.73)),
     scale = Math.max(126, Math.min(186, w * 0.175)) / 960;
   // Reserve enough room for adjacent two-digit frets, including grace notes.
-  const widths = new Float32Array(notes.length).fill(step * .98);
+  const widths = new Float32Array(notes.length).fill(step * 0.98);
   const lastByString = new Map<number, number>();
   notes.forEach((note, i) => {
     const prev = lastByString.get(note.stringNumber);
@@ -81,11 +107,11 @@ export function ScrollingTabRibbon(
     c.clearRect(0, 0, w, h);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = '500 ' + Math.min(14, step * 0.5) + 'px system-ui';
+    c.font = '500 ' + Math.max(8, Math.min(14, step * 0.58)) + 'px system-ui';
     for (let i = 0; i < count; i++) {
       const y = top + i * step;
       c.fillStyle = '#98968b';
-      c.fillText(labels[i]!, w * 0.046, y);
+      if (labelsOn) c.fillText(labels[i]!, w * 0.046, y);
       c.fillStyle = '#edebe42b';
       c.fillRect(w * 0.08, y, w * 0.88, 1);
     }
@@ -116,7 +142,7 @@ export function ScrollingTabRibbon(
       if (n.startTick > right) break;
       const active = n.startTick <= tick && tick < n.endTick,
         played = tick >= n.endTick;
-      if (active && mark.name && !name) name = mark.name;
+      if (annotations && active && mark.name && !name) name = mark.name;
       const x = head + (n.startTick - tick) * scale,
         y = top + (count - n.stringNumber) * step;
       if (x < w * 0.08 || x > w * 0.96) continue;
@@ -138,7 +164,7 @@ export function ScrollingTabRibbon(
       c.font = '600 ' + size + 'px system-ui';
       c.fillText(mark.text, x, y, widths[i]!);
       c.shadowBlur = 0;
-      if (mark.sign) {
+      if (annotations && mark.sign) {
         c.font = '500 ' + Math.min(12, step * 0.42) + 'px system-ui';
         c.fillStyle = played ? '#66645d' : active ? '#9ee2bc' : '#c0beb4';
         c.fillText(mark.sign, x, y - step * 0.65, Math.min(44, widths[i]! + 2));
@@ -151,5 +177,5 @@ export function ScrollingTabRibbon(
       previous = name;
     }
   }
-  return { draw, scale, head };
+  return { draw, scale, head, lookAhead: (w * 0.64) / scale };
 }

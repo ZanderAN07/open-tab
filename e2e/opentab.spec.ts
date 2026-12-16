@@ -21,6 +21,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     // 1. Renders first Guitar Greats Essentials GP tab without login
     await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
+    await page.getByTestId('stave-mode-scoreTab').click();
     await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
 
     // 2. Toggle synchronized Virtual Fretboard & left-handed mode
@@ -54,6 +55,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(playBtn).toHaveAttribute('aria-label', 'Play');
 
     // 5. Speed & BPM controls (All Along the Watchtower original tempo = 112 BPM)
+    await page.getByTestId('speed-readout').click();
     await page.getByTestId('speed-preset-50').click();
     await expect(page.getByTestId('speed-readout')).toHaveText('50%');
     await expect(page.getByTestId('bpm-input')).toHaveValue('56');
@@ -72,6 +74,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.getByTestId('clear-loop-button').click();
 
     // 7. Track switching, Solo, Mute, Metronome, Count-in
+    await page.getByTestId('toggle-mixer-button').click();
     await page.getByTestId('select-track-2').click();
     await expect(page.getByTestId('topbar-track-select')).toHaveValue('2');
     await page.getByTestId('mute-track-0').click();
@@ -150,6 +153,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     // 6. Local import: reject corrupted file, accept genuine .gp3 file, persist favorite
     await page.getByTestId('nav-player').click();
+    await page.getByTestId('toggle-sidebar-button').click();
     const fileInput = page.getByTestId('file-upload-input');
     await fileInput.setInputFiles({
       name: 'corrupted-tab.gp',
@@ -182,7 +186,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await expect(page.getByTestId('mobile-bottom-nav')).toBeVisible();
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
+    await expect(page.locator('.stage-neck')).toBeVisible();
     await page.getByTestId('mobile-nav-tools').click();
     await expect(page.getByTestId('tools-page')).toBeVisible();
   });
@@ -215,7 +219,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     await page.getByTestId('song-detail-play-button').click();
     await expect(page.getByTestId('current-song-title')).toContainText('Stairway');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -262,6 +266,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('play-pause-button')).toBeEnabled({ timeout: 20_000 });
 
     // 1. Open Audio Studio popover -> reject corrupted audio file cleanly
+    await page.getByTestId('toggle-mixer-button').click();
     await page.getByTestId('audio-studio-trigger').click();
     await expect(page.getByTestId('audio-studio-popover')).toBeVisible();
 
@@ -384,7 +389,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('book-study-strip')).toBeVisible();
     await expect(page.getByTestId('book-strip-counter')).toHaveText('1 / 32');
     await expect(page.getByTestId('current-song-title')).toContainText('E-Shape Major');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -419,7 +424,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('book-strip-counter')).toHaveText('2 / 32');
     await expect(page.getByTestId('lesson-guide-title')).toContainText('A-Shape');
     await expect(page.getByTestId('book-outline-sidebar')).toContainText('1 / 32 Mastered');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -446,7 +451,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.getByTestId('mobile-nav-books').click();
     await page.getByTestId('book-continue-study-btn').click();
     await expect(page.getByTestId('mobile-book-switcher')).toBeVisible();
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -471,14 +476,14 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
+    await expect(page.locator('.stage-neck')).toBeVisible();
 
     // Open Book Study Mode in English
     await page.getByTestId('nav-books').click();
     await page.getByTestId('open-book-heavy-metal-rhythm-2').click();
     await page.getByTestId('book-exercise-row-ch07-01-e-shape-major-minor-barre').click();
     await expect(page.getByTestId('lesson-guide-title')).toContainText('E-Shape Major');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -489,7 +494,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('lesson-guide-title')).toContainText('E 指型大小调大横按转换');
     await expect(page.getByTestId('lesson-section-concept')).toContainText('学习目标与核心乐理');
     await expect(page.getByTestId('lesson-section-mechanics')).toContainText('左手按弦与换把');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible();
+    await expect(page.locator('.stage-neck')).toBeVisible();
 
     // Verify Settings language select reflects zh-CN and persists after reload
     await page.getByTestId('nav-settings').click();
@@ -530,7 +535,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.getByTestId('book-exercise-row-ch01-01-sixth-string-power-chords').click();
     await expect(page.getByTestId('book-strip-counter')).toHaveText('1 / 31');
     await expect(page.getByTestId('lesson-guide-title')).toContainText('6th-String Power Chords');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -551,7 +556,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.getByTestId('book-exercise-row-ch06-05-ch06-capstone-solo-study').click();
     await expect(page.getByTestId('book-strip-counter')).toHaveText('33 / 33');
     await expect(page.getByTestId('lesson-guide-title')).toContainText('闪电之冠');
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 15_000,
     });
 
@@ -566,11 +571,11 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
 
     // Switch rendered track from Lead Guitar to Rhythm Guitar and back cleanly
     await page.getByTestId('select-track-1').click();
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 10_000,
     });
     await page.getByTestId('select-track-0').click();
-    await expect(page.locator('[data-testid="alphatab-surface"] svg').first()).toBeVisible({
+    await expect(page.locator('.stage-neck')).toBeVisible({
       timeout: 10_000,
     });
 

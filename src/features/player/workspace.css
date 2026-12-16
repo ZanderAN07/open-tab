@@ -1,0 +1,665 @@
+[data-player] {
+  height: 100dvh;
+  font-variant-numeric: tabular-nums;
+  accent-color: #9ee2bc;
+}
+.dark [data-player] {
+  --bg-app: #161613;
+  --bg-surface: #1c1b17;
+  --bg-elevated: #292923;
+  --border-subtle: #32322c;
+  --border-strong: #414139;
+  --text-primary: #edebe4;
+  --text-secondary: #b7b6aa;
+  --text-muted: #99988e;
+  --accent: #9ee2bc;
+  --accent-soft: #9ee2bc19;
+}
+[data-player] button {
+  cursor: pointer;
+}
+[data-player] button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+[data-player] [hidden] {
+  display: none !important;
+}
+[data-player]:has(.ot-stage)
+  [data-testid='top-bar']
+  :is([data-testid='workspace-preset-select'] + div, [data-testid='fullscreen-toggle-button']) {
+  display: none;
+}
+.viewbar {
+  height: 46px;
+  position: relative;
+  z-index: 3;
+  background: var(--bg-app);
+  padding: 0 20px;
+}
+.viewbar > div:first-child {
+  gap: 0;
+}
+.viewbar [role='group'] {
+  background: none;
+  gap: 2px;
+}
+.viewbar :is([aria-pressed], [data-testid='audio-studio-trigger'], .cinema, .focus-practice) {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  border-radius: 6px;
+  background: transparent;
+}
+.viewbar button:hover,
+.practice-options button:hover,
+.tempo-options button:hover {
+  background: var(--bg-elevated);
+}
+.viewbar [aria-pressed='true'],
+.practice-options [aria-pressed='true'],
+.tempo-options [aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.viewbar .cinema {
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.viewbar [data-testid='audio-studio-popover'] {
+  top: 40px;
+  max-height: calc(100dvh - 116px);
+}
+.practice-sheet {
+  flex: none;
+  min-height: 0;
+}
+.panel-tabs button {
+  min-width: 0;
+  font-size: 11px;
+  min-height: 42px;
+}
+.panel-tabs button:not(:last-child) svg {
+  display: none;
+}
+.visuals,
+.practice-options {
+  font-size: 12px;
+  padding: 14px;
+  overflow: auto;
+}
+.visuals label,
+.practice-options label,
+.practice-options,
+.tempo-options,
+.bar-editor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.visuals label {
+  height: 44px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.visuals input[type='range'] {
+  width: 38%;
+  margin-left: auto;
+}
+.visuals select {
+  padding: 7px 22px 7px 7px;
+  background: var(--bg-app);
+}
+.visuals output {
+  min-width: 35px;
+  text-align: right;
+}
+.practice-options,
+.tempo-options {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.practice-options button,
+.tempo-options button {
+  padding: 6px;
+  border-radius: 5px;
+}
+.tempo-options input {
+  width: 100%;
+}
+.tempo-options button {
+  width: 17%;
+}
+.audio-panel > div {
+  display: block;
+  padding: 8px;
+}
+.audio-panel [role='dialog'] {
+  position: static;
+  padding: 8px;
+  border: 0;
+  max-height: none;
+  width: auto;
+  box-shadow: none;
+}
+.dock,
+#speed-menu {
+  background: #121210;
+  color: #edebe4;
+  color-scheme: dark;
+  font-size: 12px;
+  font-weight: 500;
+  accent-color: #9ee2bc;
+}
+.dock {
+  flex: none;
+  padding: 0 22px 12px;
+  border-top: 1px solid #33332d;
+  position: relative;
+}
+.dock button,
+.dock label,
+.dock-controls,
+.dock-controls > div,
+.time-axis,
+.training,
+.sections {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.dock-controls {
+  justify-content: space-between;
+  gap: 0;
+}
+.dock-controls > div {
+  gap: 1px;
+}
+.dock button {
+  height: 34px;
+  min-width: 30px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: #cecdc4;
+  white-space: nowrap;
+  position: relative;
+}
+.dock button:hover {
+  background: #ffffff12;
+  color: white;
+}
+.dock [aria-pressed='true'],
+.dock .sections [aria-current='true'] {
+  color: #9ee2bc;
+  background: #9ee2bc14;
+}
+.dock [data-testid='play-pause-button'] {
+  background: #9ee2bc;
+  color: #121210;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  margin: 0 5px;
+}
+.dock [data-testid='play-pause-button']:hover {
+  background: #beffda;
+}
+.dock [data-testid='play-pause-button'] svg,
+.dock [data-testid='stop-button'] svg {
+  fill: currentColor;
+}
+.dock .bar-number,
+.dock .original,
+.bar-editor,
+.dock label {
+  color: #aaa99e;
+  font-size: 11px;
+}
+.dock label input,
+.bar-editor input {
+  color: inherit;
+  text-align: center;
+  width: 36px;
+  font-size: 13px;
+  appearance: textfield;
+}
+.dock label input {
+  color: #edebe4;
+  text-align: right;
+}
+.bar-editor input {
+  background: #24241e;
+  border-radius: 4px;
+  padding: 5px 0;
+}
+.bar-editor {
+  gap: 4px;
+  margin-left: 6px;
+}
+.dock input::-webkit-inner-spin-button,
+.bar-editor input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.dock .dock-tools input {
+  width: 72px;
+  height: 4px;
+}
+.dock-tools label {
+  margin-right: 10px;
+}
+.dock .dock-tools button:not([data-testid]) {
+  display: none;
+}
+.dock [data-testid='practice-trigger'] {
+  border: 1px solid #393933;
+  padding: 0 12px;
+}
+#speed-menu {
+  position: fixed;
+  inset: auto auto 76px 20%;
+  width: 260px;
+  padding: 14px;
+  border: 1px solid #414139;
+  border-radius: 8px;
+}
+.time-axis {
+  gap: 18px;
+  height: 45px;
+  font-size: 12px;
+}
+.time-axis time:last-of-type {
+  color: #bdbcb2;
+}
+.seek-strip {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  touch-action: none;
+  cursor: ew-resize;
+  display: flex;
+  align-items: center;
+}
+.seek-strip canvas {
+  height: 30px;
+  width: 100%;
+  position: absolute;
+}
+.rail {
+  width: 100%;
+  background: #44443d;
+  height: 5px;
+  border-radius: 3px;
+}
+.rail > div {
+  background: #b8cebf;
+  height: 100%;
+  border-radius: 3px;
+  position: relative;
+}
+.rail > div:after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  width: 13px;
+  height: 13px;
+  background: #edebe4;
+  box-shadow: 0 1px 5px #0008;
+  border-radius: 50%;
+  z-index: 1;
+}
+.seek-strip i {
+  height: 11px;
+  position: absolute;
+  border-left: 1px solid #ffffff2b;
+}
+.seek-strip output {
+  display: none;
+  position: absolute;
+  bottom: 90%;
+  transform: translateX(-50%);
+  padding: 5px 8px;
+  background: #33332c;
+  color: white;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.seek-strip:is(:hover, :active) output {
+  display: block;
+}
+.loop-band {
+  height: 22px;
+  position: absolute;
+  background: #9ee2bc36;
+  pointer-events: none;
+}
+.loop-band b {
+  position: absolute;
+  pointer-events: auto;
+  background: #9ee2bc;
+  color: #121210;
+  font-size: 10px;
+  padding: 4px;
+  border-radius: 3px;
+  z-index: 2;
+  cursor: ew-resize;
+}
+.loop-band b:first-child {
+  right: 100%;
+}
+.loop-band b:last-child {
+  left: 100%;
+}
+.dock .saved-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  top: -8px;
+  color: #e4c990;
+  font-size: 10px;
+  height: 24px;
+}
+.sections {
+  overflow: auto;
+  justify-content: flex-start;
+  margin: -4px 48px 6px;
+}
+.sections button {
+  height: 24px;
+  min-width: max-content;
+  font-size: 11px;
+}
+.training {
+  gap: 16px;
+  color: #9ee2bc;
+  font-size: 12px;
+  background: #1c251f;
+}
+.training strong {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+}
+.click-controls i {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border-radius: 50%;
+  background: #9ee2bc;
+  width: 5px;
+  height: 5px;
+  animation: pulseBeat 0.28s both;
+}
+@keyframes pulseBeat {
+  to {
+    opacity: 0.15;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .practice-sheet {
+    animation: enter 0.18s ease-out;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0.2;
+      transform: translateX(18px);
+    }
+  }
+}
+@media (max-width: 1279px) {
+  .dock .bar-editor,
+  .dock-tools label {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .practice-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 41;
+    height: min(76dvh, 680px);
+  }
+  .practice-sheet aside {
+    width: 100% !important;
+    border-radius: 18px 18px 0 0;
+    padding: 4px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .practice-sheet :is(button, input:not([type='checkbox'])) {
+    min-height: 44px;
+  }
+  .dock {
+    padding: 0 10px 6px;
+  }
+  .dock
+    :is(.original, .loop-controls span, .click-controls span, [data-testid='count-in-toggle-button']) {
+    display: none;
+  }
+  .dock .bar-number {
+    position: absolute;
+    right: 12px;
+    top: 6px;
+  }
+  .time-axis {
+    padding-right: 84px;
+  }
+  .dock button {
+    padding: 0 5px;
+  }
+  .viewbar {
+    padding: 0 7px;
+  }
+  .viewbar .focus-practice,
+  .viewbar [data-testid='audio-studio-trigger'] span {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  [data-player] [data-testid='top-bar'] {
+    padding: 0 5px;
+    gap: 0;
+  }
+  [data-player] [data-testid='top-bar'] button {
+    min-width: 44px;
+    height: 44px;
+  }
+  [data-player] [data-testid='top-bar'] button[title*='hortcut'],
+  [data-player] [data-testid='fullscreen-toggle-button'] {
+    display: none;
+  }
+  .viewbar {
+    height: 46px;
+    gap: 0;
+  }
+  .viewbar :is([aria-pressed], [data-testid='audio-studio-trigger'], .cinema) {
+    min-width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  .viewbar :is(.cinema span, [data-testid='audio-source-switcher'], [data-testid='view-stage'] svg) {
+    display: none;
+  }
+  .viewbar [data-testid='audio-studio-popover'] {
+    position: fixed;
+    inset: auto 0 0;
+    max-height: 76dvh;
+  }
+  .dock-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .dock .play-controls,
+  .dock .dock-tools {
+    width: 100%;
+    justify-content: space-evenly;
+  }
+  .dock .dock-tools button:not([data-testid]) {
+    display: flex;
+  }
+  .dock button {
+    min-width: 44px;
+    height: 44px;
+  }
+  .dock .dock-tools button {
+    font-size: 11px;
+    border: none;
+    padding: 0 5px;
+  }
+  .dock .bar-number {
+    top: 1px;
+  }
+  .dock .speed label,
+  .dock .loop-controls span {
+    display: none;
+  }
+  .dock .speed {
+    margin-right: auto;
+  }
+  .dock .click-controls {
+    margin-left: auto;
+  }
+  .time-axis {
+    gap: 11px;
+    font-size: 11px;
+    padding-right: 73px;
+  }
+  .dock .zoom-loop {
+    padding: 0;
+    min-width: 32px;
+  }
+  .dock .sections {
+    margin: 0;
+  }
+  .dock .sections button {
+    height: 44px;
+  }
+  .training {
+    gap: 5px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .training :is(strong, progress) {
+    display: none;
+  }
+  #speed-menu {
+    bottom: 110px;
+    left: 12px;
+  }
+  [data-testid='mobile-bottom-nav'] {
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  [data-testid='mobile-bottom-nav'] button {
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  [data-player] [data-testid='top-bar'] {
+    height: 38px;
+  }
+  .viewbar {
+    height: 38px;
+  }
+  .time-axis {
+    height: 35px;
+  }
+  .dock .bar-number {
+    top: 0;
+  }
+  .dock .sections {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    max-width: 40%;
+    background: #161613;
+  }
+  .dock {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 767px) {
+  .dock .loop-controls:has([data-testid='clear-loop-button']) {
+    gap: 0;
+  }
+  .dock .speed:has(+ .loop-controls [data-testid='clear-loop-button']) {
+    gap: 0;
+  }
+  [data-player] [data-testid='top-bar'] [data-testid='theme-toggle-button'] {
+    display: none;
+  }
+  [data-player] [data-testid='top-bar'] [data-testid='current-song-title'] {
+    font-size: 12px;
+  }
+  [data-player] [data-testid='top-bar'] [data-testid='toggle-mixer-button'] {
+    display: none;
+  }
+  .viewbar [role='group'] {
+    padding: 0;
+  }
+  .practice-sheet {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .loop-band b:after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+}
+@media (max-width: 767px) {
+  .viewbar [data-testid='toggle-fretboard-button'] span {
+    display: none;
+  }
+  .viewbar [data-testid='toggle-fretboard-button'] {
+    padding: 0;
+  }
+  .dock .speed:has(+ .loop-controls [data-testid='clear-loop-button']) button {
+    padding: 0;
+  }
+}
+@media (max-width: 380px) {
+  .dock .speed:has(+ .loop-controls [data-testid='clear-loop-button']) [data-testid='speed-increase'] {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  [data-player] [data-testid='mobile-book-switcher'] {
+    height: 44px;
+  }
+  [data-player] [data-testid='book-study-strip'] button {
+    min-width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .click-controls i {
+    animation: none;
+  }
+}
+[data-player] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  [data-player] [data-testid='top-bar'] {
+    display: none;
+  }
+  .viewbar {
+    height: 44px;
+  }
+  .viewbar :is([aria-pressed], .cinema, [data-testid='audio-studio-trigger']) {
+    min-height: 44px;
+  }
+  .dock button {
+    height: 44px;
+    min-width: 44px;
+  }
+  .dock .original,
+  .dock .speed label {
+    display: none;
+  }
+}

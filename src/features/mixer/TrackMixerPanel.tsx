@@ -1,3 +1,7 @@
+import { Eye as Visual, AudioWaveform, X } from 'lucide-react';
+import { Visuals } from '@/features/stage/Visuals';
+import { AudioSourceControl } from '@/features/player/AudioSourceControl';
+import { LoopEditor, Tempo } from '@/features/player/TransportBar';
 import {
   BookOpen,
   BookmarkPlus,
@@ -35,13 +39,15 @@ import { formatTimeMs, rangeToMeasureNumbers, speedToBpm } from '@/utils/musicMa
 
 function TrackInstrumentIcon({ program, isPercussion }: { program: number; isPercussion: boolean }) {
   if (isPercussion) return <Drum className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
-  if (program >= 0 && program <= 7) return <Piano className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
-  if (program >= 24 && program <= 39) return <Guitar className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
+  if (program >= 0 && program <= 7)
+    return <Piano className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
+  if (program >= 24 && program <= 39)
+    return <Guitar className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
   return <Music className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />;
 }
 
 export function TrackMixerPanel() {
-  const { t, masteryLabel } = useTranslation();
+  const { t, isZh, masteryLabel } = useTranslation();
   const score = usePlayerStore((s) => s.score);
   const renderedTrackIndices = usePlayerStore((s) => s.renderedTrackIndices);
   const masterVolume = usePlayerStore((s) => s.masterVolume);
@@ -108,7 +114,7 @@ export function TrackMixerPanel() {
     recordSessionBpm(bpm);
   }, [activeSession, score, playbackSpeed, recordSessionBpm]);
 
-  const songLoops = activeTab ? savedLoops.filter((l) => l.tabId === activeTab.id) : [];
+  const songLoops = activeTabId ? savedLoops.filter((l) => l.tabId === activeTabId) : [];
 
   const handleStartResize = (startX: number) => {
     const startWidth = inspectorWidth;
@@ -134,12 +140,12 @@ export function TrackMixerPanel() {
   })();
 
   const handleSaveCurrentLoop = () => {
-    if (!activeTab || !score || !playbackRange) return;
+    if (!activeTabId || !score || !playbackRange) return;
     const bars = rangeToMeasureNumbers(score.measures, playbackRange);
     if (!bars) return;
     const label = newLoopName.trim() || `Bars ${bars.startBar}–${bars.endBar}`;
     saveLoopSection({
-      tabId: activeTab.id,
+      tabId: activeTabId,
       name: label,
       startBar: bars.startBar,
       endBar: bars.endBar,
@@ -161,15 +167,20 @@ export function TrackMixerPanel() {
   const TABS: ReadonlyArray<{ id: InspectorTab; label: string; icon: typeof Sliders }> = isBookMode
     ? [
         { id: 'lesson', label: t('inspector.lesson'), icon: BookOpen },
-        { id: 'mixer', label: t('inspector.mixer'), icon: Sliders },
+        { id: 'mixer', label: isZh ? '音轨' : 'Tracks', icon: Sliders },
         { id: 'practice', label: t('inspector.practice'), icon: Gauge },
       ]
     : [
-        { id: 'mixer', label: t('inspector.mixer'), icon: Sliders },
+        { id: 'mixer', label: isZh ? '音轨' : 'Tracks', icon: Sliders },
         { id: 'practice', label: t('inspector.practice'), icon: Gauge },
         { id: 'info', label: t('inspector.info'), icon: Info },
       ];
 
+  const allTabs: typeof TABS = [
+    ...TABS,
+    { id: 'audio', label: isZh ? '音频' : 'Audio', icon: AudioWaveform },
+    { id: 'visuals', label: isZh ? '视觉' : 'Visuals', icon: Visual },
+  ];
   const effectiveTab: InspectorTab =
     isBookMode && inspectorTab === 'info'
       ? 'lesson'
@@ -179,7 +190,9 @@ export function TrackMixerPanel() {
 
   return (
     <aside
-      aria-label={isBookMode ? 'Book lesson guide and studio inspector' : 'Track mixer and practice inspector'}
+      aria-label={
+        isBookMode ? 'Book lesson guide and studio inspector' : 'Track mixer and practice inspector'
+      }
       data-testid="track-mixer-panel"
       style={{ width: `${inspectorWidth}px` }}
       className="relative flex h-full shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)]"
@@ -197,8 +210,8 @@ export function TrackMixerPanel() {
       />
 
       {/* Quiet Underline/Segmented Inspector Tabs */}
-      <div className="flex h-9 shrink-0 items-center border-b border-[var(--border-subtle)] px-2">
-        {TABS.map(({ id, label, icon: Icon }) => {
+      <div className="panel-tabs flex h-11 shrink-0 items-center border-b border-[var(--border-subtle)] px-2">
+        {allTabs.map(({ id, label, icon: Icon }) => {
           const active = effectiveTab === id;
           return (
             <button
@@ -221,8 +234,17 @@ export function TrackMixerPanel() {
             </button>
           );
         })}
+        <button aria-label={t('common.close')} onClick={() => useUiStore.getState().setMixerOpen(false)}>
+          <X size={15} />
+        </button>
       </div>
 
+      {effectiveTab === 'visuals' && <Visuals />}
+      {effectiveTab === 'audio' && (
+        <div className="audio-panel overflow-y-auto">
+          <AudioSourceControl inline />
+        </div>
+      )}
       {/* TAB 0 (BOOK STUDY MODE): DEDICATED LESSON GUIDE READER */}
       {isBookMode && effectiveTab === 'lesson' && <LessonGuidePanel />}
 
@@ -310,7 +332,9 @@ export function TrackMixerPanel() {
                     data-testid={`mixer-track-${track.index}`}
                     className={cn(
                       'relative px-3.5 py-3 transition-colors',
-                      isRendered ? 'bg-[var(--bg-elevated)]/45' : 'bg-transparent hover:bg-[var(--bg-elevated)]/25',
+                      isRendered
+                        ? 'bg-[var(--bg-elevated)]/45'
+                        : 'bg-transparent hover:bg-[var(--bg-elevated)]/25',
                     )}
                   >
                     {isRendered && (
@@ -349,9 +373,7 @@ export function TrackMixerPanel() {
                           onClick={() => toggleTrackRendered(track.index)}
                           disabled={isRendered && renderedTrackIndices.length === 1}
                           aria-label={
-                            isRendered
-                              ? `Hide ${track.name} notation`
-                              : `Show ${track.name} notation`
+                            isRendered ? `Hide ${track.name} notation` : `Show ${track.name} notation`
                           }
                           className={cn(
                             'flex h-6 w-6 items-center justify-center rounded transition-colors cursor-pointer disabled:opacity-35',
@@ -454,6 +476,7 @@ export function TrackMixerPanel() {
       {/* TAB 2: PRACTICE TOOLS (FLAT HAIRLINE SECTIONS) */}
       {effectiveTab === 'practice' && (
         <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto">
+          <PracticeSettings />
           {/* Practice Session Recorder */}
           <div className="p-3.5">
             <div className="flex items-center justify-between">
@@ -480,7 +503,7 @@ export function TrackMixerPanel() {
                   onClick={() => {
                     const bpm = score ? speedToBpm(score.tempo, playbackSpeed) : 120;
                     startSession({
-                      tabId: activeTab?.id ?? null,
+                      tabId: activeTabId,
                       tabTitle: score?.title ?? activeTab?.title ?? 'Free Practice',
                       artist: score?.artist ?? activeTab?.artist ?? 'OpenTab',
                       bpm,
@@ -540,7 +563,7 @@ export function TrackMixerPanel() {
           <div data-testid="progressive-speed-trainer" className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Progressive BPM Ramp
+                {t('mixer.progressiveRamp')}
               </span>
               {trainer.enabled && (
                 <span className="font-mono text-[10.5px] font-semibold text-[var(--accent)] tabular-nums">
@@ -551,7 +574,7 @@ export function TrackMixerPanel() {
 
             <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--text-muted)]">Start BPM</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{t('mixer.startBpm')}</span>
                 <input
                   type="number"
                   value={trainer.startBpm}
@@ -561,7 +584,7 @@ export function TrackMixerPanel() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--text-muted)]">Target BPM</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{t('mixer.targetBpm')}</span>
                 <input
                   type="number"
                   value={trainer.targetBpm}
@@ -571,7 +594,7 @@ export function TrackMixerPanel() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--text-muted)]">Step (+BPM)</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{t('mixer.stepBpm')}</span>
                 <input
                   type="number"
                   value={trainer.stepBpm}
@@ -581,7 +604,7 @@ export function TrackMixerPanel() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[10px] text-[var(--text-muted)]">Reps / Level</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{t('mixer.repsPerLevel')}</span>
                 <input
                   type="number"
                   value={trainer.repsPerLevel}
@@ -590,13 +613,25 @@ export function TrackMixerPanel() {
                   className="h-7 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 font-mono text-xs text-[var(--text-primary)]"
                 />
               </label>
+              <label>
+                {isZh ? '休息秒数' : 'Rest (seconds)'}
+                <input
+                  className="block w-full p-2 bg-[var(--bg-app)]"
+                  type="number"
+                  min={0}
+                  max={15}
+                  value={trainer.restSeconds}
+                  disabled={trainer.enabled}
+                  onChange={(e) => configureTrainer({ restSeconds: Number(e.target.value) })}
+                />
+              </label>
             </div>
 
             {trainer.enabled && (
               <div className="mt-2.5 space-y-1">
                 <div className="flex justify-between font-mono text-[10px] text-[var(--text-muted)]">
                   <span>
-                    Rep {trainer.currentRep + 1} / {trainer.repsPerLevel}
+                    {isZh ? '循环' : 'Rep'} {trainer.currentRep + 1} / {trainer.repsPerLevel}
                   </span>
                   <span>{trainerProgressPct}%</span>
                 </div>
@@ -619,11 +654,11 @@ export function TrackMixerPanel() {
             >
               {trainer.enabled ? (
                 <>
-                  <Square className="h-3 w-3 fill-current" /> Stop Ramp
+                  <Square className="h-3 w-3 fill-current" /> {t('mixer.stopRamp')}
                 </>
               ) : (
                 <>
-                  <Gauge className="h-3.5 w-3.5" /> Start Progressive Ramp
+                  <Gauge className="h-3.5 w-3.5" /> {t('mixer.startRamp')}
                 </>
               )}
             </Button>
@@ -632,7 +667,7 @@ export function TrackMixerPanel() {
           {/* Saved Loops & Section Mastery */}
           <div className="p-3.5">
             <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Saved Sections
+              {t('mixer.savedSections')}
             </span>
 
             {playbackRange ? (
@@ -641,7 +676,7 @@ export function TrackMixerPanel() {
                   type="text"
                   value={newLoopName}
                   onChange={(e) => setNewLoopName(e.target.value)}
-                  placeholder="Section name…"
+                  placeholder={t('mixer.sectionNamePlaceholder')}
                   className="h-7 min-w-0 flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 text-xs text-[var(--text-primary)]"
                 />
                 <Button variant="default" size="sm" onClick={handleSaveCurrentLoop} title="Save loop">
@@ -650,7 +685,7 @@ export function TrackMixerPanel() {
               </div>
             ) : (
               <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                Select a loop range in the bottom dock or drag across measures to bookmark a section.
+                {t('mixer.savedHint')}
               </p>
             )}
 
@@ -757,7 +792,7 @@ export function TrackMixerPanel() {
             <div className="space-y-3.5 p-3.5">
               <label className="block space-y-1">
                 <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Song Mastery
+                  {t('mixer.songMastery')}
                 </span>
                 <select
                   value={activeTab.practiceStatus}
@@ -817,14 +852,14 @@ export function TrackMixerPanel() {
                     className="h-7 flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 text-xs text-[var(--text-primary)]"
                   />
                   <Button type="submit" size="sm">
-                    Add
+                    {t('mixer.add')}
                   </Button>
                 </form>
               </div>
 
               <label className="block space-y-1">
                 <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                  Personal Notes
+                  {t('mixer.personalNotes')}
                 </span>
                 <textarea
                   rows={4}
@@ -839,5 +874,57 @@ export function TrackMixerPanel() {
         </div>
       )}
     </aside>
+  );
+}
+
+function PracticeSettings() {
+  const { isZh, t } = useTranslation();
+  const volume = usePlayerStore((s) => s.metronomeVolume);
+  const bpm = usePlayerStore((s) => Math.round(s.playbackSpeed * s.position.originalTempo));
+  const count = usePlayerStore((s) => s.countInEnabled);
+  const a = usePlayerStore.getState();
+  return (
+    <div className="practice-options">
+      <LoopEditor panel />
+      <label>
+        BPM
+        <input
+          type="number"
+          className="w-14 bg-[var(--bg-app)] text-center"
+          key={bpm}
+          defaultValue={bpm}
+          onBlur={(e) => {
+            if (+e.target.value > 0)
+              a.setPlaybackSpeed(+e.target.value / usePlayerStore.getState().position.originalTempo);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
+      </label>
+      <button
+        onClick={() => {
+          const bar = usePlayerStore.getState().position.currentBarIndex + 1;
+          a.setLoopMeasures(bar, bar);
+        }}
+      >
+        {isZh ? '循环当前小节' : 'Loop current measure'}
+      </button>
+      <label>
+        {t('transport.click')}
+        <input
+          type="range"
+          min=".1"
+          max="1"
+          step=".05"
+          value={volume}
+          onChange={(e) => a.setMetronomeVolume(+e.target.value)}
+        />
+      </label>
+      <button aria-pressed={count} onClick={a.toggleCountIn}>
+        {t('transport.countIn')}
+      </button>
+      <Tempo />
+    </div>
   );
 }

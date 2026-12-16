@@ -54,7 +54,7 @@ export function SongDetailPage() {
 
   const openAndPlay = (withFretboard = false) => {
     void selectTab(tab.id);
-    if (withFretboard) setFretboardOpen(true);
+    if (withFretboard) {useUiStore.getState().updatePreferences({playerView:'tab'});setFretboardOpen(true);}
     setRoute('player');
   };
 

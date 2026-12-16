@@ -1,13 +1,5 @@
 import { BookOpen, ListTree, Loader2, Music2, Upload } from 'lucide-react';
-import {
-  Suspense,
-  lazy,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type DragEvent,
-} from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { MobileBottomNav, NavRail } from '@/components/layout/NavRail';
 import { TopBar } from '@/components/layout/TopBar';
 import { CommandPalette } from '@/components/ui/CommandPalette';
@@ -28,12 +20,10 @@ import { useUiStore, type MobileBookPane } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 import { FILE_ACCEPT_STRING } from '@/utils/fileValidation';
 
-const Stage = lazy(() => import('@/features/stage/Stage'));
+import './features/player/workspace.css';
 
 // Lazy-load secondary pages so startup and notation playback stay lean
-const HomePage = lazy(() =>
-  import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })),
-);
+const HomePage = lazy(() => import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })));
 const LibraryPage = lazy(() =>
   import('@/features/library/LibraryPage').then((m) => ({ default: m.LibraryPage })),
 );
@@ -89,9 +79,10 @@ export function App() {
   const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
   const mixerOpen = useUiStore((s) => s.mixerOpen);
   const setMixerOpen = useUiStore((s) => s.setMixerOpen);
+  const selectedView = useUiStore((s) => s.preferences.playerView);
   const mobileBookPane = useUiStore((s) => s.mobileBookPane);
   const setMobileBookPane = useUiStore((s) => s.setMobileBookPane);
-  const stageOpen = useUiStore((s) => s.stageOpen);
+
   const shortcutsOpen = useUiStore((s) => s.shortcutsOpen);
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const isFullscreen = useUiStore((s) => s.isFullscreen);
@@ -139,6 +130,7 @@ export function App() {
       exitFullscreen();
       return;
     }
+    if (useUiStore.getState().route === 'player') useUiStore.getState().showStage();
     setIsFullscreen(true);
     const el = shellRef.current;
     if (el && typeof el.requestFullscreen === 'function') {
@@ -200,6 +192,7 @@ export function App() {
   return (
     <div
       ref={shellRef}
+      data-player={route === 'player' || undefined}
       data-fullscreen={isFullscreen ? 'true' : 'false'}
       onDragEnter={handleWindowDragEnter}
       onDragOver={(e) => {
@@ -228,7 +221,7 @@ export function App() {
       />
 
       {/* Contextual Studio Top Bar */}
-      <TopBar onToggleFullscreen={toggleFullscreen} />
+      {(!isFullscreen || route !== 'player') && <TopBar onToggleFullscreen={toggleFullscreen} />}
 
       {/* Mobile Book Study Segmented Switcher (< 1024px): Score | Lesson | Outline */}
       {route === 'player' && isBookMode && !isFullscreen && (
@@ -240,7 +233,11 @@ export function App() {
         >
           {(
             [
-              { id: 'score', label: t('books.mobile.score'), icon: Music2 },
+              {
+                id: 'score',
+                label: selectedView === 'stage' ? t('stage.title') : t('books.mobile.score'),
+                icon: Music2,
+              },
               { id: 'lesson', label: t('books.mobile.lesson'), icon: BookOpen },
               { id: 'outline', label: t('books.mobile.outline'), icon: ListTree },
             ] as ReadonlyArray<{ id: MobileBookPane; label: string; icon: typeof Music2 }>
@@ -285,8 +282,9 @@ export function App() {
           )}
         >
           {/* Left Panel: Course Outline in Book Study Mode, or Personal Library in standard Player */}
-          {!isFullscreen && sidebarOpen && (
-            isBookMode ? (
+          {!isFullscreen &&
+            sidebarOpen &&
+            (isBookMode ? (
               <div className="hidden h-full lg:flex">
                 <BookOutlineSidebar />
               </div>
@@ -307,8 +305,7 @@ export function App() {
                   />
                 </div>
               </>
-            )
-          )}
+            ))}
 
           {/* Central Tablature Workspace (always mounted; hidden on mobile when viewing Lesson/Outline tabs) */}
           <div
@@ -317,7 +314,11 @@ export function App() {
               isBookMode && mobileBookPane !== 'score' ? 'hidden lg:flex' : 'flex',
             )}
           >
-            <NotationViewport onOpenImportPicker={openImportPicker} />
+            <NotationViewport
+              onCinema={toggleFullscreen}
+              active={route === 'player'}
+              onOpenImportPicker={openImportPicker}
+            />
           </div>
 
           {/* Dedicated Mobile Book Panes (< 1024px) — clean zero-overlap reading & outline */}
@@ -334,30 +335,22 @@ export function App() {
               data-testid="mobile-book-outline-pane"
               className="flex min-h-0 min-w-0 flex-1 overflow-hidden lg:hidden"
             >
-              <BookOutlineSidebar
-                fullWidth
-                onSelectExercise={() => setMobileBookPane('score')}
-              />
+              <BookOutlineSidebar fullWidth onSelectExercise={() => setMobileBookPane('score')} />
             </div>
           )}
 
           {/* Right Panel: Lesson Guide + Mixer + Practice in Book Study Mode, or standard Mixer Inspector */}
           {!isFullscreen && mixerOpen && (
-            isBookMode ? (
-              <div className="hidden h-full lg:flex">
+            <>
+              <button
+                aria-label={t('common.close')}
+                className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+                onClick={() => setMixerOpen(false)}
+              />
+              <div className="practice-sheet">
                 <TrackMixerPanel />
               </div>
-            ) : (
-              <>
-                <div
-                  className="fixed inset-0 z-30 bg-black/40 xl:hidden"
-                  onClick={() => setMixerOpen(false)}
-                />
-                <div className="fixed inset-y-12 right-0 z-40 xl:static xl:inset-auto xl:z-auto">
-                  <TrackMixerPanel />
-                </div>
-              </>
-            )
+            </>
           )}
         </div>
 
@@ -377,12 +370,10 @@ export function App() {
       </main>
 
       {/* Persistent Playback Dock on Player view (keeps secondary pages spacious & clean) */}
-      {route === 'player' && <TransportBar />}
+      {route === 'player' && !isFullscreen && <TransportBar />}
 
       {/* Dedicated Mobile Navigation Bar */}
       {!isFullscreen && <MobileBottomNav />}
-
-      {stageOpen && route === 'player' && <Suspense fallback={null}><Stage /></Suspense>}
 
       {/* Modals & Toasts */}
       <CommandPalette onOpenImportPicker={openImportPicker} />
@@ -397,9 +388,7 @@ export function App() {
             <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
               {t('common.dropToOpen')}
             </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {t('common.dropHint')}
-            </p>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">{t('common.dropHint')}</p>
           </div>
         </div>
       )}

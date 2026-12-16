@@ -22,7 +22,7 @@ export interface ToastItem {
   variant: 'info' | 'success' | 'error';
 }
 
-export type InspectorTab = 'lesson' | 'mixer' | 'practice' | 'info';
+export type InspectorTab = 'lesson' | 'mixer' | 'practice' | 'info' | 'visuals' | 'audio';
 export type MobileBookPane = 'score' | 'lesson' | 'outline';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
@@ -34,6 +34,21 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   defaultPlaybackSpeed: 1.0,
   defaultMetronomeVolume: 0.7,
   defaultCountIn: false,
+  playerView: 'stage',
+  stageVertical: false,
+  stageAngle: 32,
+  stageZoom: 1,
+  stageTracking: true,
+  stageIntensity: 1,
+  stageBend: 1,
+  stageVibrato: true,
+  stageGlow: 1,
+  stageGhost: true,
+  stageNumbers: true,
+  stageLabels: true,
+  stageAnnotations: true,
+  stageReduced:
+    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   stageWood: 'maple',
   fretboardLeftHanded: false,
   fretboardFretCount: 22,
@@ -85,9 +100,9 @@ interface PersistedLayout {
 
 function loadLayout(): PersistedLayout {
   const defaults: PersistedLayout = {
-    sidebarOpen: true,
-    mixerOpen: true,
-    inspectorWidth: 304,
+    sidebarOpen: false,
+    mixerOpen: false,
+    inspectorWidth: 340,
     fretboardOpen: false,
     zoom: 1.0,
     workspacePreset: 'studio',
@@ -129,8 +144,7 @@ interface UiState {
   inspectorWidth: number;
   mobileBookPane: MobileBookPane;
   fretboardOpen: boolean;
-  stageOpen: boolean;
-  toggleStage: () => void;
+  showStage: () => void;
   shortcutsOpen: boolean;
   commandPaletteOpen: boolean;
   isFullscreen: boolean;
@@ -215,15 +229,17 @@ export const useUiStore = create<UiState>((set, get) => ({
   inspectorWidth: initialLayout.inspectorWidth,
   mobileBookPane: 'score',
   fretboardOpen: initialLayout.fretboardOpen,
-  stageOpen: false,
-  toggleStage: () => set((s) => ({ stageOpen: !s.stageOpen, route: 'player' })),
+  showStage: () => {
+    get().updatePreferences({ playerView: 'stage' });
+    set({ route: 'player', mobileBookPane: 'score' });
+  },
   shortcutsOpen: false,
   commandPaletteOpen: false,
   isFullscreen: false,
   zoom: initialLayout.zoom,
   toasts: [],
 
-  setRoute: (route) => set({ route, stageOpen: false }),
+  setRoute: (route) => set({ route }),
 
   setLanguage: (language) => {
     const nextPrefs: UserPreferences = { ...get().preferences, language };

@@ -1,471 +1,334 @@
 import {
   ChevronLeft,
   ChevronRight,
-  Guitar,
+  Gauge,
+  Metronome,
   Minus,
   Pause,
   Play,
   Plus,
   Repeat,
   RotateCcw,
+  RotateCw,
+  SkipBack,
   Square,
-  Timer,
   Volume2,
   X,
+  SlidersHorizontal,
+  Guitar,
+  AudioWaveform,
 } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Slider } from '@/components/ui/Slider';
+import { useState, useEffect } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
-import { cn } from '@/utils/cn';
-import {
-  MAX_PLAYBACK_SPEED,
-  MIN_PLAYBACK_SPEED,
-  formatTimeMs,
-  rangeToMeasureNumbers,
-  speedToBpm,
-} from '@/utils/musicMath';
+import { rangeToMeasureNumbers, speedToBpm, bpmToSpeed } from '@/utils/musicMath';
+import { Timeline } from './Timeline';
 
-const SPEED_PRESETS = [0.5, 0.75, 1.0, 1.25] as const;
-
-export function TransportBar() {
-  const { t } = useTranslation();
-  const status = usePlayerStore((s) => s.status);
-  const isPlayerReady = usePlayerStore((s) => s.isPlayerReady);
-  const score = usePlayerStore((s) => s.score);
-  const position = usePlayerStore((s) => s.position);
-  const playbackSpeed = usePlayerStore((s) => s.playbackSpeed);
-  const isLooping = usePlayerStore((s) => s.isLooping);
-  const playbackRange = usePlayerStore((s) => s.playbackRange);
-  const pendingLoopA = usePlayerStore((s) => s.pendingLoopA);
-  const metronomeEnabled = usePlayerStore((s) => s.metronomeEnabled);
-  const metronomeVolume = usePlayerStore((s) => s.metronomeVolume);
-  const countInEnabled = usePlayerStore((s) => s.countInEnabled);
-  const trainer = usePlayerStore((s) => s.trainer);
-
-  const playPause = usePlayerStore((s) => s.playPause);
-  const stop = usePlayerStore((s) => s.stop);
-  const restart = usePlayerStore((s) => s.restart);
-  const prevMeasure = usePlayerStore((s) => s.prevMeasure);
-  const nextMeasure = usePlayerStore((s) => s.nextMeasure);
-  const seekToTime = usePlayerStore((s) => s.seekToTime);
-  const setPlaybackSpeed = usePlayerStore((s) => s.setPlaybackSpeed);
-  const setTargetBpm = usePlayerStore((s) => s.setTargetBpm);
-  const toggleLoop = usePlayerStore((s) => s.toggleLoop);
-  const setLoopMeasures = usePlayerStore((s) => s.setLoopMeasures);
-  const markLoopPointA = usePlayerStore((s) => s.markLoopPointA);
-  const markLoopPointB = usePlayerStore((s) => s.markLoopPointB);
-  const clearLoopRange = usePlayerStore((s) => s.clearLoopRange);
-  const toggleMetronome = usePlayerStore((s) => s.toggleMetronome);
-  const setMetronomeVolume = usePlayerStore((s) => s.setMetronomeVolume);
-  const toggleCountIn = usePlayerStore((s) => s.toggleCountIn);
-
-  const fretboardOpen = useUiStore((s) => s.fretboardOpen);
-  const toggleFretboard = useUiStore((s) => s.toggleFretboard);
-
-  const baseTempo = score?.tempo ?? position.originalTempo ?? 120;
-  const effectiveBpm = speedToBpm(baseTempo, playbackSpeed);
-  const speedPercent = Math.round(playbackSpeed * 100);
-  const totalBars = score?.measures.length ?? 0;
-  const currentBar = totalBars > 0 ? Math.min(totalBars, position.currentBarIndex + 1) : 0;
-  const currentBeat = totalBars > 0 ? position.currentBeatIndex + 1 : 0;
-
-  const [bpmDraft, setBpmDraft] = useState<string | null>(null);
-  const [loopStartDraft, setLoopStartDraft] = useState<string | null>(null);
-  const [loopEndDraft, setLoopEndDraft] = useState<string | null>(null);
-
-  const activeLoopBars = score ? rangeToMeasureNumbers(score.measures, playbackRange) : null;
-  const displayedBpm = bpmDraft ?? String(effectiveBpm);
-  const displayedLoopStart =
-    loopStartDraft ?? String(activeLoopBars ? activeLoopBars.startBar : 1);
-  const displayedLoopEnd =
-    loopEndDraft ??
-    String(activeLoopBars ? activeLoopBars.endBar : Math.min(4, Math.max(1, totalBars)));
-
-  const progressRatio =
-    position.endTimeMs > 0
-      ? Math.min(1, Math.max(0, position.currentTimeMs / position.endTimeMs))
-      : 0;
-
-  const loopStartPercent =
-    playbackRange && position.endTick > 0
-      ? Math.min(100, Math.max(0, (playbackRange.startTick / position.endTick) * 100))
-      : null;
-  const loopEndPercent =
-    playbackRange && position.endTick > 0
-      ? Math.min(100, Math.max(0, (playbackRange.endTick / position.endTick) * 100))
-      : null;
-
-  const commitBpm = () => {
-    const parsed = Number(displayedBpm);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      setTargetBpm(parsed);
-    }
-    setBpmDraft(null);
-  };
-
-  const applyMeasureLoop = (startStr: string, endStr: string) => {
-    const start = Number(startStr);
-    const end = Number(endStr);
-    if (Number.isFinite(start) && Number.isFinite(end) && totalBars > 0) {
-      setLoopMeasures(start, Math.max(start, end));
-    }
-    setLoopStartDraft(null);
-    setLoopEndDraft(null);
-  };
-
+export function LoopEditor({ panel = false }: { panel?: boolean }) {
+  const { t, isZh } = useTranslation();
+  const score = usePlayerStore((s) => s.score),
+    range = usePlayerStore((s) => s.playbackRange);
+  const bars = score && rangeToMeasureNumbers(score.measures, range);
+  const count = score?.measures.length ?? 0;
+  const [a, setStart] = useState(''),
+    [b, setEnd] = useState('');
+  const { setLoopMeasures } = usePlayerStore.getState();
+  if (!count) return null;
+  const start = a || String(bars?.startBar ?? 1),
+    end = b || String(bars?.endBar ?? Math.min(count, 4));
   return (
-    <footer
-      aria-label="Playback and practice controls"
-      data-testid="transport-bar"
-      className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+    <form
+      className="bar-editor"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setLoopMeasures(+start, Math.max(+start, +end));
+        setStart('');
+        setEnd('');
+      }}
     >
-      {/* Full-bleed precision timeline scrubber */}
-      <div className="relative flex h-2.5 items-center px-3 pt-0.5">
-        <div
-          role="slider"
-          tabIndex={0}
-          aria-label="Playback timeline"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(position.endTimeMs)}
-          aria-valuenow={Math.round(position.currentTimeMs)}
-          data-testid="timeline-scrubber"
-          onClick={(e) => {
-            if (position.endTimeMs <= 0) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-            seekToTime(ratio * position.endTimeMs);
-          }}
-          className="relative h-1 w-full cursor-pointer overflow-hidden rounded-full bg-[var(--border-subtle)] transition-[height] hover:h-1.5"
+      {t('transport.bars')}
+      <input
+        type="number"
+        min={1}
+        max={count}
+        aria-label={isZh ? '起始小节' : 'Loop start bar'}
+        data-testid={panel ? undefined : 'loop-start-bar'}
+        value={start}
+        onChange={(e) => setStart(e.target.value)}
+      />
+      –
+      <input
+        type="number"
+        min={1}
+        max={count}
+        aria-label={isZh ? '结束小节' : 'Loop end bar'}
+        data-testid={panel ? undefined : 'loop-end-bar'}
+        value={end}
+        onChange={(e) => setEnd(e.target.value)}
+      />
+      <button data-testid={panel ? undefined : 'apply-bar-loop-button'}>{t('transport.set')}</button>
+    </form>
+  );
+}
+export function Tempo() {
+  const speed = usePlayerStore((s) => s.playbackSpeed);
+  const { setPlaybackSpeed } = usePlayerStore.getState();
+  const { t } = useTranslation();
+  return (
+    <div className="tempo-options">
+      <input
+        aria-label={t('stage.speed')}
+        type="range"
+        min=".25"
+        max="2"
+        step=".01"
+        value={speed}
+        onChange={(e) => setPlaybackSpeed(+e.target.value)}
+      />
+      {[25, 50, 60, 75, 80, 90, 100, 125, 150, 200].map((v) => (
+        <button
+          key={v}
+          aria-pressed={Math.round(speed * 100) === v}
+          data-testid={'speed-preset-' + v}
+          onClick={() => setPlaybackSpeed(v / 100)}
         >
-          {loopStartPercent !== null && loopEndPercent !== null && (
-            <div
-              data-testid="timeline-loop-indicator"
-              style={{
-                left: `${loopStartPercent}%`,
-                width: `${Math.max(1, loopEndPercent - loopStartPercent)}%`,
-              }}
-              className="absolute top-0 h-full bg-[var(--accent)]/35"
-            />
-          )}
-          <div
-            style={{ width: `${progressRatio * 100}%` }}
-            className="absolute left-0 top-0 h-full bg-[var(--accent)] transition-[width] duration-75"
-          />
-        </div>
+          {v}%
+        </button>
+      ))}
+    </div>
+  );
+}
+function TrainerStatus() {
+  const r = usePlayerStore((s) => s.trainer);
+  const { isZh, t } = useTranslation();
+  const [seconds, set] = useState(0);
+  useEffect(() => {
+    if (!r.isResting) return;
+    const update = () => set(Math.max(0, Math.ceil(((r.restUntil ?? 0) - Date.now()) / 1000)));
+    update();
+    const timer = setInterval(update, 200);
+    return () => clearInterval(timer);
+  }, [r.isResting, r.restUntil]);
+  const levels = Math.ceil((r.targetBpm - r.startBpm) / r.stepBpm) + 1;
+  if (!r.enabled)
+    return r.completedLevels >= levels && r.currentRep === r.repsPerLevel ? (
+      <div className="training">
+        {isZh ? '练习完成' : 'Training complete'} · {r.targetBpm} BPM{' '}
+        <button aria-label={t('common.close')} onClick={() => usePlayerStore.getState().stopTrainer()}>
+          <X size={16} />
+        </button>
       </div>
+    ) : null;
+  return (
+    <div className="training">
+      <strong>{isZh ? '渐进变速' : 'Speed trainer'}</strong> {r.currentBpm} → {r.targetBpm} BPM
+      <span>
+        {isZh ? '循环' : 'Rep'} {r.currentRep + 1}/{r.repsPerLevel}
+      </span>
+      <span>
+        {isZh ? '档' : 'Level'} {r.completedLevels + 1}/{levels}
+      </span>
+      <progress max={levels} value={r.completedLevels + r.currentRep / r.repsPerLevel} />
+      {r.isResting && (
+        <b>
+          {isZh ? '休息' : 'Rest'} {seconds}s
+        </b>
+      )}
+      <button onClick={usePlayerStore.getState().stopTrainer}>{t('transport.stop')}</button>
+    </div>
+  );
+}
+export function TransportBar() {
+  const { t, isZh } = useTranslation();
+  const status = usePlayerStore((s) => s.status),
+    ready = usePlayerStore((s) => s.isPlayerReady);
+  const speed = usePlayerStore((s) => s.playbackSpeed),
+    loop = usePlayerStore((s) => s.isLooping),
+    range = usePlayerStore((s) => s.playbackRange),
+    pending = usePlayerStore((s) => s.pendingLoopA);
+  const volume = usePlayerStore((s) => s.masterVolume),
+    metro = usePlayerStore((s) => s.metronomeEnabled),
+    count = usePlayerStore((s) => s.countInEnabled);
+  const measures = usePlayerStore((s) => s.score?.measures);
+  const base = usePlayerStore((s) => s.position.originalTempo || s.score?.tempo || 120);
+  const bar = usePlayerStore((s) => s.position.currentBarIndex);
+  const beat = usePlayerStore((s) => {
+    const m = measures?.[bar];
+    return m
+      ? Math.max(
+          0,
+          Math.floor(((s.position.currentTick - m.startTick) * m.timeSignatureDenominator) / 3840),
+        ) % m.timeSignatureNumerator
+      : 0;
+  });
+  const [draft, setDraft] = useState<string | null>(null);
 
-      {/* Balanced 3-zone DAW transport dock */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2">
-        {/* Zone 1: Primary Transport + Timecode */}
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={restart}
-            disabled={!isPlayerReady}
-            aria-label="Restart"
-            title="Restart"
-            data-testid="restart-button"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={prevMeasure}
-            disabled={!isPlayerReady || totalBars === 0}
-            aria-label="Previous measure"
-            title="Previous measure"
-            data-testid="prev-measure-button"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="accent"
-            size="icon"
-            onClick={playPause}
-            disabled={!isPlayerReady}
-            aria-label={status === 'playing' ? 'Pause' : 'Play'}
-            title="Play / Pause (Space)"
-            data-testid="play-pause-button"
-            className="h-8 w-8 rounded-full"
-          >
-            {status === 'playing' ? (
-              <Pause className="h-3.5 w-3.5 fill-current" />
-            ) : (
-              <Play className="h-3.5 w-3.5 translate-x-[1px] fill-current" />
-            )}
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={nextMeasure}
-            disabled={!isPlayerReady || totalBars === 0}
-            aria-label="Next measure"
-            title="Next measure"
-            data-testid="next-measure-button"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={stop}
-            disabled={!isPlayerReady}
-            aria-label="Stop"
-            title="Stop"
-            data-testid="stop-button"
-          >
-            <Square className="h-3 w-3 fill-current" />
-          </Button>
-
-          <div className="ml-2 flex flex-col font-mono leading-tight">
-            <span
-              data-testid="time-readout"
-              className="text-[11px] font-medium text-[var(--text-primary)] tabular-nums"
+  const a = usePlayerStore.getState(),
+    ui = useUiStore.getState();
+  const play = t(status === 'playing' ? 'transport.pause' : 'transport.play');
+  const buttons = [
+    [SkipBack, t('transport.restart'), a.restart, 'restart-button'],
+    [ChevronLeft, t('transport.prevBar'), a.prevMeasure, 'prev-measure-button'],
+    [RotateCcw, '−5s', () => a.seekByDeltaMs(-5000), 'seek-back'],
+    [status === 'playing' ? Pause : Play, play, a.playPause, 'play-pause-button'],
+    [RotateCw, '+5s', () => a.seekByDeltaMs(5000), 'seek-forward'],
+    [ChevronRight, t('transport.nextBar'), a.nextMeasure, 'next-measure-button'],
+    [Square, t('transport.stop'), a.stop, 'stop-button'],
+  ] as const;
+  return (
+    <footer data-testid="transport-bar" className="dock">
+      <TrainerStatus />
+      <Timeline />
+      <div className="dock-controls">
+        <div className="play-controls">
+          {buttons.map(([Icon, title, run, id]) => (
+            <button
+              key={id}
+              title={title}
+              aria-label={title}
+              data-testid={id}
+              disabled={!ready}
+              onClick={run}
             >
-              {formatTimeMs(position.currentTimeMs)}{' '}
-              <span className="text-[var(--text-muted)]">/ {formatTimeMs(position.endTimeMs)}</span>
-            </span>
-            <span
-              data-testid="bar-readout"
-              className="text-[10px] text-[var(--text-muted)] tabular-nums"
-            >
-              {totalBars > 0
-                ? t('transport.barBeat', { bar: currentBar, total: totalBars, beat: currentBeat })
-                : 'Ready'}
-              {trainer.enabled ? ` · ${trainer.currentBpm}→${trainer.targetBpm}` : ''}
-            </span>
-          </div>
+              <Icon size={id === 'play-pause-button' ? 20 : 16} />
+            </button>
+          ))}
+          <button
+            data-testid="bar-readout"
+            className="bar-number"
+            title={isZh ? '循环当前小节' : 'Loop current measure'}
+            onClick={() => a.setLoopMeasures(bar + 1, bar + 1)}
+          >
+            {t('transport.bars')} {bar + 1}/{measures?.length ?? 0}
+          </button>
         </div>
-
-        {/* Zone 2: Tempo & Speed (Zero duplicate highlight noise) */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5">
-            <button
-              type="button"
-              onClick={() => setPlaybackSpeed(playbackSpeed - 0.05)}
-              disabled={playbackSpeed <= MIN_PLAYBACK_SPEED}
-              aria-label="Decrease playback speed"
-              data-testid="speed-decrease"
-              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
-            >
-              <Minus className="h-3 w-3" />
-            </button>
-
-            <span
-              data-testid="speed-readout"
-              className="w-10 text-center font-mono text-[11px] font-semibold text-[var(--text-primary)] tabular-nums"
-            >
-              {speedPercent}%
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setPlaybackSpeed(playbackSpeed + 0.05)}
-              disabled={playbackSpeed >= MAX_PLAYBACK_SPEED}
-              aria-label="Increase playback speed"
-              data-testid="speed-increase"
-              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
-            >
-              <Plus className="h-3 w-3" />
-            </button>
+        <div className="speed">
+          <button
+            data-testid="speed-decrease"
+            aria-label="−5%"
+            onClick={() => a.setPlaybackSpeed(speed - 0.05)}
+          >
+            <Minus size={14} />
+          </button>
+          <button data-testid="speed-readout" popoverTarget="speed-menu">
+            {Math.round(speed * 100)}%
+          </button>
+          <button
+            data-testid="speed-increase"
+            aria-label="+5%"
+            onClick={() => a.setPlaybackSpeed(speed + 0.05)}
+          >
+            <Plus size={14} />
+          </button>
+          <div popover="auto" id="speed-menu">
+            <Tempo />
           </div>
-
-          <div className="hidden h-7 items-center gap-0.5 rounded-md bg-[var(--bg-app)] p-0.5 sm:flex">
-            {SPEED_PRESETS.map((preset) => {
-              const isCurrent = Math.abs(playbackSpeed - preset) < 0.01;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setPlaybackSpeed(preset)}
-                  data-testid={`speed-preset-${Math.round(preset * 100)}`}
-                  className={cn(
-                    'h-6 rounded px-1.5 font-mono text-[10px] transition-colors cursor-pointer tabular-nums',
-                    isCurrent
-                      ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-2xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
-                  )}
-                >
-                  {preset === 1 ? '1×' : `${Math.round(preset * 100)}%`}
-                </button>
-              );
-            })}
-          </div>
-
-          <label className="flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2">
+          <label>
             <input
-              type="number"
-              min={Math.round(baseTempo * MIN_PLAYBACK_SPEED)}
-              max={Math.round(baseTempo * MAX_PLAYBACK_SPEED)}
-              value={displayedBpm}
-              onChange={(e) => setBpmDraft(e.target.value)}
-              onBlur={commitBpm}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  commitBpm();
-                  e.currentTarget.blur();
-                }
-              }}
-              aria-label="Custom BPM"
+              aria-label={isZh ? '自定义 BPM' : 'Custom BPM'}
               data-testid="bpm-input"
-              className="w-9 bg-transparent text-right font-mono text-[11.5px] font-semibold text-[var(--text-primary)] focus:outline-none tabular-nums"
-            />
-            <span className="font-mono text-[10px] text-[var(--text-muted)]">BPM</span>
+              type="number"
+              value={draft ?? speedToBpm(base, speed)}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
+              }}
+              onBlur={() => {
+                if (draft && +draft > 0) a.setPlaybackSpeed(bpmToSpeed(+draft, base));
+                setDraft(null);
+              }}
+            />{' '}
+            BPM
           </label>
+          <button
+            className="original"
+            onClick={() => a.setPlaybackSpeed(1)}
+            title={isZh ? '原速' : 'Original tempo'}
+          >
+            / {base}
+          </button>
         </div>
-
-        {/* Zone 3: Loop, Metronome & Count-in */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex h-7 items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5">
-            <Button
-              variant={isLooping ? 'accent-soft' : 'ghost'}
-              size="sm"
-              onClick={toggleLoop}
-              aria-pressed={isLooping}
-              title="Toggle loop (L)"
-              data-testid="loop-toggle-button"
-              className="h-6 border-0 px-2"
-            >
-              <Repeat className="h-3 w-3" />
-              <span className="hidden md:inline">{t('transport.loop')}</span>
-            </Button>
-
-            <button
-              type="button"
-              onClick={markLoopPointA}
-              disabled={!score}
-              title="Set loop point A at playhead"
-              data-testid="loop-point-a"
-              className={cn(
-                'h-5 w-5 rounded font-mono text-[10px] font-semibold transition-colors cursor-pointer disabled:opacity-35',
-                pendingLoopA !== null
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              A
-            </button>
-
-            <button
-              type="button"
-              onClick={markLoopPointB}
-              disabled={!score}
-              title="Set loop point B at playhead"
-              data-testid="loop-point-b"
-              className="h-5 w-5 rounded font-mono text-[10px] font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-35 cursor-pointer"
-            >
-              B
-            </button>
-
-            {totalBars > 0 && (
-              <div className="hidden items-center gap-1 border-l border-[var(--border-subtle)] pl-1.5 pr-0.5 xl:flex">
-                <span className="text-[10px] text-[var(--text-secondary)]">{t('transport.bars')}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={totalBars}
-                  value={displayedLoopStart}
-                  onChange={(e) => setLoopStartDraft(e.target.value)}
-                  onBlur={() => applyMeasureLoop(displayedLoopStart, displayedLoopEnd)}
-                  aria-label="Loop start bar"
-                  data-testid="loop-start-bar"
-                  className="h-5 w-8 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center font-mono text-[10.5px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-                />
-                <span className="text-[10px] text-[var(--text-muted)]">–</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={totalBars}
-                  value={displayedLoopEnd}
-                  onChange={(e) => setLoopEndDraft(e.target.value)}
-                  onBlur={() => applyMeasureLoop(displayedLoopStart, displayedLoopEnd)}
-                  aria-label="Loop end bar"
-                  data-testid="loop-end-bar"
-                  className="h-5 w-8 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center font-mono text-[10.5px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => applyMeasureLoop(displayedLoopStart, displayedLoopEnd)}
-                  data-testid="apply-bar-loop-button"
-                  className="h-5 rounded px-1.5 text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  {t('transport.set')}
-                </button>
-              </div>
-            )}
-
-            {(playbackRange || pendingLoopA !== null) && (
-              <button
-                type="button"
-                onClick={clearLoopRange}
-                aria-label="Clear loop range"
-                data-testid="clear-loop-button"
-                className="flex h-5 w-5 items-center justify-center rounded text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex h-7 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5">
-            <Button
-              variant={metronomeEnabled ? 'accent-soft' : 'ghost'}
-              size="sm"
-              onClick={toggleMetronome}
-              aria-pressed={metronomeEnabled}
-              title="Toggle metronome click (M)"
-              data-testid="metronome-toggle-button"
-              className="h-6 border-0 px-2"
-            >
-              <Timer className="h-3 w-3" />
-              <span className="hidden md:inline">{t('transport.click')}</span>
-            </Button>
-            {metronomeEnabled && (
-              <div className="flex w-14 items-center gap-1 pr-1">
-                <Volume2 className="h-3 w-3 shrink-0 text-[var(--text-muted)]" />
-                <Slider
-                  value={metronomeVolume}
-                  min={0.1}
-                  max={1}
-                  step={0.05}
-                  ariaLabel="Metronome volume"
-                  onValueChange={setMetronomeVolume}
-                />
-              </div>
-            )}
-          </div>
-
-          <Button
-            variant={countInEnabled ? 'accent-soft' : 'default'}
-            size="sm"
-            onClick={toggleCountIn}
-            aria-pressed={countInEnabled}
-            title="Play 1-bar count-in before starting"
-            data-testid="count-in-toggle-button"
-            className="h-7 px-2 font-mono text-[10.5px]"
+        <div className="loop-controls">
+          <button
+            title={isZh ? '设置起点 [' : 'Set loop start ['}
+            data-testid="loop-point-a"
+            aria-pressed={pending !== null}
+            onClick={a.markLoopPointA}
           >
+            A
+          </button>
+          <button
+            title={isZh ? '设置终点 ]' : 'Set loop end ]'}
+            data-testid="loop-point-b"
+            onClick={a.markLoopPointB}
+          >
+            B
+          </button>
+          <button
+            data-testid="loop-toggle-button"
+            aria-pressed={loop}
+            onClick={a.toggleLoop}
+            aria-label={t('transport.loop')}
+          >
+            <Repeat size={16} />
+            <span>{t('transport.loop')}</span>
+          </button>
+          {(range || pending !== null) && (
+            <button
+              data-testid="clear-loop-button"
+              aria-label={t('transport.clear')}
+              onClick={a.clearLoopRange}
+            >
+              <X size={15} />
+            </button>
+          )}
+          <LoopEditor />
+        </div>
+        <div className="click-controls">
+          <button
+            aria-label={t('transport.click')}
+            data-testid="metronome-toggle-button"
+            aria-pressed={metro}
+            onClick={a.toggleMetronome}
+          >
+            <Metronome size={17} />
+            <span>{t('transport.click')}</span>
+            {metro && status === 'playing' && <i key={bar + '-' + beat} />}
+          </button>
+          <button data-testid="count-in-toggle-button" aria-pressed={count} onClick={a.toggleCountIn}>
             {t('transport.countIn')}
-          </Button>
-
-          <Button
-            variant={fretboardOpen ? 'active' : 'ghost'}
-            size="icon-sm"
-            onClick={toggleFretboard}
-            aria-label="Toggle fretboard"
-            title="Toggle Virtual Fretboard"
-            className="h-7 w-7 sm:hidden"
-          >
-            <Guitar className="h-3.5 w-3.5" />
-          </Button>
+          </button>
+        </div>
+        <div className="dock-tools">
+          <label>
+            <Volume2 size={16} />
+            <input
+              aria-label={t('mixer.master')}
+              type="range"
+              min="0"
+              max="1.5"
+              step=".01"
+              value={volume}
+              onChange={(e) => a.setMasterVolume(+e.target.value)}
+            />
+          </label>
+          <button onClick={() => ui.setInspectorTab('mixer')}>
+            <Guitar size={16} />
+            {isZh ? '音轨' : 'Tracks'}
+          </button>
+          <button data-testid="practice-trigger" onClick={() => ui.setInspectorTab('practice')}>
+            <Gauge size={16} />
+            {t('inspector.practice')}
+          </button>
+          <button onClick={() => ui.setInspectorTab('audio')}>
+            <AudioWaveform size={16} />
+            {isZh ? '音频' : 'Audio'}
+          </button>
+          <button onClick={() => ui.setInspectorTab('visuals')}>
+            <SlidersHorizontal size={16} />
+            {isZh ? '视觉' : 'Visuals'}
+          </button>
         </div>
       </div>
     </footer>

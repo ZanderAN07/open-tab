@@ -241,6 +241,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   private externalAudioEl: HTMLAudioElement | null = null;
   private externalRafId: number | null = null;
   private syncOffsetMs = 0;
+  private resumeAfterSourceChange=false;
+  private backingVolume=1;
   private mixBalance = 0.5;
   private masterVolume = 1.0;
   private playbackSpeed = 1.0;
@@ -375,7 +377,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
         set: (value: number) => {
           this.masterVolume = clamp(value, 0, 1.5);
           if (this.externalAudioEl) {
-            this.externalAudioEl.volume = clamp(this.masterVolume, 0, 1);
+            this.externalAudioEl.volume = clamp(this.masterVolume*this.backingVolume, 0, 1);
           }
         },
       },
@@ -395,7 +397,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       if (!audio) return;
       setAudioPreservesPitch(audio);
       audio.playbackRate = clampSpeed(this.playbackSpeed);
-      audio.volume = clamp(this.masterVolume, 0, 1);
+      audio.volume = clamp(this.masterVolume*this.backingVolume, 0, 1);
       void audio.play().catch(() => undefined);
       this.startExternalPositionPump();
     };
@@ -413,14 +415,14 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       const gains = computeMixGains(this.masterVolume, this.mixBalance);
       this.api.masterVolume = gains.synth;
       if (this.externalAudioEl) {
-        this.externalAudioEl.volume = gains.original;
+        this.externalAudioEl.volume = gains.original*this.backingVolume;
       }
       return;
     }
 
     if (this.audioSourceMode === 'original' && this.externalAudioUrl) {
       if (this.externalAudioEl) {
-        this.externalAudioEl.volume = clamp(this.masterVolume, 0, 1);
+        this.externalAudioEl.volume = clamp(this.masterVolume*this.backingVolume, 0, 1);
       }
       this.api.masterVolume = clamp(this.masterVolume, 0, 1);
       return;
@@ -523,7 +525,10 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     const wasPlaying = this.api.playerState === alphaTab.synth.PlayerState.Playing;
     const savedTick = this.lastKnownTick;
 
-    if (this.api.settings.player.playerMode !== targetMode) {
+    const changingMode=this.api.settings.player.playerMode !== targetMode
+    if (changingMode) {
+      this.handlers.onPlayerLoading?.()
+      this.resumeAfterSourceChange=wasPlaying||this.resumeAfterSourceChange
       this.stopExternalRaf();
       this.externalAudioEl?.pause();
       try {
@@ -541,7 +546,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       if (audio) {
         setAudioPreservesPitch(audio);
         audio.playbackRate = clampSpeed(this.playbackSpeed);
-        audio.volume = clamp(this.masterVolume, 0, 1);
+        audio.volume = clamp(this.masterVolume*this.backingVolume, 0, 1);
       }
       this.attachExternalMediaHandler();
     } else if (targetMode === alphaTab.PlayerMode.EnabledSynthesizer) {
@@ -559,7 +564,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     this.applyEffectiveVolumes();
     this.api.playbackSpeed = clampSpeed(this.playbackSpeed);
 
-    if (wasPlaying && targetMode === alphaTab.PlayerMode.EnabledSynthesizer && this.audioSourceMode === 'mix') {
+    if (!changingMode && wasPlaying && targetMode === alphaTab.PlayerMode.EnabledSynthesizer && this.audioSourceMode === 'mix') {
       const audio = this.ensureExternalAudioElement();
       if (audio) {
         audio.currentTime = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
@@ -616,6 +621,9 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       }),
       api.scoreLoaded.on((score) => {
         wrapping = false;
+        this.timelines.clear();
+        this.resumeAfterSourceChange=false;
+        this.pendingRestoreTick=null;
         this.hasSyncPoints = score.masterBars.some((bar) => Boolean(bar.syncPoints?.length));
         const mapped = mapAlphaTabScore(score);
         this.measures = mapped.measures;
@@ -673,6 +681,10 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
           }
         }
         this.handlers.onPlayerReady?.();
+        if(this.resumeAfterSourceChange){
+          this.resumeAfterSourceChange=false
+          api.play()
+        }
       }),
     );
 
@@ -848,9 +860,21 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     this.api.timePosition = Math.max(0, Math.round(timeMs));
   }
 
+  private readonly timelines = new Map<number,ReturnType<typeof extractTimeline>>();
+  private timelineCache: alphaTab.AlphaTabApi['tickCache'] = null;
+
   getTrackTimeline(index: number) {
     const api = this.api;
-    return api?.score ? extractTimeline(api.score, index, api.tickCache) : null;
+    if(!api?.score)return null;
+    if(this.timelineCache!==api.tickCache){
+      this.timelines.clear();
+      this.timelineCache=api.tickCache;
+    }
+    const cached=this.timelines.get(index);
+    if(cached)return cached;
+    const timeline=extractTimeline(api.score,index,api.tickCache);
+    this.timelines.set(index,timeline);
+    return timeline;
   }
 
   seekToTick(tick: number): void {
@@ -1103,12 +1127,19 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     }
   }
 
+  setBackingVolume(volume:number){
+    this.backingVolume=clamp(volume,0,1)
+    this.applyEffectiveVolumes()
+  }
+
   setMixBalance(balance: number): void {
     this.mixBalance = clamp(balance, 0, 1);
     this.applyEffectiveVolumes();
   }
 
   dispose(): void {
+    this.timelines.clear();
+    this.timelineCache=null;
     this.destroyExternalAudioElement();
     this.toneChain?.dispose();
     this.toneChain = null;

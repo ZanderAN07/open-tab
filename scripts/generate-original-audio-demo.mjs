@@ -76,7 +76,7 @@ console.log(`Generated GP7 demo score: ${gpOutPath} (${gpBytes.length} bytes, ${
 
 // 2. Render synchronized stereo PCM audio via alphaTab AlphaSynth + MuseScore_General.sf3
 const dummyOutput = {
-  sampleRate: 22050,
+  sampleRate: 44100,
   open() {},
   play() {},
   pause() {},
@@ -102,7 +102,7 @@ const generator = new alphaTab.midi.MidiFileGenerator(score, settings, midiHandl
 generator.generate();
 
 const exportOpts = new alphaTab.synth.AudioExportOptions();
-exportOpts.sampleRate = 22050;
+exportOpts.sampleRate = 44100;
 exportOpts.masterVolume = 1.0;
 exportOpts.metronomeVolume = 0;
 
@@ -118,9 +118,10 @@ let totalFrames = 0;
 while (true) {
   const chunk = audioExporter.render(500);
   if (!chunk || !chunk.samples || chunk.samples.length === 0) break;
+  if (!chunk.samples.every(Number.isFinite)) throw new Error("Invalid PCM samples in demo export");
   chunks.push(chunk.samples);
   totalFrames += chunk.samples.length / 2;
-  if (totalFrames > 22050 * 40) break; // safety bound
+  if (totalFrames > 44100 * 40) break; // safety bound
 }
 if (typeof audioExporter.destroy === 'function') {
   audioExporter.destroy();
@@ -135,7 +136,7 @@ for (const c of chunks) {
 }
 
 // Apply subtle warm stereo studio mastering (gentle room reflection + soft tube saturation + -1 dB normalize)
-const sampleRate = 22050;
+const sampleRate = 44100;
 const delayL = Math.round(sampleRate * 0.023);
 const delayR = Math.round(sampleRate * 0.031);
 const processed = new Float32Array(stereo.length);

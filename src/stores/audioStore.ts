@@ -44,6 +44,8 @@ interface AudioStoreState {
   boundBackingTrack: BoundBackingTrackMeta | null;
   boundTrackCount: number;
   syncOffsetMs: number;
+  backingVolume:number;
+  setBackingVolume:(volume:number)=>void;
   mixBalance: number;
   isLoadingBackingTrack: boolean;
   backingTrackError: string | null;
@@ -503,6 +505,11 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     get().setSyncOffsetMs(get().syncOffsetMs + deltaMs);
   },
 
+  backingVolume:1,
+  setBackingVolume:(backingVolume)=>{
+    set({backingVolume})
+    usePlayerStore.getState().engine?.setBackingVolume?.(backingVolume)
+  },
   setMixBalance: (balance) => {
     const clamped = Math.max(0, Math.min(1, balance));
     set({ mixBalance: clamped });

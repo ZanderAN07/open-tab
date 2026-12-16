@@ -12,9 +12,10 @@ const SHORTCUTS: ReadonlyArray<{ keys: string[]; description: string }> = [
   { keys: ['⌘', 'K'], description: 'Open global Command Palette' },
   { keys: ['Space'], description: 'Play / Pause' },
   { keys: ['←', '→'], description: 'Seek backward / forward (5 seconds)' },
+  { keys: ['[', ']'], description:'Set loop points A and B' },
   { keys: ['L'], description: 'Toggle loop playback' },
   { keys: ['M'], description: 'Toggle metronome' },
-  { keys: ['F'], description: 'Toggle fullscreen practice mode' },
+  { keys: ['F'], description: 'Toggle Cinema' },
   { keys: ['⌘', 'Z'], description: 'Undo in Tab Editor (Shift for Redo)' },
   { keys: ['Esc'], description: 'Exit fullscreen or close open panels' },
 ];

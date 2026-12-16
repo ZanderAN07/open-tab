@@ -20,6 +20,7 @@ export interface MusicEngineEventHandlers {
   onRenderFinished?: () => void;
   onSoundFontLoadProgress?: (loaded: number, total: number) => void;
   onSoundFontLoaded?: () => void;
+  onPlayerLoading?:()=>void;
   onPlayerReady?: () => void;
   onPlayerStateChanged?: (status: PlaybackStatus) => void;
   onLoopWrapped?: () => void;
@@ -80,6 +81,7 @@ export interface MusicEngineAdapter {
   setAudioSourceMode(mode: AudioSourceMode): void;
   setExternalBackingTrack(blobUrl: string | null, durationMs: number): void;
   setSyncOffsetMs(offsetMs: number): void;
+  setBackingVolume?(volume:number):void;
   setMixBalance(balance: number): void;
   dispose(): void;
 }

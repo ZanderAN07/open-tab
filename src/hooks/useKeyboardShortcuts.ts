@@ -14,7 +14,10 @@ export function isEditableTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest('[contenteditable="true"]'));
 }
 
-export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFullscreen: () => void): void {
+export function useKeyboardShortcuts(
+  onToggleFullscreen: () => void,
+  onExitFullscreen: () => void,
+): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const ui = useUiStore.getState();
@@ -27,12 +30,19 @@ export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFulls
       }
 
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (ui.stageOpen && event.key === 'Escape' && !ui.commandPaletteOpen && !ui.shortcutsOpen) {
-        ui.toggleStage();
+      if (ui.isFullscreen && event.key === 'Escape' && !ui.commandPaletteOpen && !ui.shortcutsOpen) {
+        onExitFullscreen();
         return;
       }
       if (isEditableTarget(event.target)) return;
-      if (ui.commandPaletteOpen) return;
+      if (
+        ui.commandPaletteOpen ||
+        ui.route === 'editor' ||
+        event.defaultPrevented ||
+        (ui.shortcutsOpen && event.key !== 'Escape')
+      )
+        return;
+      if (event.key !== 'Escape' && (event.target as HTMLElement)?.closest?.('[role="dialog"]')) return;
 
       const player = usePlayerStore.getState();
 
@@ -58,10 +68,16 @@ export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFulls
 
       if (lower === 's' && !event.repeat && !ui.shortcutsOpen) {
         event.preventDefault();
-        ui.toggleStage();
+        ui.showStage();
         return;
       }
 
+      if (ui.route === 'player' && (event.key === '[' || event.key === ']')) {
+        event.preventDefault();
+        if (event.key === '[') player.markLoopPointA();
+        else player.markLoopPointB();
+        return;
+      }
       if (lower === 'l') {
         event.preventDefault();
         player.toggleLoop();
@@ -85,8 +101,10 @@ export function useKeyboardShortcuts(onToggleFullscreen: () => void, onExitFulls
           ui.setShortcutsOpen(false);
         } else if (ui.isFullscreen) {
           onExitFullscreen();
-        } else if (ui.mixerOpen && window.innerWidth < 1280) {
+        } else if (ui.mixerOpen) {
           ui.setMixerOpen(false);
+        } else if (ui.sidebarOpen) {
+          ui.setSidebarOpen(false);
         }
       }
     };

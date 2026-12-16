@@ -20,6 +20,7 @@ export interface ProgressiveTrainerConfig {
   stepBpm: number;
   repsPerLevel: number;
   restSeconds: number;
+  restUntil?: number;
   currentBpm: number;
   currentRep: number;
   completedLevels: number;

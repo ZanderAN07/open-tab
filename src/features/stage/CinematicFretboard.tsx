@@ -1,4 +1,11 @@
-import type { TrackInfo, TrackNoteTimeline } from '@/types/music';
+import type { UserPreferences } from '@/types/settings';
+import { expression, slideFret } from './expression';
+import type {
+  TimelineNoteEvent,
+  TrackInfo,
+  TrackNoteTimeline,
+  VibratoSettingsConfig,
+} from '@/types/music';
 import { cameraTarget, glide, surface, updateWindow } from './motion';
 
 const woods = {
@@ -6,13 +13,6 @@ const woods = {
   rosewood: ['#281812', '#734832', '#513225', '#281713', '#e6deca'],
   ebony: ['#141414', '#383634', '#262522', '#11100f', '#c7c6b9'],
 } as const;
-export interface BoardOptions {
-  wood: keyof typeof woods;
-  flat: boolean;
-  ghost: boolean;
-  numbers: boolean;
-  left: boolean;
-}
 const dots = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 type Context = CanvasRenderingContext2D;
 function gradient(c: Context, x: number, y: number, w: number, h: number, ...colors: string[]) {
@@ -30,10 +30,10 @@ function texture(
   h: number,
   step: number,
   dpr: number,
-  count: number,
+
   wire: (f: number) => number,
   location: (f: number) => number,
-  wood: BoardOptions['wood'],
+  wood: UserPreferences['stageWood'],
   capo: number,
 ) {
   const canvas = document.createElement('canvas');
@@ -88,46 +88,11 @@ function texture(
     c.fillStyle = gradient(c, x, 0, 11, 0, '#220f00a6', '#220f0000');
     c.fillRect(x, 0, 11, h + 2);
     c.fillStyle = f
-      ? gradient(
-          c,
-          x - r,
-          0,
-          2 * r,
-          0,
-          '#453d36',
-          '#bebcb3',
-          '#fffef3',
-          '#a7a398',
-          '#5a5650',
-          '#27231e',
-        )
+      ? gradient(c, x - r, 0, 2 * r, 0, '#453d36', '#bebcb3', '#fffef3', '#a7a398', '#5a5650', '#27231e')
       : gradient(c, x - r, 0, 2 * r, 0, '#a99e89', '#fff6d9', '#c9b997');
     c.beginPath();
     c.roundRect(x - r, 0, r * 2, h + 2, r * 0.6);
     c.fill();
-  }
-  for (let i = 0; i < count; i++) {
-    const y = (i + 0.65) * step,
-      r = 0.55 + 1.55 * (i / (count - 1)) ** 1.8,
-      wound = i >= count - 3;
-    c.fillStyle = gradient(c, 0, y + 1, 0, r * 3, '#1b0e0466', '#1b0e0400');
-    c.fillRect(0, y + 1, width, r * 3);
-    c.fillStyle = gradient(
-      c,
-      0,
-      y - r,
-      0,
-      2 * r,
-      '#312c24',
-      wound ? '#f7d9ac' : '#ffffff',
-      '#88847b',
-      '#26221c',
-    );
-    c.fillRect(0, y - r, width, 2 * r);
-    if (wound) {
-      c.fillStyle = '#21190c80';
-      for (let x = 0; x < width; x += 1.45) c.fillRect(x, y - r, 0.48, r * 2);
-    }
   }
   if (capo) {
     const x = location(capo);
@@ -141,21 +106,25 @@ export function CinematicFretboard(
   canvas: HTMLCanvasElement,
   t: TrackNoteTimeline,
   track: TrackInfo,
-  options: BoardOptions,
+  prefs: UserPreferences,
+  vibrato: VibratoSettingsConfig,
 ) {
   const { ctx: c, width: w, height, dpr } = surface(canvas);
   const count = track.tuningMidi.length,
     capo = track.capo;
-  const angle = options.flat
-    ? 0
-    : Math.min(w / height < 1.3 ? 0.63 : 0.28, Math.atan((height * 0.86) / w));
-  const h = Math.min(height * 0.41, w * 0.32, 215),
+  // Give portrait framing a steeper diagonal. Preserve the visible playing
+  // area in shallow practice windows.
+  const angle = Math.min((prefs.stageAngle * Math.PI) / 180, Math.atan((height * 0.79) / w));
+  const h = Math.min(height * 0.54, w * 0.39, 256),
     step = h / (count + 0.3);
-  const length = Math.min(3500, Math.max(930, Math.min(w * 3.55, height * 5.3)));
+  const length = Math.min(
+    4900,
+    Math.max(980, Math.min(w * 3.55, height * 7.3 + w * 0.24)) * prefs.stageZoom,
+  );
   const wire = (f: number) => 8 + length * (1 - 2 ** (-f / 12));
   const location = (f: number) => (f <= 0 ? 8 : (wire(f) + wire(f - 1)) / 2);
   const width = wire(24) + Math.min(460, w * 0.4);
-  const board = texture(width, h, step, dpr, count, wire, location, options.wood, capo);
+  const board = texture(width, h, step, dpr, wire, location, prefs.stageWood, capo);
   const win = { first: 0, next: 0, last: 0 };
   let camera = NaN;
   const span = Math.min(5, Math.max(1.5, (w / length) * 7));
@@ -167,61 +136,145 @@ export function CinematicFretboard(
   glow.addColorStop(0.34, '#73faba9e');
   glow.addColorStop(0.62, '#72ffbd48');
   glow.addColorStop(1, '#50ffae00');
+  const active = new Array<TimelineNoteEvent | undefined>(count);
+  const winding = [0.55, 1.1],
+    solid: number[] = [];
   function draw(tick: number, dt: number, speed: number, playing: boolean) {
     updateWindow(win, t, tick, speed);
-    const target = location(cameraTarget(t, win, tick, capo, span));
-    camera = Number.isNaN(camera) ? target : glide(camera, target, dt);
+    const target = prefs.stageTracking ? location(cameraTarget(t, win, tick, capo, span)) : wire(24) / 2;
+    camera = Number.isNaN(camera) || prefs.stageReduced || !playing ? target : glide(camera, target, dt);
     c.clearRect(0, 0, w, height);
     c.save();
     c.translate(w * 0.5, height * 0.48);
     c.rotate(angle);
-    if (options.left) c.scale(-1, 1);
+    if (prefs.fretboardLeftHanded) c.scale(-1, 1);
+    if (!prefs.stageTracking) c.scale(Math.min(1, w / (wire(24) + 22)), 1);
     c.translate(-camera, -h / 2);
     c.drawImage(board, 0, 0, width, h + 16);
-    if (options.numbers) {
+    if (prefs.stageNumbers) {
       c.fillStyle = '#bab6a9';
       c.font = '500 ' + Math.min(15, step * 0.65) + 'px system-ui';
       c.textAlign = 'center';
       for (const f of dots) {
         c.save();
         c.translate(location(f), h + 34);
-        if (options.left) c.scale(-1, 1);
+        if (prefs.fretboardLeftHanded) c.scale(-1, 1);
         c.rotate(-angle);
         c.fillText(String(f), 0, 0);
         c.restore();
       }
     }
-    const nextTick = t.notes[win.next]?.startTick;
-    for (let i = win.first; i < t.notes.length; i++) {
-      const n = t.notes[i]!,
-        future = i >= win.next;
-      if (future && (!options.ghost || n.startTick !== nextTick)) break;
-      const x = location(n.fret + capo),
-        y = (count - n.stringNumber + 0.65) * step;
-      if (future) {
-        circle(c, x, y, radius);
-        c.strokeStyle = 'rgba(220,238,226,.28)';
-        c.lineWidth = 1.7;
-        c.stroke();
-        continue;
-      }
-      const now = t.timeAt(tick),
-        release = Math.max(0, now - n.endMs);
-      if ((!playing && tick >= n.endTick) || release > 110) continue;
+    active.fill(undefined);
+    const now = t.timeAt(tick);
+    for (let i = win.first; i < win.next; i++) {
+      const n = t.notes[i]!;
+      if (tick < n.endTick || (n.ring && now - n.endMs < 250)) active[count - n.stringNumber] = n;
+    }
+    for (let i = 0; i < count; i++) {
+      const n = active[i],
+        y = (i + 0.65) * step;
+      const r = (count <= 5 ? 1 : 0.65) + 1.65 * (i / (count - 1)) ** 1.7;
+      const x = n ? location(slideFret(n, tick) + capo) : width / 2;
+      const age = n ? now - n.startMs : 0;
+      const pull = n ? expression(n, tick, prefs, vibrato) * step * (i < count / 2 ? 1 : -1) : 0;
+      const center = y + pull;
+      // Both cubic halves meet horizontally under the finger. The far
+      // anchor lies at the scale length, beyond the cropped fingerboard.
+      const nut = wire(capo),
+        bridge = length + 8;
+      const reach = Math.max(step * 7, Math.min(x - nut, step * 12));
+      c.beginPath();
+      c.moveTo(0, y);
+      c.lineTo(nut, y);
+      c.bezierCurveTo(
+        x - Math.min(x - nut, reach),
+        y,
+        x - Math.min(x - nut, reach) * 0.1,
+        center,
+        x,
+        center,
+      );
+      c.bezierCurveTo(x + reach * 0.1, center, x + reach, y, bridge, y);
       c.save();
-      c.globalAlpha =
-        Math.min(1, playing ? 0.58 + (now - n.startMs) / 55 : 1) * (1 - release / 110);
-      c.shadowBlur = 9;
+      c.shadowOffsetY = 3 * dpr;
+      c.shadowColor = '#14090099';
+      c.shadowBlur = 2 * dpr;
+      c.strokeStyle = '#12090380';
+      c.lineWidth = r * 2 + 1;
+      c.stroke();
+      c.restore();
+      c.strokeStyle = '#28221d';
+      c.lineWidth = 2 * r + 0.65;
+      c.stroke();
+      c.strokeStyle = i >= count - 3 ? '#ddbe93' : '#e5e3d9';
+      c.lineWidth = r * 1.44;
+      c.stroke();
+      if (i >= count - 3) {
+        c.strokeStyle = '#291d1266';
+        c.setLineDash(winding);
+        c.stroke();
+        c.setLineDash(solid);
+      }
+      c.strokeStyle = '#fff9debf';
+      c.lineWidth = 0.56;
+      c.stroke();
+      if (!n) continue;
+      const elapsed = n.tremoloTicks
+        ? now - t.timeAt(tick - ((tick - n.startTick) % n.tremoloTicks))
+        : age;
+      const attack =
+        prefs.stageReduced || n.tied
+          ? 0
+          : Math.exp(-elapsed / 70) * (n.tapped || n.legato ? 0.68 : 0.28);
+      const decay =
+        n.dead || n.palmMute
+          ? Math.max(0.16, 1 - age / 150)
+          : Math.max(0, 1 - Math.max(0, now - n.endMs) / 250);
+      c.save();
+      c.globalAlpha = decay;
+      c.shadowBlur = 9 * prefs.stageGlow;
       c.shadowColor = '#61ffb6';
-      c.fillStyle = '#cbffe5';
-      c.fillRect(0, y - 1, width, 2);
+      c.strokeStyle = '#cbffe5';
+      c.lineWidth = 1.8;
+      c.stroke();
+      c.translate(x, center);
       c.shadowBlur = 0;
-      c.translate(x, y);
-      c.fillStyle = glow;
-      const r = radius * 3.8;
-      c.fillRect(-r, -r, r * 2, r * 2);
+      const size = 1 + attack;
+      c.scale(size, size);
+      if (prefs.stageGlow) {
+        c.globalAlpha = decay * Math.min(1, prefs.stageGlow);
+        const extent = radius * 3.8;
+        c.fillStyle = glow;
+        c.fillRect(-extent, -extent, 2 * extent, 2 * extent);
+      }
+      c.globalAlpha = decay;
+      circle(c, 0, 0, radius * 0.76);
+      c.fillStyle = '#f4fff8';
+      c.fill();
+      if (n.harmonic) {
+        circle(c, 0, 0, radius * (1.3 + n.harmonicKind * 0.14));
+        c.stroke();
+      }
+      if (n.dead) {
+        c.strokeStyle = '#20251d';
+        c.beginPath();
+        c.moveTo(-4, -4);
+        c.lineTo(4, 4);
+        c.moveTo(4, -4);
+        c.lineTo(-4, 4);
+        c.stroke();
+      }
       c.restore();
     }
+    if (prefs.stageGhost)
+      for (let i = win.next; i < t.notes.length; i++) {
+        const n = t.notes[i]!;
+        if (n.startTick !== t.notes[win.next]!.startTick) break;
+        circle(c, location(n.fret + capo), (count - n.stringNumber + 0.65) * step, radius);
+        c.strokeStyle = '#dcfce690';
+        c.lineWidth = 1.7;
+        c.stroke();
+      }
     c.restore();
     return Math.abs(camera - target) > 0.05;
   }

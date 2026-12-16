@@ -21,12 +21,7 @@ export interface VibratoSettingsConfig {
   beatWideAmplitude: number;
 }
 
-export type TonePresetId =
-  | 'bypass'
-  | 'studio-clean'
-  | 'warm-tube'
-  | 'rock-cabinet'
-  | 'acoustic-room';
+export type TonePresetId = 'bypass' | 'studio-clean' | 'warm-tube' | 'rock-cabinet' | 'acoustic-room';
 
 export type CabinetIrProfile = 'none' | '1x12-clean' | '2x12-warm' | '4x12-rock' | 'acoustic-body';
 
@@ -148,28 +143,44 @@ export interface EngineError {
   details?: string;
 }
 
-export type TimelineNoteEvent = Readonly<FretboardNoteEvent & {
-  id: string
-  startTick: number
-  endTick: number
-  startMs: number
-  endMs: number
-  barIndex: number
-  beatIndex: number
-  sectionLabel: string
-  vibrato: boolean
-  bendSemitones: number
-  slideType: 'up' | 'down' | null
-  hammerPull: 'H' | 'P' | null
-  palmMute: boolean
-  harmonic: boolean
-}>
+export type PitchCurve = readonly Readonly<{ offset: number; value: number }>[];
+export type TimelineNoteEvent = Readonly<
+  FretboardNoteEvent & {
+    id: string;
+    startTick: number;
+    endTick: number;
+    startMs: number;
+    endMs: number;
+    barIndex: number;
+    beatIndex: number;
+    sectionLabel: string;
+    vibrato: boolean;
+    bend: PitchCurve;
+    whammy: PitchCurve;
+    wide: boolean;
+    beatVibrato: boolean;
+    slideFrom: number;
+    slideTo: number;
+    dead: boolean;
+    tied: boolean;
+    ring: boolean;
+    tapped: boolean;
+    legato: boolean;
+    harmonicKind: number;
+    tremoloTicks: number;
+    bendSemitones: number;
+    slideType: 'up' | 'down' | null;
+    hammerPull: 'H' | 'P' | null;
+    palmMute: boolean;
+    harmonic: boolean;
+  }
+>;
 
 export interface TrackNoteTimeline {
-  readonly notes: readonly TimelineNoteEvent[]
-  readonly measureTicks: readonly number[]
-  readonly sectionMarkers: readonly Readonly<{tick:number,label:string}>[]
-  readonly maxDuration: number
-  readonly timeAt: (tick:number)=>number
-  readonly tickAt: (ms:number)=>number
+  readonly notes: readonly TimelineNoteEvent[];
+  readonly measureTicks: readonly number[];
+  readonly sectionMarkers: readonly Readonly<{ tick: number; label: string }>[];
+  readonly maxDuration: number;
+  readonly timeAt: (tick: number) => number;
+  readonly tickAt: (ms: number) => number;
 }

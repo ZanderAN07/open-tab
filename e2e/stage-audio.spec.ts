@@ -26,6 +26,18 @@ for (const mode of ['original', 'mix']) {
     await expect(id('current-song-title')).toContainText('Emerald Groove');
     await id('audio-mode-' + mode).click();
     await expect(id('play-pause-button')).toBeEnabled();
+    // Confirm the demo has real signal in every bar, not just a valid duration.
+    await expect
+      .poll(() =>
+        page.locator('.seek-strip canvas').evaluate((canvas: HTMLCanvasElement) => {
+          const ctx = canvas.getContext('2d')!;
+          const width = canvas.width / 8;
+          return Array.from({ length: 8 }, (_, i) =>
+            ctx.getImageData(i * width, 0, width, canvas.height).data.some((v) => v > 0),
+          ).every(Boolean);
+        }),
+      )
+      .toBe(true);
     await id('loop-start-bar').fill('2');
     await id('loop-end-bar').fill('2');
     await id('apply-bar-loop-button').click();
@@ -41,19 +53,11 @@ for (const mode of ['original', 'mix']) {
               ({ rate, barMs }) => {
                 const audio = (window as Window & { backing?: HTMLAudioElement }).backing;
                 const progress = document.querySelector<HTMLElement>('.stage-progress div');
-                if (
-                  !audio ||
-                  !progress ||
-                  audio.paused ||
-                  audio.seeking ||
-                  audio.playbackRate !== rate
-                )
+                if (!audio || !progress || audio.paused || audio.seeking || audio.playbackRate !== rate)
                   return false;
                 const stageMs = new DOMMatrix(getComputedStyle(progress).transform).a * 8 * barMs;
                 const mediaMs = audio.currentTime * 1000;
-                return (
-                  stageMs > barMs + 200 && stageMs < 2 * barMs && Math.abs(stageMs - mediaMs) < 100
-                );
+                return stageMs > barMs + 200 && stageMs < 2 * barMs && Math.abs(stageMs - mediaMs) < 100;
               },
               { rate, barMs },
             ),
@@ -69,7 +73,7 @@ for (const mode of ['original', 'mix']) {
     await page.mouse.move(700, 300); // Reveal the idle HUD before clicking.
     await hud.getByLabel('Pause', { exact: true }).click();
     await page.keyboard.press('Escape');
-    await id('inspector-tab-practice').click();
+    await id('practice-trigger').click();
     const trainer = id('progressive-speed-trainer');
     await trainer.getByLabel('Start BPM').fill('84');
     await trainer.getByLabel('Target BPM').fill('112');
@@ -81,6 +85,7 @@ for (const mode of ['original', 'mix']) {
     await checkSync(0.75);
     await expect(speed).toHaveValue('1', { timeout: 6000 });
     await checkSync(1);
+    await page.keyboard.press('Escape');
     await expect(id('trainer-toggle-button')).toContainText(/Start/i, { timeout: 6000 });
     await checkSync(1);
     expect(errors).toEqual([]);

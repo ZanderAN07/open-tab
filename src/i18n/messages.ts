@@ -2,8 +2,14 @@ import type { AppLanguage } from '@/types/settings';
 
 const en = {
   'stage.title': 'Stage',
-  'stage.toggle': 'Toggle Stage Mode',
-  'stage.exit': 'Exit Stage Mode',
+  'stage.preBend':'Pre-bend',
+  'stage.release':'Release',
+  'stage.tap':'Tap',
+  'stage.ring':'Let ring',
+  'stage.tremolo':'Tremolo picking',
+  'stage.whammy':'Whammy bar',
+  'stage.toggle': 'Switch to Stage',
+  'stage.exit': 'Exit Cinema',
   'stage.vertical': '9:16 Vertical',
   'stage.wide': 'Widescreen',
   'stage.wood': 'Fingerboard wood',
@@ -338,8 +344,14 @@ export type MessageKey = keyof typeof en;
 
 const zhCN: Record<MessageKey, string> = {
   'stage.title': '舞台',
-  'stage.toggle': '切换舞台模式',
-  'stage.exit': '退出舞台模式',
+  'stage.preBend':'预推弦',
+  'stage.release':'回弦',
+  'stage.tap':'点弦',
+  'stage.ring':'延音',
+  'stage.tremolo':'轮拨',
+  'stage.whammy':'摇把',
+  'stage.toggle': '进入舞台',
+  'stage.exit': '退出影院',
   'stage.vertical': '9:16 竖屏',
   'stage.wide': '宽屏',
   'stage.wood': '指板木材',

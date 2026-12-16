@@ -13,6 +13,9 @@ export function lowerBound<T>(items: readonly T[], value: number, key: (item: T)
   return lo;
 }
 
+// alphaTab offsets run from 0 to 60 and values are quarter tones.
+const envelope = (points?: model.BendPoint[] | null) =>
+  Object.freeze((points ?? []).map(({ offset, value }) => Object.freeze({ offset, value })));
 type Point = { tick: number; ms: number; rate: number };
 const byTick = (p: Point) => p.tick;
 const byTime = (p: Point) => p.ms;
@@ -62,14 +65,13 @@ export function extractTimeline(
       sectionLabel = masterBar.section.text || masterBar.section.marker;
       sectionMarkers.push(Object.freeze({ tick: start, label: sectionLabel }));
     }
-    if (!staff || staff.isPercussion || score.tracks[index]?.playbackInfo.primaryChannel === 9)
-      continue;
+    if (!staff || staff.isPercussion || score.tracks[index]?.playbackInfo.primaryChannel === 9) continue;
     for (const voice of staff.bars[barIndex]?.voices ?? [])
       for (const beat of voice.beats) {
         const startTick = start + beat.playbackStart,
           endTick = startTick + beat.playbackDuration;
         for (const n of beat.notes) {
-          if (n.string <= 0 || n.fret < 0 || n.isDead) continue;
+          if (n.string <= 0 || (n.fret < 0 && !n.isDead)) continue;
           maxDuration = Math.max(maxDuration, beat.playbackDuration);
           const dest = n.hammerPullDestination;
           const slide = n.slideOutType || n.slideInType;
@@ -89,14 +91,27 @@ export function extractTimeline(
               beatIndex: beat.index,
               sectionLabel,
               stringNumber: n.string,
-              fret: n.fret,
+              fret: Math.max(0, n.fret),
+              bend: envelope(n.bendPoints),
+              whammy: envelope(beat.whammyBarPoints),
+              wide: (n.vibrato || beat.vibrato) === 2,
+              beatVibrato: !n.vibrato && !!beat.vibrato,
+              slideFrom: n.slideInType ? Math.max(0, n.fret + (n.slideInType === 2 ? 2 : -2)) : n.fret,
+              slideTo:
+                n.slideTarget?.fret ?? (n.slideOutType ? Math.max(0, n.fret + (down ? -3 : 3)) : n.fret),
+              dead: !!n.isDead,
+              tied: !!n.isTieDestination,
+              ring: !!(n.isLetRing || beat.isLetRing),
+              tapped: !!(beat.tap || n.isLeftHandTapped),
+              legato: !!n.isHammerPullDestination,
+              harmonicKind: n.harmonicType,
+              tremoloTicks: beat.tremoloPicking?.getDurationAsTicks(beat.duration) ?? 0,
               midiNote: n.realValue,
               noteName: midiToNoteName(n.realValue),
               vibrato: !!(n.vibrato || beat.vibrato),
               bendSemitones:
-                (n.maxBendPoint?.value ??
-                  n.bendPoints?.reduce((v, b) => Math.max(v, b.value), 0) ??
-                  0) / 2,
+                (n.maxBendPoint?.value ?? n.bendPoints?.reduce((v, b) => Math.max(v, b.value), 0) ?? 0) /
+                2,
               slideType: slide ? (down ? 'down' : 'up') : null,
               hammerPull: dest ? (dest.fret > n.fret ? 'H' : 'P') : null,
               palmMute: !!n.isPalmMute,

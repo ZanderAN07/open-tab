@@ -1,4 +1,6 @@
 import {
+  Maximize,
+  Focus,
   AlertTriangle,
   AlignJustify,
   Columns2,
@@ -7,7 +9,8 @@ import {
   Music2,
   Upload,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
@@ -23,18 +26,29 @@ import { useUiStore } from '@/stores/uiStore';
 import type { NotationLayoutMode, StaveDisplayMode } from '@/types/music';
 import { cn } from '@/utils/cn';
 
+const Stage = lazy(() => import('@/features/stage/Stage'));
 interface NotationViewportProps {
+  active: boolean;
+  onCinema: () => void;
   onOpenImportPicker: () => void;
 }
 
 const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; labelKey: MessageKey }> = [
-  { id: 'scoreTab', labelKey: 'notation.tabAndScore' },
   { id: 'tab', labelKey: 'notation.tabOnly' },
   { id: 'score', labelKey: 'notation.scoreOnly' },
+  { id: 'scoreTab', labelKey: 'notation.tabAndScore' },
 ];
 
-export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) {
-  const { t } = useTranslation();
+export function NotationViewport({ active, onCinema, onOpenImportPicker }: NotationViewportProps) {
+  const { t, isZh } = useTranslation();
+  const view = useUiStore((s) => s.preferences.playerView);
+  const cinema = useUiStore((s) => s.isFullscreen);
+  const stage = view === 'stage';
+  const ui = useUiStore.getState();
+  useEffect(() => {
+    if (view !== 'stage' && view !== usePlayerStore.getState().staveMode)
+      usePlayerStore.getState().setStaveMode(view);
+  }, [view]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const notationHostRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<AlphaTabEngineAdapter | null>(null);
@@ -51,10 +65,10 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
   const score = usePlayerStore((s) => s.score);
   const engineError = usePlayerStore((s) => s.engineError);
   const clearEngineError = usePlayerStore((s) => s.clearEngineError);
-  const staveMode = usePlayerStore((s) => s.staveMode);
+
   const layoutMode = usePlayerStore((s) => s.layoutMode);
   const stretchForce = usePlayerStore((s) => s.stretchForce);
-  const setStaveMode = usePlayerStore((s) => s.setStaveMode);
+
   const setLayoutMode = usePlayerStore((s) => s.setLayoutMode);
   const setStretchForce = usePlayerStore((s) => s.setStretchForce);
 
@@ -115,17 +129,14 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
         onSoundFontLoadProgress: (loaded, total) =>
           usePlayerStore.getState().handleSoundFontProgress(loaded, total),
         onSoundFontLoaded: () => usePlayerStore.getState().handleSoundFontLoaded(),
+        onPlayerLoading: () => usePlayerStore.setState({ isPlayerReady: false }),
         onPlayerReady: () => usePlayerStore.getState().handlePlayerReady(),
-        onPlayerStateChanged: (status) =>
-          usePlayerStore.getState().handlePlayerStateChanged(status),
+        onPlayerStateChanged: (status) => usePlayerStore.getState().handlePlayerStateChanged(status),
         onLoopWrapped: () => usePlayerStore.getState().handleLoopWrapped(),
-        onPositionChanged: (position) =>
-          usePlayerStore.getState().handlePositionChanged(position),
+        onPositionChanged: (position) => usePlayerStore.getState().handlePositionChanged(position),
         onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),
-        onPlaybackRangeChanged: (range) =>
-          usePlayerStore.getState().handlePlaybackRangeChanged(range),
-        onToneChainStateChanged: (attached) =>
-          useAudioStore.getState().setToneChainAttached(attached),
+        onPlaybackRangeChanged: (range) => usePlayerStore.getState().handlePlaybackRangeChanged(range),
+        onToneChainStateChanged: (attached) => useAudioStore.getState().setToneChainAttached(attached),
         onError: (error) => usePlayerStore.getState().handleEngineError(error),
       },
     });
@@ -170,14 +181,23 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
       className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)]"
     >
       {/* Slim Contextual Book Study Strip (visible only when studying a Book exercise) */}
-      <BookStudyStrip />
+      {!cinema && <BookStudyStrip />}
 
       {/* Ultra-quiet 36px Notation Display Toolbar */}
-      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]">
+      <div
+        hidden={cinema}
+        className="viewbar flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px]"
+      >
         <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
-          <button data-testid="toggle-stage" className="flex shrink-0 items-center gap-1 px-1.5 hover:text-[var(--accent)]"
-            title={t('stage.toggle') + ' (S)'} onClick={() => useUiStore.getState().toggleStage()}>
-            <Music2 size={13} />{t('stage.title')}
+          <button
+            aria-pressed={stage}
+            data-testid="view-stage"
+            className="flex shrink-0 items-center gap-1 px-1.5 hover:text-[var(--accent)]"
+            title={t('stage.toggle') + ' (S)'}
+            onClick={() => ui.showStage()}
+          >
+            <Music2 size={13} />
+            {t('stage.title')}
           </button>
           <div
             role="group"
@@ -188,11 +208,12 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setStaveMode(opt.id)}
+                onClick={() => ui.updatePreferences({ playerView: opt.id })}
+                aria-pressed={view === opt.id}
                 data-testid={`stave-mode-${opt.id}`}
                 className={cn(
                   'whitespace-nowrap rounded px-2 py-0.5 text-[10.5px] font-medium transition-colors cursor-pointer',
-                  staveMode === opt.id
+                  view === opt.id
                     ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]',
                 )}
@@ -205,7 +226,11 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
           <div
             role="group"
             aria-label="Scroll layout mode"
-            className="hidden shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex"
+            className={
+              stage
+                ? 'hidden'
+                : 'hidden shrink-0 items-center rounded-md bg-[var(--bg-app)] p-0.5 sm:flex'
+            }
           >
             {(
               [
@@ -237,7 +262,11 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             aria-label="Measure spacing"
             value={String(stretchForce)}
             onChange={(e) => setStretchForce(Number(e.target.value))}
-            className="hidden h-6 min-w-[88px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none xl:block cursor-pointer"
+            className={
+              stage
+                ? 'hidden'
+                : 'hidden h-6 min-w-[88px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[10.5px] text-[var(--text-secondary)] focus:border-[var(--border-strong)] focus:outline-none xl:block cursor-pointer'
+            }
           >
             <option value="0.8">{t('notation.compact')}</option>
             <option value="1">{t('notation.standard')}</option>
@@ -261,9 +290,31 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
           )}
 
           <AudioSourceControl />
+          <button
+            className="focus-practice"
+            title={isZh ? '专注练习' : 'Focus practice'}
+            onClick={() => {
+              ui.setMixerOpen(false);
+              ui.setSidebarOpen(false);
+              ui.setMobileBookPane('score');
+            }}
+          >
+            <Focus size={16} />
+          </button>
+          <button
+            aria-label={isZh ? '影院' : 'Cinema'}
+            className="cinema"
+            data-testid="toggle-stage"
+            onClick={onCinema}
+            title={isZh ? '影院全屏 (F)' : 'Cinema (F)'}
+          >
+            <Maximize size={15} />
+            <span>{isZh ? '影院' : 'Cinema'}</span>
+          </button>
 
           <button
             type="button"
+            hidden={stage}
             onClick={toggleFretboard}
             aria-pressed={fretboardOpen}
             data-testid="toggle-fretboard-button"
@@ -292,9 +343,7 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
             <div>
               <p className="font-medium text-[var(--danger)]">{activeError}</p>
               {activeErrorDetails && (
-                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                  {activeErrorDetails}
-                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{activeErrorDetails}</p>
               )}
             </div>
           </div>
@@ -311,46 +360,55 @@ export function NotationViewport({ onOpenImportPicker }: NotationViewportProps) 
         </div>
       )}
 
-      {/* Score Canvas — the central hero */}
-      <div
-        ref={scrollContainerRef}
-        data-testid="notation-scroll-container"
-        className={cn(
-          'relative flex-1 overflow-y-auto overflow-x-auto px-5 py-5 transition-colors sm:px-8',
-          surfaceClass,
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {active && stage && score && (
+          <Suspense fallback={null}>
+            <Stage cinema={cinema} onExit={onCinema} />
+          </Suspense>
         )}
-      >
-        {!activePayload && !isLoadingTab && !score && (
-          <div className="mx-auto flex max-w-md flex-col items-center justify-center py-20 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-elevated)]">
-              <Music2 className="h-5 w-5 text-[var(--accent)]" />
-            </div>
-            <h2 className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
-              Open a Guitar Pro or MusicXML file
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Choose an original study from the library or import your own GP3, GP4, GP5, GPX, GP,
-              or MusicXML file locally.
-            </p>
-            <Button variant="accent" className="mt-4" onClick={onOpenImportPicker}>
-              <Upload className="h-3.5 w-3.5" />
-              Import Local File
-            </Button>
-          </div>
-        )}
-
+        {/* Score Canvas — the central hero */}
         <div
-          ref={notationHostRef}
-          data-testid="alphatab-surface"
+          inert={stage && !!score}
+          style={stage && score ? { opacity: 0, pointerEvents: 'none' } : undefined}
+          ref={scrollContainerRef}
+          data-testid="notation-scroll-container"
           className={cn(
-            'min-h-[300px] pb-20',
-            layoutMode === 'page' ? 'mx-auto max-w-[1040px]' : 'w-max',
+            'relative flex-1 overflow-y-auto overflow-x-auto px-5 py-5 transition-colors sm:px-8',
+            surfaceClass,
           )}
-        />
-      </div>
+        >
+          {!activePayload && !isLoadingTab && !score && (
+            <div className="mx-auto flex max-w-md flex-col items-center justify-center py-20 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--bg-elevated)]">
+                <Music2 className="h-5 w-5 text-[var(--accent)]" />
+              </div>
+              <h2 className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
+                Open a Guitar Pro or MusicXML file
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Choose an original study from the library or import your own GP3, GP4, GP5, GPX, GP, or
+                MusicXML file locally.
+              </p>
+              <Button variant="accent" className="mt-4" onClick={onOpenImportPicker}>
+                <Upload className="h-3.5 w-3.5" />
+                Import Local File
+              </Button>
+            </div>
+          )}
 
-      {/* Expandable Synchronized Virtual Fretboard */}
-      {fretboardOpen && <VirtualFretboard />}
+          <div
+            ref={notationHostRef}
+            data-testid="alphatab-surface"
+            className={cn(
+              'min-h-[300px] pb-20',
+              layoutMode === 'page' ? 'mx-auto max-w-[1040px]' : 'w-max',
+            )}
+          />
+        </div>
+
+        {/* Expandable Synchronized Virtual Fretboard */}
+      </div>
+      {!stage && fretboardOpen && <VirtualFretboard />}
     </section>
   );
 }

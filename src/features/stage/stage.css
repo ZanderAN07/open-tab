@@ -1,7 +1,7 @@
 .ot-stage {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 49;
+  z-index: 1;
   display: grid;
   place-items: center;
   background: #0b0b09;
@@ -183,5 +183,62 @@
     padding: 0 5px;
     height: 31px;
     min-width: 30px;
+  }
+}
+.stage-skip {
+  position: absolute;
+  min-height: 44px;
+  right: 8%;
+  top: 34%;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #21231e;
+  color: #b8cebf;
+  font-size: 12px;
+}
+@container (aspect-ratio<1) {
+  .ot-stage h1 {
+    font-size: min(8.5cqw, 5.6cqh) !important;
+  }
+  .ot-stage header {
+    top: 4%;
+  }
+  .stage-tab {
+    height: 25%;
+    top: 25%;
+  }
+}
+@container (height<360px) and (aspect-ratio>1.6) {
+  .ot-stage header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    top: 2%;
+    left: 6%;
+    right: 6%;
+  }
+  .ot-stage header div {
+    display: none;
+  }
+  .ot-stage h1 {
+    font-size: clamp(15px, 8cqh, 25px) !important;
+    max-width: 60%;
+  }
+  .stage-tab {
+    height: 38%;
+    top: 12%;
+  }
+  .stage-tech {
+    top: 49%;
+    left: 65%;
+  }
+  .stage-neck {
+    height: 53%;
+  }
+}
+@media (max-width: 700px) {
+  .stage-hud :is(button, select) {
+    height: 44px;
+    min-width: 44px;
   }
 }
