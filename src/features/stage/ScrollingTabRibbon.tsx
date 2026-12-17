@@ -10,11 +10,12 @@ function bendLabel(v: number) {
 function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['t']) {
   const signs = [],
     names = [];
+  let bend = null;
   if (n.bendSemitones) {
     const amount = bendLabel(n.bendSemitones / 2);
     const release = (n.bendPoints.at(-1)?.value ?? 0) < n.bendSemitones * 2;
     const pre = (n.bendPoints[0]?.value ?? 0) > 0;
-    signs.push((pre ? '↑' : '↗') + amount + (release ? '↘' : ''));
+    bend = { amount, pre, release };
     if (pre) names.push(t('stage.preBend'));
     if (release) names.push(t('stage.release'));
     names.push(t('stage.bend') + ' ' + (amount === 'full' ? t('stage.full') : amount));
@@ -56,10 +57,61 @@ function annotation(n: TimelineNoteEvent, t: ReturnType<typeof useTranslation>['
     names.push(t('stage.harmonic'));
   }
   return {
+    bend,
     sign: signs.join(' '),
     name: names.join(' · '),
     text: n.dead ? '×' : n.tieFrom !== null ? '(' + n.fret + ')' : String(n.fret),
   };
+}
+// Follow tablature convention: the curve leaves the fret horizontally and
+// reaches the arrow vertically. Pre-bends start upright instead.
+function drawBend(
+  c: CanvasRenderingContext2D,
+  bend: NonNullable<ReturnType<typeof annotation>['bend']>,
+  start: number,
+  y: number,
+  top: number,
+  step: number,
+  span: number,
+) {
+  const labelSize = Math.max(8, Math.min(17, step * 0.6));
+  const tip = Math.max(labelSize + 4, top - step * 1.1, y - step * 2.7);
+  const arrow = Math.min(10, step * 0.35);
+  const peak = start + (bend.pre ? 0 : span * (bend.release ? 0.52 : 1));
+  const stem = tip + arrow * 0.86;
+  c.save();
+  c.strokeStyle = c.fillStyle;
+  c.lineWidth = Math.max(1.2, arrow * 0.19);
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(start, y);
+  c.quadraticCurveTo(peak, y, peak, stem);
+  c.stroke();
+  function head(x: number, at: number, height: number) {
+    c.beginPath();
+    c.moveTo(x, at);
+    c.lineTo(x - arrow * 0.48, at + height);
+    c.lineTo(x + arrow * 0.48, at + height);
+    c.closePath();
+    c.fill();
+  }
+  head(peak, tip, arrow);
+  if (bend.release) {
+    const end = start + span;
+    c.beginPath();
+    c.moveTo(peak + arrow * 0.6, stem);
+    c.quadraticCurveTo(end, stem, end, y - arrow * 0.86);
+    c.stroke();
+    head(end, y, -arrow);
+  }
+  c.font = '500 ' + labelSize + 'px system-ui';
+  c.fillText(
+    bend.amount,
+    peak,
+    tip - labelSize * 0.72,
+    Math.max(14, Math.min(span + 6, labelSize * 2.4)),
+  );
+  c.restore();
 }
 const identity = (n: number) => n;
 export function ScrollingTabRibbon(
@@ -77,13 +129,23 @@ export function ScrollingTabRibbon(
   if (labels[0] === 'E') labels[0] = 'e';
   const notes = timeline.notes,
     marks = notes.map((n) => annotation(n, t));
+  const hasBends = annotations && marks.some((mark) => mark.bend);
   const head = w * 0.28,
-    step = Math.min(39, h / (count + 1)),
-    top = (h - step * (count - 1)) / 2;
+    step = Math.min(39, h / (count + (hasBends ? 1.7 : 1))),
+    top = (h - step * (count - 1)) / 2 + (hasBends ? step * 0.65 : 0);
   const font = Math.max(9, Math.min(21, step * 0.73)),
     scale = Math.max(126, Math.min(186, w * 0.175)) / 960;
   // Reserve enough room for adjacent two-digit frets, including grace notes.
   const widths = new Float32Array(notes.length).fill(step * 0.98);
+  // Bound each arrow by the next onset, even when it is on another string.
+  const spaces = new Float32Array(notes.length);
+  let next = Infinity;
+  for (let i = notes.length - 1; i >= 0; i--) {
+    const n = notes[i]!;
+    const following = notes[i + 1];
+    if (following && following.startTick > n.startTick) next = following.startTick;
+    spaces[i] = (next - n.startTick) * scale;
+  }
   const lastByString = new Map<number, number>();
   notes.forEach((note, i) => {
     const prev = lastByString.get(note.stringNumber);
@@ -132,6 +194,7 @@ export function ScrollingTabRibbon(
       }
     }
     let name = '';
+    let namedBend = false;
     for (
       let i = firstNote(timeline, Math.min(left, tick - timeline.maxDuration));
       i < notes.length;
@@ -142,7 +205,10 @@ export function ScrollingTabRibbon(
       if (n.startTick > right) break;
       const active = n.startTick <= tick && tick < n.endTick,
         played = tick >= n.endTick;
-      if (annotations && active && mark.name && !name) name = mark.name;
+      if (annotations && active && mark.name && (!name || (mark.bend && !namedBend))) {
+        name = mark.name;
+        namedBend = !!mark.bend;
+      }
       const x = head + (n.startTick - tick) * scale,
         y = top + (count - n.stringNumber) * step;
       if (x < w * 0.08 || x > w * 0.96) continue;
@@ -164,6 +230,19 @@ export function ScrollingTabRibbon(
       c.font = '600 ' + size + 'px system-ui';
       c.fillText(mark.text, x, y, widths[i]!);
       c.shadowBlur = 0;
+      if (annotations && mark.bend) {
+        const inset = Math.min(widths[i]!, c.measureText(mark.text).width) / 2 + 4;
+        const span = Math.max(7, Math.min(step * 3.3, spaces[i]! - inset - font * 0.9));
+        c.fillStyle = played ? '#86847b' : active ? '#9ee2bc' : '#e2eee8';
+        // Fade the whole symbol in together as its arrowhead enters the ribbon.
+        const room = w * 0.96 - x - inset - (mark.bend.pre && !mark.bend.release ? 0 : span);
+        if (room > 0) {
+          const opacity = c.globalAlpha;
+          c.globalAlpha *= Math.min(1, room / step);
+          drawBend(c, mark.bend, x + inset, y, top, step, span);
+          c.globalAlpha = opacity;
+        }
+      }
       if (annotations && mark.sign) {
         c.font = '500 ' + Math.min(12, step * 0.42) + 'px system-ui';
         c.fillStyle = played ? '#66645d' : active ? '#9ee2bc' : '#c0beb4';
