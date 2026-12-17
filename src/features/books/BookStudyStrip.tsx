@@ -13,7 +13,7 @@ import { useUiStore } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
 
 /**
- * Slim 36px contextual breadcrumb strip displayed right above the notation toolbar
+ * Contextual breadcrumb group in the player header
  * while studying a curated Book Exercise. Full written instruction lives cleanly in
  * the dedicated right Lesson Guide panel (never stealing vertical score height).
  */
@@ -77,7 +77,8 @@ export function BookStudyStrip() {
             setRoute('books');
           }}
           data-testid="book-strip-breadcrumb"
-          title="Return to Book Overview"
+          title={language==='zh-CN'?'返回书籍概览':'Return to Book Overview'}
+          aria-label={displayBookTitle}
           className="inline-flex min-w-0 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)] cursor-pointer"
         >
           <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />

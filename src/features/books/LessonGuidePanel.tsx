@@ -1,5 +1,4 @@
 import {
-  AlertCircle,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -87,8 +86,7 @@ export function LessonGuidePanel() {
         exLoc.commonMistakes && exLoc.commonMistakes.length > 0
           ? exLoc.commonMistakes
           : base.commonMistakes,
-      checklist:
-        exLoc.checklist && exLoc.checklist.length > 0 ? exLoc.checklist : base.checklist,
+      checklist: exLoc.checklist && exLoc.checklist.length > 0 ? exLoc.checklist : base.checklist,
       measureNotes:
         exLoc.measureNotes && exLoc.measureNotes.length > 0
           ? exLoc.measureNotes
@@ -319,11 +317,11 @@ export function LessonGuidePanel() {
             <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               {t('lesson.section.concept')}
             </h3>
-            <p className="text-[13px] font-medium leading-[1.6] text-[var(--text-primary)]">
+            <p className="text-[13px] font-medium leading-[1.7] text-[var(--text-primary)]">
               {exercise.summary || exercise.focus}
             </p>
             {exercise.theoryExplanation && (
-              <p className="text-[12.5px] leading-[1.65] text-[var(--text-secondary)]">
+              <p className="text-[13px] leading-[1.7] text-[var(--text-secondary)]">
                 {exercise.theoryExplanation}
               </p>
             )}
@@ -333,12 +331,12 @@ export function LessonGuidePanel() {
           {exercise.mechanics && (
             <section
               data-testid="lesson-section-mechanics"
-              className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
+              className="space-y-3 border-t border-[var(--border-subtle)] pt-6"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t('lesson.section.mechanics')}
               </h3>
-              <dl className="space-y-3 text-[12.5px] leading-[1.6]">
+              <dl className="space-y-3 text-[13px] leading-[1.7]">
                 <div>
                   <dt className="text-[11px] font-semibold text-[var(--text-primary)]">
                     {t('lesson.frettingHand')}
@@ -363,12 +361,12 @@ export function LessonGuidePanel() {
           {exercise.practiceSteps && exercise.practiceSteps.length > 0 && (
             <section
               data-testid="lesson-section-practice"
-              className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
+              className="space-y-3 border-t border-[var(--border-subtle)] pt-6"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t('lesson.section.practice')}
               </h3>
-              <ol className="space-y-2.5 text-[12.5px] leading-[1.6] text-[var(--text-secondary)]">
+              <ol className="space-y-2.5 text-[13px] leading-[1.7] text-[var(--text-secondary)]">
                 {exercise.practiceSteps.map((step, idx) => (
                   <li key={step} className="flex items-start gap-2.5">
                     <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] font-mono text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
@@ -384,12 +382,22 @@ export function LessonGuidePanel() {
                   <h4 className="text-[10.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                     {t('lesson.barByBar')}
                   </h4>
-                  <ul className="divide-y divide-[var(--border-subtle)]/70 border-y border-[var(--border-subtle)]/70 text-[12px] leading-[1.55]">
+                  <ul className="divide-y divide-[var(--border-subtle)]/70 border-y border-[var(--border-subtle)]/70 text-[12px] leading-[1.7]">
                     {exercise.measureNotes.map((mn) => (
                       <li key={mn.bars} className="flex items-baseline gap-2.5 py-1.5">
-                        <span className="w-16 shrink-0 font-mono text-[10.5px] font-semibold text-[var(--accent)]">
+                        <button
+                          className="lesson-bars"
+                          disabled={isLoadingExercise || trainerEnabled || !score}
+                          title={language === 'zh-CN' ? '循环此乐段' : 'Loop these bars'}
+                          onClick={() => {
+                            const [a, b = a] = mn.bars.match(/\d+/g)?.map(Number) ?? [];
+                            if (!a || !b || !score || b > score.measures.length) return;
+                            setLoopMeasures(a, b);
+                            useUiStore.getState().setMobileBookPane('score');
+                          }}
+                        >
                           {mn.bars}
-                        </span>
+                        </button>
                         <span className="min-w-0 flex-1 text-[var(--text-secondary)]">
                           {mn.note}
                         </span>
@@ -405,19 +413,18 @@ export function LessonGuidePanel() {
           {exercise.commonMistakes && exercise.commonMistakes.length > 0 && (
             <section
               data-testid="lesson-section-mistakes"
-              className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
+              className="space-y-3 border-t border-[var(--border-subtle)] pt-6"
             >
               <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t('lesson.section.mistakes')}
               </h3>
-              <ul className="space-y-3 text-[12.5px] leading-[1.6]">
+              <ul className="space-y-3 text-[13px] leading-[1.7]">
                 {exercise.commonMistakes.map((item) => (
                   <li key={item.mistake} className="space-y-1">
-                    <p className="flex items-start gap-1.5 font-medium text-[var(--text-primary)]">
-                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warning)]" />
+                    <p className="border-l-2 border-[var(--danger)]/50 pl-3 font-medium text-[var(--text-primary)]">
                       <span>{item.mistake}</span>
                     </p>
-                    <p className="pl-5 text-[var(--text-secondary)]">
+                    <p className="border-l-2 border-[var(--accent)]/50 pl-3 text-[var(--text-secondary)]">
                       <span className="font-medium text-[var(--accent)]">
                         {t('lesson.fixPrefix')}
                       </span>
@@ -433,7 +440,7 @@ export function LessonGuidePanel() {
           {checklist.length > 0 && (
             <section
               data-testid="lesson-section-checklist"
-              className="space-y-3 border-t border-[var(--border-subtle)] pt-5"
+              className="space-y-3 border-t border-[var(--border-subtle)] pt-6"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -451,7 +458,7 @@ export function LessonGuidePanel() {
                     <label
                       key={criterion}
                       data-testid={`lesson-checklist-item-${idx}`}
-                      className="flex items-start gap-2.5 text-[12.5px] leading-[1.55] cursor-pointer"
+                      className="flex items-start gap-2.5 text-[13px] leading-[1.7] cursor-pointer"
                     >
                       <input
                         type="checkbox"

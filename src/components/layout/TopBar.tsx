@@ -61,11 +61,10 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
 
-
-
   return (
     <header
-      data-testid="top-bar" data-playing={status === "playing" || undefined}
+      data-testid="top-bar"
+      data-playing={status === 'playing' || undefined}
       className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3"
     >
       {/* Left: Brand + contextual player controls */}
@@ -98,7 +97,11 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
         </button>
 
         {route === 'player' && score && score.tracks.length > 0 && (
-          <TrackPicker tracks={score.tracks} selected={renderedTrackIndices[0] ?? 0} onSelect={selectTrack} />
+          <TrackPicker
+            tracks={score.tracks}
+            selected={renderedTrackIndices[0] ?? 0}
+            onSelect={selectTrack}
+          />
         )}
       </div>
 
@@ -152,6 +155,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           data-testid="command-palette-trigger"
+          aria-label={t('topbar.quickSearch')}
           title={`${t('topbar.quickSearch')} (Cmd/Ctrl + K)`}
           className="inline-flex h-7 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:inline-flex cursor-pointer"
         >
@@ -171,86 +175,92 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           {language === 'en' ? '中文' : 'EN'}
         </button>
 
-        <Button size="icon-sm" variant="ghost" popoverTarget="view-menu" data-testid="view-options" title={language==='en'?'View options':'视图选项'} aria-label={language==='en'?'View options':'视图选项'}>
-          <PanelsTopLeft size={15}/>
-          <span>{language==='en'?'View':'视图'}</span>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          popoverTarget="view-menu"
+          data-testid="view-options"
+          title={language === 'en' ? 'View options' : '视图选项'}
+          aria-label={language === 'en' ? 'View options' : '视图选项'}
+        >
+          <PanelsTopLeft size={15} />
+          <span>{language === 'en' ? 'View' : '视图'}</span>
         </Button>
         <div id="view-menu" className="studio-menu" popover="auto">
-        {route === 'player' && (
-          <>
-            <select
-              aria-label="Workspace preset"
-              data-testid="workspace-preset-select"
-              value={workspacePreset}
-              onChange={(e) => applyWorkspacePreset(e.target.value as WorkspacePreset)}
-              className="block h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
-            >
-              <option value="studio">{t('topbar.workspace.studio')}</option>
-              <option value="practice">{t('topbar.workspace.practice')}</option>
-              <option value="reading">{t('topbar.workspace.reading')}</option>
-              <option value="minimal">{t('topbar.workspace.minimal')}</option>
-              <option value="editing">{t('topbar.workspace.editing')}</option>
-            </select>
-
-            <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={zoomOut}
-                disabled={zoom <= MIN_ZOOM}
-                aria-label="Zoom out notation"
-                data-testid="zoom-out-button"
-                className="h-6 w-6"
+          {route === 'player' && (
+            <>
+              <select
+                aria-label="Workspace preset"
+                data-testid="workspace-preset-select"
+                value={workspacePreset}
+                onChange={(e) => applyWorkspacePreset(e.target.value as WorkspacePreset)}
+                className="block h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
               >
-                <ZoomOut className="h-3 w-3" />
-              </Button>
-              <button
-                type="button"
-                onClick={resetZoom}
-                data-testid="zoom-readout"
-                title="Reset zoom to 100%"
-                className="w-9 text-center font-mono text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer tabular-nums"
-              >
-                {Math.round(zoom * 100)}%
-              </button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                onClick={zoomIn}
-                disabled={zoom >= MAX_ZOOM}
-                aria-label="Zoom in notation"
-                data-testid="zoom-in-button"
-                className="h-6 w-6"
-              >
-                <ZoomIn className="h-3 w-3" />
-              </Button>
-            </div>
-          </>
-        )}
+                <option value="studio">{t('topbar.workspace.studio')}</option>
+                <option value="practice">{t('topbar.workspace.practice')}</option>
+                <option value="reading">{t('topbar.workspace.reading')}</option>
+                <option value="minimal">{t('topbar.workspace.minimal')}</option>
+                <option value="editing">{t('topbar.workspace.editing')}</option>
+              </select>
 
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
-          title={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
-          data-testid="theme-toggle-button"
-        >
-          {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-        </Button>
+              <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={zoomOut}
+                  disabled={zoom <= MIN_ZOOM}
+                  aria-label="Zoom out notation"
+                  data-testid="zoom-out-button"
+                  className="h-6 w-6"
+                >
+                  <ZoomOut className="h-3 w-3" />
+                </Button>
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  data-testid="zoom-readout"
+                  title="Reset zoom to 100%"
+                  className="w-9 text-center font-mono text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer tabular-nums"
+                >
+                  {Math.round(zoom * 100)}%
+                </button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={zoomIn}
+                  disabled={zoom >= MAX_ZOOM}
+                  aria-label="Zoom in notation"
+                  data-testid="zoom-in-button"
+                  className="h-6 w-6"
+                >
+                  <ZoomIn className="h-3 w-3" />
+                </Button>
+              </div>
+            </>
+          )}
 
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setShortcutsOpen(true)}
-          aria-label="Keyboard shortcuts"
-          title="Keyboard Shortcuts"
-          data-testid="shortcuts-button"
-          className="inline-flex"
-        >
-          <Keyboard className="h-3.5 w-3.5" />
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
+            title={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
+            data-testid="theme-toggle-button"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </Button>
 
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => setShortcutsOpen(true)}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard Shortcuts"
+            data-testid="shortcuts-button"
+            className="inline-flex"
+          >
+            <Keyboard className="h-3.5 w-3.5" />
+          </Button>
         </div>
         {route === 'player' && (
           <Button
@@ -258,7 +268,9 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
             size="icon-sm"
             onClick={toggleMixer}
             aria-label={isBookMode ? 'Toggle lesson guide panel' : 'Toggle studio inspector'}
-            title={isBookMode ? 'Lesson Guide & Studio Inspector' : 'Track Mixer & Practice Inspector'}
+            title={
+              isBookMode ? 'Lesson Guide & Studio Inspector' : 'Track Mixer & Practice Inspector'
+            }
             data-testid="toggle-mixer-button"
             className={isBookMode ? 'hidden lg:inline-flex' : undefined}
           >
@@ -270,11 +282,17 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           variant={isFullscreen ? 'active' : 'ghost'}
           size="icon-sm"
           onClick={onToggleFullscreen}
-          aria-label={isFullscreen ? 'Exit fullscreen practice mode' : 'Enter fullscreen practice mode'}
+          aria-label={
+            isFullscreen ? 'Exit fullscreen practice mode' : 'Enter fullscreen practice mode'
+          }
           title="Fullscreen practice mode (F)"
           data-testid="fullscreen-toggle-button"
         >
-          {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          {isFullscreen ? (
+            <Minimize2 className="h-3.5 w-3.5" />
+          ) : (
+            <Maximize2 className="h-3.5 w-3.5" />
+          )}
         </Button>
 
         <Button

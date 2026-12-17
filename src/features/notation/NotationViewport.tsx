@@ -114,6 +114,28 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
         onRenderStarted: () => usePlayerStore.getState().handleRenderStarted(),
         onRenderFinished: () => {
           usePlayerStore.getState().handleRenderFinished();
+          // alphaTab centers score headings without wrapping. Fit only overflowing
+          // headings, keeping the scale and hit targets of the music unchanged.
+          const firstPage = container.querySelector('svg');
+          if (firstPage) {
+            const headings = firstPage.querySelectorAll<SVGTextElement>(
+              'text[text-anchor="middle"]',
+            );
+            for (const text of headings) {
+              const center = Number(text.getAttribute('x'));
+              if (
+                Math.abs(center - firstPage.width.baseVal.value / 2) > 1 ||
+                Number(text.getAttribute('y')) > 80
+              )
+                continue;
+              const width = text.getComputedTextLength();
+              const available = center * 2 - 16;
+              if (available > 0 && width > available) {
+                text.style.fontSize =
+                  (parseFloat(getComputedStyle(text).fontSize) * available) / width + 'px';
+              }
+            }
+          }
           if (pendingScrollResetRef.current) {
             pendingScrollResetRef.current = false;
             window.setTimeout(() => {
@@ -129,12 +151,15 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
         onSoundFontLoaded: () => usePlayerStore.getState().handleSoundFontLoaded(),
         onPlayerLoading: () => usePlayerStore.setState({ isPlayerReady: false }),
         onPlayerReady: () => usePlayerStore.getState().handlePlayerReady(),
-        onPlayerStateChanged: (status) => usePlayerStore.getState().handlePlayerStateChanged(status),
+        onPlayerStateChanged: (status) =>
+          usePlayerStore.getState().handlePlayerStateChanged(status),
         onLoopWrapped: () => usePlayerStore.getState().handleLoopWrapped(),
         onPositionChanged: (position) => usePlayerStore.getState().handlePositionChanged(position),
         onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),
-        onPlaybackRangeChanged: (range) => usePlayerStore.getState().handlePlaybackRangeChanged(range),
-        onToneChainStateChanged: (attached) => useAudioStore.getState().setToneChainAttached(attached),
+        onPlaybackRangeChanged: (range) =>
+          usePlayerStore.getState().handlePlaybackRangeChanged(range),
+        onToneChainStateChanged: (attached) =>
+          useAudioStore.getState().setToneChainAttached(attached),
         onError: (error) => usePlayerStore.getState().handleEngineError(error),
       },
     });
@@ -179,7 +204,6 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
       className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)]"
     >
       {/* Slim Contextual Book Study Strip (visible only when studying a Book exercise) */}
-
 
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div
@@ -309,8 +333,6 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
             <Maximize size={15} />
             <span>{isZh ? '影院' : 'Cinema'}</span>
           </button>
-
-
         </div>
       </div>
 
@@ -326,7 +348,9 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
             <div>
               <p className="font-medium text-[var(--danger)]">{activeError}</p>
               {activeErrorDetails && (
-                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{activeErrorDetails}</p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  {activeErrorDetails}
+                </p>
               )}
             </div>
           </div>
@@ -369,8 +393,8 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
                 Open a Guitar Pro or MusicXML file
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Choose an original study from the library or import your own GP3, GP4, GP5, GPX, GP, or
-                MusicXML file locally.
+                Choose an original study from the library or import your own GP3, GP4, GP5, GPX, GP,
+                or MusicXML file locally.
               </p>
               <Button variant="accent" className="mt-4" onClick={onOpenImportPicker}>
                 <Upload className="h-3.5 w-3.5" />

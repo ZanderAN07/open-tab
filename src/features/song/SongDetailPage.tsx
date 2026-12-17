@@ -122,7 +122,7 @@ export function SongDetailPage() {
               )}
             </div>
 
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1 className="editorial mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               {tab.title}
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">

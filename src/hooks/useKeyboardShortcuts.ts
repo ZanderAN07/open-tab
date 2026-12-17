@@ -30,6 +30,8 @@ export function useKeyboardShortcuts(
       }
 
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // Let the browser dismiss the topmost menu without also closing the workspace behind it.
+      if (event.key === 'Escape' && document.querySelector('.studio-menu:popover-open')) return;
       if (ui.isFullscreen && event.key === 'Escape' && !ui.commandPaletteOpen && !ui.shortcutsOpen) {
         onExitFullscreen();
         return;

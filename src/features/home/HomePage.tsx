@@ -1,16 +1,8 @@
-import {
-  ArrowRight,
-  Clock,
-  Database,
-  Flame,
-  FolderPlus,
-  Music,
-  Play,
-  Sliders,
-  Star,
-  Upload,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useBookStore } from '@/stores/bookStore';
+import { localizeCatalogEntry, makeProgressKey, resolveBookAssetUrl } from '@/services/bookService';
+import { playFromLibrary } from '@/features/player/playFromLibrary';
+import { ArrowRight, BookOpen, FolderPlus, Music, Play, Sliders, Star, Upload } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useLibraryStore } from '@/stores/libraryStore';
@@ -24,7 +16,22 @@ interface HomePageProps {
 }
 
 export function HomePage({ onOpenImportPicker }: HomePageProps) {
-  const { t, masteryLabel } = useTranslation();
+  const { t, masteryLabel, isZh, language } = useTranslation();
+  const {
+    catalog,
+    initBooksCatalog,
+    selectBook,
+    activeStudy,
+    progress,
+    zhOverlaysByBook,
+    ensureBookLocalization,
+  } = useBookStore();
+  useEffect(() => {
+    void initBooksCatalog();
+  }, [initBooksCatalog]);
+  useEffect(() => {
+    if (isZh) for (const book of catalog) void ensureBookLocalization(book.id, language);
+  }, [isZh, language, catalog, ensureBookLocalization]);
   const tabs = useLibraryStore((s) => s.tabs);
   const collections = useLibraryStore((s) => s.collections);
   const catalogReport = useLibraryStore((s) => s.catalogReport);
@@ -84,11 +91,16 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
       }));
 
     return [
-      { id: 'all', label: 'All Verified Scores', query: '', count: tabs.length },
+      {
+        id: 'all',
+        label: isZh ? '全部曲谱' : 'All Verified Scores',
+        query: '',
+        count: tabs.length,
+      },
       ...topGenres,
       {
         id: 'electric',
-        label: 'Electric & Bass',
+        label: isZh ? '电吉他和贝斯' : 'Electric & Bass',
         query: 'electric',
         count: count(
           (t) =>
@@ -99,18 +111,18 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
       },
       {
         id: 'beginner',
-        label: 'Beginner-Friendly',
+        label: isZh ? '适合新手' : 'Beginner-Friendly',
         query: 'beginner',
         count: count((t) => t.difficulty === 'Beginner'),
       },
       {
         id: 'uploads',
-        label: 'User Uploads',
+        label: isZh ? '本地导入' : 'User Uploads',
         query: 'local',
         count: count((t) => t.source === 'local'),
       },
     ];
-  }, [tabs]);
+  }, [tabs, isZh]);
 
   const topComposers = useMemo(() => {
     const counts = new Map<string, number>();
@@ -119,9 +131,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
       if (!name) continue;
       counts.set(name, (counts.get(name) ?? 0) + 1);
     }
-    return [...counts.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   }, [tabs]);
 
   // Curated cross-dataset highlights (originals + Mutopia + GuitarSet)
@@ -157,137 +167,172 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
     setRoute('library');
   };
 
+  const study =
+    activeStudy && activeTabId === `book:${activeStudy.bookId}:${activeStudy.exercise.id}`
+      ? activeStudy
+      : null;
+  const overlay = isZh && study ? zhOverlaysByBook[study.bookId] : null;
+  const feature =
+    study && activeTabId
+      ? {
+          id: activeTabId,
+          title: overlay?.exercises?.[study.exercise.id]?.title || study.exercise.title,
+          artist: overlay?.title || study.bookTitle,
+          tempo: study.exercise.targetBpm,
+          tuningLabel: study.exercise.tuning,
+          practiceStatus:
+            progress[makeProgressKey(study.bookId, study.exercise.id)]?.mastery ?? 'not_started',
+          genre: '',
+        }
+      : continueTab;
+  const openBook = (id: string | null) => {
+    void selectBook(id);
+    setRoute('books');
+  };
   return (
     <div
       data-testid="home-page"
       className="flex-1 overflow-y-auto bg-[var(--bg-app)] px-6 py-7 sm:px-10"
     >
       <div className="mx-auto max-w-5xl space-y-8 pb-12">
-        {/* Hero Strip: Continue Practicing + Real Library & Practice Metrics */}
-        <section className="grid gap-6 border-b border-[var(--border-subtle)] pb-7 lg:grid-cols-3">
-          <div className="flex flex-col justify-between lg:col-span-2">
-            <div>
-              <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
-                {t('home.continuePracticing')}
-              </span>
-
-              {continueTab ? (
-                <div className="mt-2">
+        <section className="home-hero">
+          <div>
+            <p className="eyebrow">{t('home.continuePracticing')}</p>
+            {feature ? (
+              <>
+                <h1 className="editorial mt-3">
                   <button
-                    type="button"
-                    onClick={() => openSongDetail(continueTab.id)}
-                    className="text-left text-2xl font-semibold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer"
+                    className="cursor-pointer text-left hover:text-[var(--accent)]"
+                    onClick={() => (study ? openBook(study.bookId) : openSongDetail(feature.id))}
                   >
-                    {continueTab.title}
+                    {feature.title}
                   </button>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    {continueTab.artist}
-                    {continueTab.genre ? ` · ${continueTab.genre}` : ''}
-                    <span className="mx-1.5 text-[var(--text-muted)]">·</span>
-                    <span className="font-mono text-[var(--text-muted)]">
-                      {continueTab.tempo} BPM · {continueTab.tuningLabel} ·{' '}
-                      {continueTab.licenseSpdx ?? continueTab.format.toUpperCase()} ·{' '}
-                      {masteryLabel(continueTab.practiceStatus)}
-                    </span>
-                  </p>
-                </div>
-              ) : (
+                </h1>
                 <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                  {t('home.subtitle')}
+                  {feature.artist}
+                  {feature.genre && ' · ' + feature.genre}
                 </p>
-              )}
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {continueTab && (
+                <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                  <span>{feature.tuningLabel}</span> · <span>{feature.tempo} BPM</span> ·
+                  <span className="inline-flex items-center gap-2">
+                    <span className="mastery-steps" aria-hidden>
+                      {['learning', 'practicing', 'comfortable', 'mastered'].map((step, i) => (
+                        <i
+                          key={step}
+                          data-done={
+                            i <
+                            [
+                              'not_started',
+                              'learning',
+                              'practicing',
+                              'comfortable',
+                              'mastered',
+                            ].indexOf(feature.practiceStatus)
+                          }
+                        />
+                      ))}
+                    </span>
+                    {masteryLabel(feature.practiceStatus)}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p>{t('home.subtitle')}</p>
+            )}
+            <div className="mt-6 flex items-center gap-3">
+              {feature && (
                 <Button
                   variant="accent"
-                  onClick={() => openTabInPlayer(continueTab.id)}
+                  className="h-10 rounded-full px-6 text-sm"
+                  onClick={() => playFromLibrary(feature.id)}
                   data-testid="home-continue-button"
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  {t('home.openPlayer')}
+                  <Play size={15} className="fill-current" />
+                  {t('transport.play')}
                 </Button>
               )}
-              <Button variant="default" onClick={onOpenImportPicker}>
-                <Upload className="h-3.5 w-3.5" />
-                {t('home.importTab')}
-              </Button>
-              <Button variant="default" onClick={() => setRoute('tools')}>
-                <Sliders className="h-3.5 w-3.5" />
+              <Button variant="ghost" onClick={() => setRoute('tools')}>
+                <Sliders size={14} />
                 {t('nav.tools')}
               </Button>
             </div>
           </div>
-
-          {/* Live Library & Practice Telemetry */}
-          <div className="flex flex-col justify-between border-t border-[var(--border-subtle)] pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Open Library &amp; Progress
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setRoute('practice')}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
-                >
-                  Dashboard <ArrowRight className="h-3 w-3" />
+          <button className="quick-drop" onClick={onOpenImportPicker}>
+            <Upload size={23} strokeWidth={1.6} />
+            <strong>{isZh ? '拖放 .gp 或 .musicxml 文件' : 'Drop a .gp or .musicxml file'}</strong>
+            <span>
+              {isZh ? '仅在本机播放，无需上传。' : 'Play locally. Your files stay on this device.'}
+            </span>
+            <b>
+              {t('home.importTab')} <ArrowRight size={14} />
+            </b>
+          </button>
+        </section>
+        <div className="practice-stats">
+          <button onClick={() => setRoute('library')}>
+            <b data-testid="home-total-scores">{realStats.totalScores}</b>{' '}
+            {isZh ? '首曲谱' : 'scores'}
+          </button>
+          <span>
+            {realStats.composersCount} {isZh ? '位音乐人' : 'artists'}
+          </span>
+          <span>
+            {realStats.genresCount} {isZh ? '种风格' : 'genres'}
+          </span>
+          {realStats.voicingsCount > 0 && (
+            <span>
+              {realStats.voicingsCount.toLocaleString()} {isZh ? '种和弦指法' : 'chord voicings'}
+            </span>
+          )}
+          <button onClick={() => setRoute('practice')}>
+            {analytics.weekMinutes} {isZh ? '分钟 · 本周' : 'min this week'} ·{' '}
+            {analytics.currentStreakDays}
+            {isZh ? ' 天连续练习' : ' day streak'} <ArrowRight size={13} />
+          </button>
+        </div>
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="editorial study-heading">{t('books.title')}</h2>
+            <button
+              className="flex items-center gap-2 text-xs text-[var(--accent)] cursor-pointer"
+              onClick={() => openBook(null)}
+            >
+              <BookOpen size={15} />
+              {isZh ? '全部书籍' : 'All books'}
+              <ArrowRight size={14} />
+            </button>
+          </div>
+          <div className="home-books">
+            {catalog.map((raw) => {
+              const entry = isZh ? localizeCatalogEntry(raw, zhOverlaysByBook[raw.id]) : raw;
+              return (
+                <button key={entry.id} onClick={() => openBook(entry.id)}>
+                  <img src={resolveBookAssetUrl(entry.coverUrl)} alt="" />
+                  <span>
+                    <small>
+                      {entry.exerciseCount} {isZh ? '个练习' : 'exercises'}
+                    </small>
+                    <strong>{entry.title}</strong>
+                    <span>{entry.difficulty}</span>
+                  </span>
                 </button>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 divide-x divide-[var(--border-subtle)]">
-                <div className="pr-3">
-                  <div className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-                    <Database className="h-3 w-3" /> Scores
-                  </div>
-                  <p
-                    data-testid="home-total-scores"
-                    className="mt-1 font-mono text-xl font-semibold text-[var(--text-primary)] tabular-nums"
-                  >
-                    {realStats.totalScores}
-                  </p>
-                </div>
-                <div className="px-3">
-                  <div className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-                    <Clock className="h-3 w-3" /> Week
-                  </div>
-                  <p className="mt-1 font-mono text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-                    {analytics.weekMinutes}m
-                  </p>
-                </div>
-                <div className="pl-3">
-                  <div className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-                    <Flame className="h-3 w-3 text-[var(--accent)]" /> Streak
-                  </div>
-                  <p className="mt-1 font-mono text-xl font-semibold text-[var(--text-primary)] tabular-nums">
-                    {analytics.currentStreakDays}d
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-muted)]">
-              {realStats.composersCount} composers/artists · {realStats.genresCount} genres
-              {realStats.voicingsCount > 0
-                ? ` · ${realStats.voicingsCount.toLocaleString()} chord voicings`
-                : ''}
-            </p>
+              );
+            })}
           </div>
         </section>
-
         {/* Browse Categories (Spotify-inspired Editorial Index) */}
         <section>
           <div className="flex items-baseline justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Discover by Category
+              {isZh ? '按类别探索' : 'Discover by Category'}
             </h2>
             <button
               type="button"
               onClick={() => jumpToLibraryQuery('')}
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
             >
-              Browse Full Catalog ({realStats.totalScores}) <ArrowRight className="h-3.5 w-3.5" />
+              {isZh ? '浏览全部' : 'Browse Full Catalog'} ({realStats.totalScores}){' '}
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -297,7 +342,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
                 key={shelf.id}
                 type="button"
                 onClick={() => jumpToLibraryQuery(shelf.query)}
-                className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/60 cursor-pointer"
+                className="flex items-center justify-between border-b border-[var(--border-subtle)] px-1 py-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/60 cursor-pointer"
               >
                 <span className="truncate text-xs font-medium text-[var(--text-primary)]">
                   {shelf.label}
@@ -313,7 +358,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
         {/* Artists & Composers Strip */}
         <section>
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Artists &amp; Composers
+            {isZh ? '音乐人与作曲家' : 'Artists & Composers'}
           </h2>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {topComposers.map(([name, count]) => (
@@ -335,10 +380,10 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
           <div className="flex items-baseline justify-between">
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Featured Open Repertoire
+                {isZh ? '精选曲目' : 'Featured repertoire'}
               </h2>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Verified open-licensed pieces across OpenTab Originals, Mutopia Project, and GuitarSet
+                {isZh ? '来自你的曲库' : 'From your library'}
               </p>
             </div>
             <button
@@ -346,7 +391,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
               onClick={() => jumpToLibraryQuery('')}
               className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
             >
-              See all <ArrowRight className="h-3.5 w-3.5" />
+              {isZh ? '查看全部' : 'See all'} <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -405,10 +450,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
                     aria-label={`Toggle favorite for ${tab.title}`}
                     className="text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
                   >
-                    <Star
-                      className="h-3.5 w-3.5"
-                      fill={tab.isFavorite ? 'currentColor' : 'none'}
-                    />
+                    <Star className="h-3.5 w-3.5" fill={tab.isFavorite ? 'currentColor' : 'none'} />
                   </button>
                 </div>
               </div>
@@ -420,11 +462,13 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
         <section className="grid gap-8 md:grid-cols-2">
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              Recently Played
+              {isZh ? '最近播放' : 'Recently Played'}
             </h2>
             {recentTabs.length === 0 ? (
               <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                Songs you open in the player build your quick-resume list here automatically.
+                {isZh
+                  ? '你打开的曲谱会自动保存在这里。'
+                  : 'Songs you open in the player build your quick-resume list here automatically.'}
               </p>
             ) : (
               <ul className="mt-2.5 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
@@ -452,7 +496,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Personal Collections
+                {isZh ? '个人曲集' : 'Personal Collections'}
               </h2>
               <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
                 {collections.length} saved
@@ -476,18 +520,20 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
                 type="text"
                 value={newColName}
                 onChange={(e) => setNewColName(e.target.value)}
-                placeholder="New collection (e.g. Classical Set, Jazz Study)…"
+                placeholder={isZh ? '新建曲集…' : 'New collection…'}
                 className="h-8 flex-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
               />
               <Button type="submit" size="md">
                 <FolderPlus className="h-3.5 w-3.5" />
-                Create
+                {isZh ? '创建' : 'Create'}
               </Button>
             </form>
 
             {collections.length === 0 ? (
               <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                Group open-library songs and local uploads into practice setlists—persisted locally.
+                {isZh
+                  ? '将曲库和本机导入的曲目整理成练习歌单，保存在本机。'
+                  : 'Group open-library songs and local uploads into practice setlists—persisted locally.'}
               </p>
             ) : (
               <ul className="mt-3 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">

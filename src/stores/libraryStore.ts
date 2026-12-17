@@ -230,7 +230,8 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const recent = [...merged]
       .filter((t) => t.lastPlayedAt !== null)
       .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))[0];
-    const initialTab = recent ?? merged[0];
+    // New catalog batches change import timestamps, but the opening score follows the curated order.
+    const initialTab = recent ?? catalogSource[0] ?? merged[0];
     if (initialTab) {
       await get().selectTab(initialTab.id);
     }

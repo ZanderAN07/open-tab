@@ -83,7 +83,8 @@ export function Timeline() {
       );
   }
   const ticks = useMemo(
-    () => timeline?.measureTicks.filter((_, i, a) => i % Math.max(1, Math.ceil(a.length / 400)) === 0),
+    () =>
+      timeline?.measureTicks.filter((_, i, a) => i % Math.max(1, Math.ceil(a.length / 400)) === 0),
     [timeline],
   );
   return (
@@ -133,12 +134,17 @@ export function Timeline() {
             <div
               data-testid="timeline-loop-indicator"
               className="loop-band"
+              data-left-edge={percent(loop.startTick) < 5}
+              data-right-edge={percent(loop.endTick) > 95}
               style={{
                 left: percent(loop.startTick) + '%',
                 width: percent(loop.endTick) - percent(loop.startTick) + '%',
               }}
             >
-              <b title={'A ' + clock((timeline?.timeAt(loop.startTick) ?? 0) / speed)} data-edge="a">
+              <b
+                title={'A ' + clock((timeline?.timeAt(loop.startTick) ?? 0) / speed)}
+                data-edge="a"
+              >
                 A
               </b>
               <b title={'B ' + clock((timeline?.timeAt(loop.endTick) ?? 0) / speed)} data-edge="b">
@@ -177,35 +183,43 @@ export function Timeline() {
       </div>
       {!!sections.length && (
         <>
-        <button className="section-button" popoverTarget="sections" title={isZh?'乐段':'Sections'} aria-label={isZh?'乐段':'Sections'}><ListMusic size={14}/></button>
-        <div className="sections studio-menu" popover="auto" id="sections">
-          {sections.map((s, i) => (
-            <button
-              key={s.tick}
-              aria-current={current === i}
-              onClick={() => {
-                setZoom(false);
-                seekToTick(s.tick);
-              }}
-            >
-              {s.label}
-            </button>
-          ))}
-          {current >= 0 && (
-            <button
-              title={isZh ? '循环当前段落' : 'Loop current section'}
-              onClick={() =>
-                setLoopRangeTicks({
-                  startTick: sections[current]!.tick,
-                  endTick: sections[current + 1]?.tick ?? endTick,
-                })
-              }
-            >
-              <Repeat size={14} />
-              {sections[current]!.label}
-            </button>
-          )}
-        </div></>
+          <button
+            className="section-button"
+            popoverTarget="sections"
+            title={isZh ? '乐段' : 'Sections'}
+            aria-label={isZh ? '乐段' : 'Sections'}
+          >
+            <ListMusic size={14} />
+          </button>
+          <div className="sections studio-menu" popover="auto" id="sections">
+            {sections.map((s, i) => (
+              <button
+                key={s.tick}
+                aria-current={current === i}
+                onClick={() => {
+                  setZoom(false);
+                  seekToTick(s.tick);
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+            {current >= 0 && (
+              <button
+                title={isZh ? '循环当前段落' : 'Loop current section'}
+                onClick={() =>
+                  setLoopRangeTicks({
+                    startTick: sections[current]!.tick,
+                    endTick: sections[current + 1]?.tick ?? endTick,
+                  })
+                }
+              >
+                <Repeat size={14} />
+                {sections[current]!.label}
+              </button>
+            )}
+          </div>
+        </>
       )}
     </div>
   );

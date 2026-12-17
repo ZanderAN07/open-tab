@@ -27,7 +27,39 @@ import { PRACTICE_STATUS_LABELS } from '@/stores/practiceStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { PracticeStatus, TabDifficulty } from '@/types/library';
 import { cn } from '@/utils/cn';
+import { playFromLibrary as openInPlayer } from '@/features/player/playFromLibrary';
 import { formatTimeMs } from '@/utils/musicMath';
+
+function Vinyl({ artist, palette }: { artist: string; palette: string }) {
+  const hash = Array.from(artist + palette).reduce(
+    (sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0,
+    0,
+  );
+  const color = ['#efb195', '#9dd9c1', '#cac0ef', '#f1cc88', '#9cc6eb', '#efa6ba'][hash % 6];
+  return (
+    <svg className="vinyl" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill={color} />
+      <circle cx="16" cy="16" r="14" fill="#22221f" />
+      {[10, 12].map((r) => (
+        <circle
+          key={r}
+          cx="16"
+          cy="16"
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeOpacity=".42"
+          strokeDasharray="13 6 4 9"
+          transform={`rotate(${hash % 360} 16 16)`}
+        />
+      ))}
+      <circle cx="16" cy="16" r="7.5" fill={color} />
+      <text x="16" y="19.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#161613">
+        {artist.charAt(0).toUpperCase()}
+      </text>
+    </svg>
+  );
+}
 
 interface LibraryPageProps {
   onOpenImportPicker: () => void;
@@ -35,14 +67,7 @@ interface LibraryPageProps {
 
 type SortKey = 'recent' | 'title' | 'composer' | 'tempo' | 'duration' | 'added';
 type DiscoveryCategory =
-  | 'all'
-  | 'beginner'
-  | 'classical'
-  | 'fingerstyle'
-  | 'electric'
-  | 'bass'
-  | 'exercises'
-  | 'uploads';
+  'all' | 'beginner' | 'classical' | 'fingerstyle' | 'electric' | 'bass' | 'exercises' | 'uploads';
 
 const PAGE_SIZE = 30;
 
@@ -77,11 +102,7 @@ function tokenMatchesField(fieldLower: string, token: string): boolean {
 }
 
 function matchesLibrarySearch(fields: string[], query: string): boolean {
-  const tokens = query
-    .toLowerCase()
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
   const normalizedFields = fields.filter(Boolean).map((f) => f.toLowerCase());
   return tokens.every((token) => normalizedFields.some((f) => tokenMatchesField(f, token)));
@@ -99,14 +120,14 @@ const CATEGORY_TABS: ReadonlyArray<{ id: DiscoveryCategory; label: string }> = [
 ];
 
 export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
-  const { t } = useTranslation();
+  const { t, isZh } = useTranslation();
   const tabs = useLibraryStore((s) => s.tabs);
   const collections = useLibraryStore((s) => s.collections);
   const recentSearches = useLibraryStore((s) => s.recentSearches);
   const catalogReport = useLibraryStore((s) => s.catalogReport);
   const globalQuery = useLibraryStore((s) => s.searchQuery);
   const setGlobalQuery = useLibraryStore((s) => s.setSearchQuery);
-  const selectTab = useLibraryStore((s) => s.selectTab);
+
   const setDetailTabId = useLibraryStore((s) => s.setDetailTabId);
   const refreshCatalog = useLibraryStore((s) => s.refreshCatalog);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
@@ -158,7 +179,8 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
     [tabs],
   );
   const availableLicenses = useMemo(
-    () => [...new Set(tabs.map((t) => t.licenseSpdx).filter((v): v is string => Boolean(v)))].sort(),
+    () =>
+      [...new Set(tabs.map((t) => t.licenseSpdx).filter((v): v is string => Boolean(v)))].sort(),
     [tabs],
   );
   const availableTunings = useMemo(
@@ -225,10 +247,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
       ) {
         return false;
       }
-      if (
-        category === 'bass' &&
-        !tab.instruments?.some((i) => i.toLowerCase().includes('bass'))
-      ) {
+      if (category === 'bass' && !tab.instruments?.some((i) => i.toLowerCase().includes('bass'))) {
         return false;
       }
       if (
@@ -313,11 +332,6 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
     }
   };
 
-  const openInPlayer = (tabId: string) => {
-    void selectTab(tabId);
-    setRoute('player');
-  };
-
   const openSongDetail = (tabId: string) => {
     setDetailTabId(tabId);
     setRoute('song');
@@ -368,7 +382,9 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
               {t('library.title')}
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              {tabs.length} verified guitar scores ({filteredTabs.length} matching) · Lazy-loaded on demand
+              {isZh
+                ? `共 ${tabs.length} 首曲谱 · 匹配 ${filteredTabs.length} 首`
+                : `${tabs.length} scores · ${filteredTabs.length} matching`}
             </p>
           </div>
 
@@ -423,6 +439,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                     setCategory(cat.id);
                     setPage(1);
                   }}
+                  aria-pressed={category === cat.id}
                   data-testid={`library-cat-${cat.id}`}
                   className={cn(
                     'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
@@ -431,7 +448,18 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                       : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]',
                   )}
                 >
-                  {cat.label}
+                  {isZh
+                    ? {
+                        all: '全部',
+                        beginner: '适合新手',
+                        classical: '古典吉他',
+                        fingerstyle: '指弹',
+                        electric: '电吉他',
+                        bass: '贝斯',
+                        exercises: '练习曲',
+                        uploads: '本地导入',
+                      }[cat.id]
+                    : cat.label}
                 </button>
               ))}
             </div>
@@ -453,7 +481,9 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                         setShowSuggestions(false);
                       }
                     }}
-                    placeholder="Search title, composer, artist, key, genre, technique…"
+                    placeholder={
+                      isZh ? '搜索曲名、音乐人、调性、风格或技巧…' : 'Search songs, artists, keys…'
+                    }
                     data-testid="library-page-search"
                     className="h-8 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--text-primary)] focus:border-[var(--border-strong)] focus:outline-none"
                   />
@@ -498,7 +528,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[132px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Datasets</option>
+                  <option value="all">{isZh ? '全部曲库' : 'All Datasets'}</option>
                   {availableDatasets.map((d) => (
                     <option key={d} value={d}>
                       {d}
@@ -515,7 +545,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[120px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Genres</option>
+                  <option value="all">{isZh ? '全部风格' : 'All Genres'}</option>
                   {availableGenres.map((g) => (
                     <option key={g} value={g}>
                       {g}
@@ -532,10 +562,10 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[120px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Levels</option>
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
+                  <option value="all">{isZh ? '全部难度' : 'All Levels'}</option>
+                  <option value="Beginner">{isZh ? '初级' : 'Beginner'}</option>
+                  <option value="Intermediate">{isZh ? '中级' : 'Intermediate'}</option>
+                  <option value="Advanced">{isZh ? '高级' : 'Advanced'}</option>
                 </select>
 
                 <select
@@ -547,7 +577,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[106px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Keys</option>
+                  <option value="all">{isZh ? '全部调性' : 'All Keys'}</option>
                   {availableKeys.map((k) => (
                     <option key={k} value={k}>
                       {k}
@@ -564,7 +594,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[120px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Licenses</option>
+                  <option value="all">{isZh ? '全部许可' : 'All Licenses'}</option>
                   {availableLicenses.map((l) => (
                     <option key={l} value={l}>
                       {l}
@@ -581,7 +611,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                   className="h-8 min-w-[116px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="all">All Tunings</option>
+                  <option value="all">{isZh ? '全部调弦' : 'All Tunings'}</option>
                   {availableTunings.map((t) => (
                     <option key={t} value={t}>
                       {t}
@@ -595,12 +625,12 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   onChange={(e) => setSortKey(e.target.value as SortKey)}
                   className="h-8 min-w-[136px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]"
                 >
-                  <option value="recent">Sort: Featured</option>
-                  <option value="title">Title (A–Z)</option>
-                  <option value="composer">Composer (A–Z)</option>
-                  <option value="tempo">Tempo (BPM)</option>
-                  <option value="duration">Duration</option>
-                  <option value="added">Recently Added</option>
+                  <option value="recent">{isZh ? '排序 · 精选' : 'Sort: Featured'}</option>
+                  <option value="title">{isZh ? '曲名 (A–Z)' : 'Title (A–Z)'}</option>
+                  <option value="composer">{isZh ? '作曲家 (A–Z)' : 'Composer (A–Z)'}</option>
+                  <option value="tempo">{isZh ? '速度 (BPM)' : 'Tempo (BPM)'}</option>
+                  <option value="duration">{isZh ? '时长' : 'Duration'}</option>
+                  <option value="added">{isZh ? '最近添加' : 'Recently Added'}</option>
                 </select>
 
                 <Button
@@ -612,7 +642,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                   }}
                 >
                   <Star className="h-3.5 w-3.5" fill={onlyFavorites ? 'currentColor' : 'none'} />
-                  Favorites
+                  {isZh ? '收藏' : 'Favorites'}
                 </Button>
 
                 {hasActiveFilters && (
@@ -655,7 +685,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="mr-1 text-[10.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Collections
+                    {isZh ? '曲集' : 'Collections'}
                   </span>
                   <button
                     type="button"
@@ -670,7 +700,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
                     )}
                   >
-                    All
+                    {isZh ? '全部' : 'All'}
                   </button>
                   {collections.map((col) => (
                     <span
@@ -727,11 +757,11 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                     type="text"
                     value={newCollectionName}
                     onChange={(e) => setNewCollectionName(e.target.value)}
-                    placeholder="New collection…"
+                    placeholder={isZh ? '新建曲集…' : 'New collection…'}
                     className="h-7 w-36 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-[11px] text-[var(--text-primary)]"
                   />
                   <Button type="submit" size="sm">
-                    <FolderPlus className="h-3 w-3" /> Add
+                    <FolderPlus className="h-3 w-3" /> {isZh ? '添加' : 'Add'}
                   </Button>
                 </form>
               </div>
@@ -802,7 +832,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
               </div>
             ) : viewMode === 'list' ? (
               <div>
-                <div className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-[var(--border-subtle)] px-2 py-2 text-[10.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="library-row border-b border-[var(--border-subtle)] px-2 py-2 text-[10.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   <button
                     type="button"
                     aria-label="Select all on page"
@@ -815,8 +845,13 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                       <Square className="h-3.5 w-3.5" />
                     )}
                   </button>
-                  <span>Title · Composer · Dataset</span>
-                  <span className="pr-10">Key · Tempo · Level · License</span>
+                  <span>{isZh ? '曲名 / 音乐人' : 'Title / Artist'}</span>
+                  <span className="row-tuning">{isZh ? '调弦' : 'Tuning'}</span>
+                  <span>BPM</span>
+                  <span className="row-duration">{isZh ? '时长' : 'Time'}</span>
+                  <span className="row-level">{isZh ? '难度' : 'Difficulty'}</span>
+                  <span className="row-format">{isZh ? '格式' : 'Format'}</span>
+                  <span>{isZh ? '操作' : 'Actions'}</span>
                 </div>
 
                 <div className="divide-y divide-[var(--border-subtle)]">
@@ -825,7 +860,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                     return (
                       <div
                         key={tab.id}
-                        className="group grid grid-cols-[28px_1fr_auto] items-center gap-3 px-2 py-2.5 transition-colors hover:bg-[var(--bg-surface)]/80"
+                        className="group library-row px-2 py-2.5 transition-colors hover:bg-[var(--bg-surface)]/80"
                       >
                         <button
                           type="button"
@@ -845,54 +880,63 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                             type="button"
                             onClick={() => openInPlayer(tab.id)}
                             aria-label={`Play ${tab.title}`}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white cursor-pointer"
+                            className="record-play"
                           >
-                            <Play className="h-3 w-3 translate-x-[0.5px] fill-current" />
+                            <Vinyl
+                              artist={tab.artist || tab.composer || tab.title}
+                              palette={(tab.genre ?? '') + tab.tuningLabel}
+                            />
+                            <Play size={15} className="fill-current" />
                           </button>
-
                           <div className="min-w-0">
                             <button
                               type="button"
                               onClick={() => openSongDetail(tab.id)}
-                              className="truncate text-left text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] cursor-pointer"
+                              className="block max-w-full truncate text-left text-[13px] font-semibold hover:text-[var(--accent)] cursor-pointer"
+                              title={tab.title}
                             >
                               {tab.title}
                             </button>
-                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-                              <span>{tab.composer || tab.artist}</span>
-                              {tab.genre && (
-                                <>
-                                  <span>·</span>
-                                  <span>{tab.genre}</span>
-                                </>
-                              )}
-                              {tab.dataset && (
-                                <>
-                                  <span>·</span>
-                                  <span>{tab.dataset}</span>
-                                </>
-                              )}
+                            <div
+                              className="truncate text-[11px] text-[var(--text-muted)]"
+                              title={[
+                                tab.composer || tab.artist,
+                                tab.genre,
+                                tab.dataset,
+                                tab.musicalKey,
+                                tab.licenseSpdx,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            >
+                              {[tab.composer || tab.artist, tab.genre, tab.dataset]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </div>
                           </div>
                         </div>
-
-                        <div className="flex items-center gap-3 text-xs">
-                          <span className="hidden font-mono text-[10.5px] text-[var(--text-muted)] lg:inline">
-                            {tab.musicalKey || tab.tuningLabel}
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
-                            {tab.tempo} BPM
-                          </span>
-                          <span className="hidden font-mono text-[10.5px] text-[var(--text-muted)] md:inline">
-                            {tab.durationSeconds ? formatTimeMs(tab.durationSeconds * 1000) : ''}
-                          </span>
-                          <span className="hidden w-20 text-right text-[10.5px] text-[var(--text-muted)] sm:inline">
-                            {tab.difficulty ?? '—'}
-                          </span>
-                          <span className="hidden w-20 text-right font-mono text-[10px] text-[var(--text-muted)] xl:inline">
-                            {tab.licenseSpdx ?? tab.format.toUpperCase()}
-                          </span>
-
+                        <span className="row-tuning truncate" title={tab.tuningLabel}>
+                          {tab.tuningLabel || '—'}
+                        </span>
+                        <span>{tab.tempo || '—'}</span>
+                        <span className="row-duration">
+                          {tab.durationSeconds ? formatTimeMs(tab.durationSeconds * 1000) : '—'}
+                        </span>
+                        <span className="row-level">
+                          {isZh && tab.difficulty
+                            ? ((
+                                {
+                                  Beginner: '初级',
+                                  Intermediate: '中级',
+                                  Advanced: '高级',
+                                } as Record<string, string>
+                              )[tab.difficulty] ?? tab.difficulty)
+                            : (tab.difficulty ?? '—')}
+                        </span>
+                        <span className="row-format" title={tab.licenseSpdx ?? ''}>
+                          {tab.format.toUpperCase()}
+                        </span>
+                        <div className="row-actions">
                           <button
                             type="button"
                             onClick={() => openSongDetail(tab.id)}
@@ -907,6 +951,7 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                           <button
                             type="button"
                             onClick={() => void toggleFavorite(tab.id)}
+                            aria-pressed={tab.isFavorite}
                             aria-label={`Favorite ${tab.title}`}
                             className="text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer"
                           >
@@ -1020,7 +1065,10 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
 
         {/* ==================== VIEW 2: DATASET & LIBRARY MANAGEMENT ==================== */}
         {subView === 'management' && (
-          <div data-testid="library-management-panel" className="space-y-6 border-t border-[var(--border-subtle)] pt-5">
+          <div
+            data-testid="library-management-panel"
+            className="space-y-6 border-t border-[var(--border-subtle)] pt-5"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -1105,7 +1153,9 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                         <span className="text-[var(--text-secondary)]">{ds.duplicates}</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-[var(--text-muted)]">Conflicts</span>
+                        <span className="block text-[10px] text-[var(--text-muted)]">
+                          Conflicts
+                        </span>
                         <span
                           className={
                             ds.licenseConflicts > 0
@@ -1132,10 +1182,11 @@ export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
                 Incremental Import CLI Commands
               </h3>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Run locally in the repository to expand or resume dataset ingestion without blocking app startup:
+                Run locally in the repository to expand or resume dataset ingestion without blocking
+                app startup:
               </p>
               <pre className="overflow-x-auto rounded bg-[var(--bg-app)] p-3 font-mono text-[11px] text-[var(--text-secondary)]">
-{`# Incremental import of Mutopia + GuitarSet + chords-db (resumable)
+                {`# Incremental import of Mutopia + GuitarSet + chords-db (resumable)
 python3 -m pipeline.cli import --dataset mutopia,guitarset,chords-db --limit 150 --resume
 
 # Dry-run PDMX no_license_conflict subset from local Zenodo download

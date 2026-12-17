@@ -171,7 +171,7 @@ export function BooksPage() {
                 <span>·</span>
                 <span>{activeBook.author}</span>
               </div>
-              <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              <h1 className="editorial text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                 {activeBook.title}
               </h1>
               <p className="max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -436,7 +436,7 @@ export function BooksPage() {
     >
       <div className="mx-auto max-w-5xl space-y-6 pb-12">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="editorial text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             {t('books.title')}
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
