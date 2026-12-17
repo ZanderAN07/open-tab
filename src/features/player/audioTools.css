@@ -1,0 +1,76 @@
+.ot-tools,
+.ot-monitor,
+.ot-sync {
+  font-size: 12px;
+  color: var(--text-primary);
+  accent-color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.ot-tools,
+.ot-sync {
+  margin: 10px 0;
+  padding: 10px;
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+.ot-tools > label,
+.ot-monitor > div,
+.ot-monitor label,
+.ot-sync > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+.ot-monitor {
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.ot-monitor label {
+  flex: 1;
+  justify-content: start;
+}
+.ot-monitor input {
+  margin-left: auto;
+}
+.ot-monitor select,
+.ot-sync button {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.ot-sync summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ot-sync > div {
+  margin-top: 8px;
+}
+.ot-sync output {
+  flex: 1;
+  text-align: right;
+}
+.ot-sync button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ot-sync button:hover:enabled,
+.ot-sync [data-testid='sync-mark'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ot-sync p,
+.ot-monitor p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 6px 0 0;
+}
+.ot-sync [role='alert'] {
+  color: var(--warning);
+}

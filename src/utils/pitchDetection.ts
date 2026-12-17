@@ -128,7 +128,7 @@ export function detectPitchHz(
   if (maxLag <= minLag) return null;
 
   const halfSize = Math.floor(size / 2);
-  const diff = new Float32Array(maxLag + 1);
+  const threshold = 0.18;
   const cmndf = new Float32Array(maxLag + 1);
 
   let runningSum = 0;
@@ -140,14 +140,13 @@ export function detectPitchHz(
       const delta = (samples[i] ?? 0) - (samples[i + lag] ?? 0);
       d += delta * delta;
     }
-    diff[lag] = d;
     runningSum += d;
     cmndf[lag] = runningSum > 0 ? (d * lag) / runningSum : 1;
+    if (lag > minLag && cmndf[lag - 1]! < threshold && cmndf[lag]! >= cmndf[lag - 1]!) break;
   }
 
   // Find first local minimum below threshold (0.18) or global minimum if strong enough (< 0.28)
   let bestLag = -1;
-  const threshold = 0.18;
   for (let lag = minLag; lag < maxLag; lag += 1) {
     const cur = cmndf[lag] ?? 1;
     if (cur < threshold) {

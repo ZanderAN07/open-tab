@@ -1,3 +1,4 @@
+import ampUrl from './amp-shaper.worklet.ts?worker&url';
 import type { CabinetIrProfile, GuitarToneConfig, TonePresetId } from '@/types/music';
 import { clamp } from '@/utils/musicMath';
 
@@ -50,6 +51,7 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
     config: {
       presetId: 'warm-tube',
       drive: 36,
+      presenceDb: -1,
       bassDb: 1.5,
       midDb: 2.5,
       trebleDb: -1.0,
@@ -82,6 +84,7 @@ export const TONE_PRESETS: ReadonlyArray<TonePresetDefinition> = [
     config: {
       presetId: 'lead',
       drive: 68,
+      presenceDb: 1.5,
       bassDb: -1.5,
       midDb: 3,
       trebleDb: -1,
@@ -121,6 +124,7 @@ export function sanitizeToneConfig(config: GuitarToneConfig): GuitarToneConfig {
     bassDb: clamp(Number(config.bassDb.toFixed(1)), -6, 6),
     midDb: clamp(Number(config.midDb.toFixed(1)), -6, 6),
     trebleDb: clamp(Number(config.trebleDb.toFixed(1)), -6, 6),
+    presenceDb: clamp(config.presenceDb ?? 0, -6, 6),
     delayMix: clamp(Math.round(config.delayMix ?? 0), 0, 45),
     delayMs: clamp(Math.round(config.delayMs ?? 250), 60, 600),
     reverbMix: clamp(Math.round(config.reverbMix), 0, 100),
@@ -353,7 +357,7 @@ export function createStudioRoomImpulseBuffer(
  * Signal flow:
  *   inputNode
  *     ├── (Bypass path) ── bypassGain ──────────────────────────────────────────┐
- *     └── (Tone path) ── driveGain → WaveShaper → Bass → Mid → Treble           │
+ *     └── (Tone path) ── driveGain → Tube / WaveShaper → Bass → Mid → Treble           │
  *                          ├── cabDryGain ──────────────────────┐               │
  *                          └── cabConvolver → cabWetGain ───────┴─ reverbSplit  │
  *                                                                 ├─ dry ───────┤
@@ -362,7 +366,16 @@ export function createStudioRoomImpulseBuffer(
  *                                                                     protectiveLimiter → destination
  */
 export class GuitarToneChain {
-  readonly context: AudioContext;
+  readonly ready: Promise<boolean>;
+  private amp?: AudioWorkletNode;
+  private nativeGain: GainNode;
+  private ampGain: GainNode;
+  private presence: BiquadFilterNode;
+  private drive = 0;
+  private threshold = 0.0001;
+  private trim: GainNode;
+  private static modules = new WeakMap<BaseAudioContext, Promise<void>>();
+  readonly context: BaseAudioContext;
   readonly inputNode: GainNode;
 
   private readonly bypassGain: GainNode;
@@ -389,9 +402,21 @@ export class GuitarToneChain {
   private currentCabProfile: CabinetIrProfile = 'none';
   private disposed = false;
 
-  constructor(context: AudioContext, initialConfig: GuitarToneConfig) {
+  constructor(
+    context: BaseAudioContext,
+    initialConfig: GuitarToneConfig,
+    destination: AudioNode = context.destination,
+  ) {
     this.context = context;
 
+    this.trim = context.createGain();
+    this.nativeGain = context.createGain();
+    this.ampGain = context.createGain();
+    this.ampGain.gain.value = 0;
+    this.presence = context.createBiquadFilter();
+    this.presence.type = 'peaking';
+    this.presence.frequency.value = 3800;
+    this.presence.Q.value = 0.82;
     this.inputNode = context.createGain();
     this.bypassGain = context.createGain();
     this.toneSendGain = context.createGain();
@@ -439,21 +464,22 @@ export class GuitarToneChain {
     this.limiter.release.value = 0.14;
 
     // Wire bypass path
-    this.inputNode.connect(this.bypassGain);
+    this.inputNode.connect(this.trim).connect(this.bypassGain);
     this.bypassGain.connect(this.limiter);
 
     // Wire processed guitar tone path
-    this.inputNode.connect(this.toneSendGain);
+    this.trim.connect(this.toneSendGain);
     this.toneSendGain.connect(this.shaper);
-    this.shaper.connect(this.bassEq);
+    this.shaper.connect(this.nativeGain).connect(this.bassEq);
+    this.ampGain.connect(this.bassEq);
     this.bassEq.connect(this.midEq);
     this.midEq.connect(this.trebleEq);
 
     // Parallel cab dry/wet blend for glitch-free toggling
-    this.trebleEq.connect(this.dryAlignment).connect(this.cabDryGain);
+    this.trebleEq.connect(this.presence).connect(this.dryAlignment).connect(this.cabDryGain);
     this.cabDryGain.connect(this.cabSumGain);
 
-    this.trebleEq.connect(this.cabConvolver);
+    this.presence.connect(this.cabConvolver);
     this.cabConvolver.connect(this.cabWetGain);
     this.cabWetGain.connect(this.cabSumGain);
 
@@ -480,12 +506,50 @@ export class GuitarToneChain {
         ? x
         : Math.sign(x) * (0.58 + 0.28 * Math.tanh((Math.abs(x) - 0.58) / 0.28));
     });
-    this.limiter.connect(this.ceiling).connect(context.destination);
+    this.limiter.connect(this.ceiling).connect(destination);
     this.bypassGain.gain.value = 0;
     this.cabDryGain.gain.value = 0;
     this.reverbWetGain.gain.value = 0;
 
     this.applyConfig(initialConfig);
+    this.ready = this.loadAmp();
+  }
+  setTrim(db: number) {
+    this.trim.gain.setTargetAtTime(10 ** (db / 20), this.context.currentTime, 0.015);
+  }
+  setGate(db: number) {
+    this.threshold = 10 ** (db / 20);
+    this.sendDrive();
+  }
+  private sendDrive() {
+    this.amp?.port.postMessage({ drive: this.drive / 100, threshold: this.threshold });
+  }
+  private async loadAmp() {
+    const ctx = this.context;
+    try {
+      if (!ctx.audioWorklet) return false;
+      let loading = GuitarToneChain.modules.get(ctx);
+      if (!loading) {
+        loading = ctx.audioWorklet.addModule(ampUrl);
+        GuitarToneChain.modules.set(ctx, loading);
+      }
+      await loading;
+      if (this.disposed) return false;
+      const amp = new AudioWorkletNode(ctx, 'opentab-amp', { outputChannelCount: [2] });
+      this.amp = amp;
+      this.sendDrive();
+      this.toneSendGain.connect(amp).connect(this.ampGain);
+      amp.onprocessorerror = () => {
+        if (this.disposed) return;
+        this.nativeGain.gain.setTargetAtTime(1, ctx.currentTime, 0.015);
+        this.ampGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+      };
+      this.nativeGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+      this.ampGain.gain.setTargetAtTime(1, ctx.currentTime, 0.015);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private getCabBuffer(profile: CabinetIrProfile): AudioBuffer {
@@ -514,9 +578,17 @@ export class GuitarToneChain {
     this.bypassGain.gain.setTargetAtTime(isBypass ? 1.0 : 0.0, now, tau);
     this.toneSendGain.gain.setTargetAtTime(isBypass ? 0 : 1 / (1 + 0.00023 * drive ** 2), now, tau);
 
-    this.shaper.curve = createAsymmetricTubeCurve(drive);
+    if (drive !== this.drive || !this.shaper.curve)
+      this.shaper.curve = createAsymmetricTubeCurve(drive);
+    this.drive = drive;
+    this.sendDrive();
+    // Loading by the shelf controls deepens and shifts the mid notch.
+    const load = (cfg.bassDb + cfg.trebleDb) / 12;
+    this.midEq.frequency.setTargetAtTime(740 + 22 * (cfg.trebleDb - cfg.bassDb), now, tau);
+    this.midEq.Q.setTargetAtTime(0.8 + 0.25 * load, now, tau);
+    this.presence.gain.setTargetAtTime((cfg.presenceDb ?? 0) * amount, now, tau);
     this.bassEq.gain.setTargetAtTime(cfg.bassDb * amount, now, tau);
-    this.midEq.gain.setTargetAtTime(cfg.midDb * amount, now, tau);
+    this.midEq.gain.setTargetAtTime((cfg.midDb - 1.8 * load) * amount, now, tau);
     this.trebleEq.gain.setTargetAtTime(cfg.trebleDb * amount, now, tau);
 
     const activeCab = cfg.cabEnabled && cfg.cabProfile !== 'none';
@@ -537,8 +609,14 @@ export class GuitarToneChain {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.amp?.port.close();
     const nodes: AudioNode[] = [
       this.inputNode,
+      this.trim,
+      this.presence,
+      this.nativeGain,
+      this.ampGain,
+      ...(this.amp ? [this.amp] : []),
       this.bypassGain,
       this.toneSendGain,
       this.shaper,

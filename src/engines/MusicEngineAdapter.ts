@@ -1,4 +1,5 @@
 import type {
+  SyncPoint,
   ActiveBeatSnapshot,
   AudioSourceMode,
   EngineError,
@@ -20,9 +21,10 @@ export interface MusicEngineEventHandlers {
   onRenderFinished?: () => void;
   onSoundFontLoadProgress?: (loaded: number, total: number) => void;
   onSoundFontLoaded?: () => void;
-  onPlayerLoading?:()=>void;
+  onPlayerLoading?: () => void;
   onPlayerReady?: () => void;
   onPlayerStateChanged?: (status: PlaybackStatus) => void;
+  onSongEnded?: () => void;
   onLoopWrapped?: () => void;
   onPositionChanged?: (position: PlaybackPosition) => void;
   onBeatChanged?: (beat: ActiveBeatSnapshot) => void;
@@ -77,11 +79,14 @@ export interface MusicEngineAdapter {
   setStretchForce(force: number): void;
   loadSoundFont(bytes: Uint8Array, gmArticulations?: boolean): void;
   setVibratoPreset(preset: VibratoPresetId): void;
-  setToneConfig(config: GuitarToneConfig, restore?:boolean): void;
+  setToneConfig(config: GuitarToneConfig, restore?: boolean): void;
   setAudioSourceMode(mode: AudioSourceMode): void;
   setExternalBackingTrack(blobUrl: string | null, durationMs: number): void;
   setSyncOffsetMs(offsetMs: number): void;
-  setBackingVolume?(volume:number):void;
+  setSyncPoints(points: SyncPoint[]): void;
+  getBackingTimeMs(): number | null;
+  setAutoLevel(enabled: boolean): void;
+  setBackingVolume?(volume: number): void;
   setMixBalance(balance: number): void;
   dispose(): void;
 }

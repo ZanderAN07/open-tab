@@ -78,3 +78,55 @@ export async function initialBackingVolume(data: ArrayBuffer, durationMs: number
 export function isElectric(track: TrackInfo) {
   return !track.isPercussion && track.instrumentProgram >= 26 && track.instrumentProgram <= 30;
 }
+
+// Authored CC7 and dynamics are proxies for energy, not measured LUFS.
+// Average simultaneous voices per bar so a long piece isn't penalized.
+export function scoreTrimDb(
+  tracks: readonly {
+    volume: number;
+    program: number;
+    drums: boolean;
+    bars: number;
+    energy: number;
+  }[],
+) {
+  let power = 0;
+  for (const t of tracks) {
+    if (!t.energy || !t.bars) continue;
+    const role = t.drums
+      ? 1.15
+      : t.program >= 32 && t.program <= 39
+        ? 1.08
+        : t.program >= 24 && t.program <= 31
+          ? 1
+          : 0.85;
+    const density = Math.min(2, Math.sqrt(t.energy / (t.bars * 5)));
+    power += role * (t.volume / 15) ** 2 * density;
+  }
+  return power > 0 ? Math.max(-6, Math.min(4, 5 * Math.log10(1.55 / power))) : 0;
+}
+
+export function analyzeScoreTrim(score: import('@coderline/alphatab').model.Score) {
+  return scoreTrimDb(
+    score.tracks.map((track) => {
+      const info = track.playbackInfo;
+      let energy = 0;
+      if (!info.isMute)
+        for (const staff of track.staves)
+          for (const bar of staff.bars)
+            for (const voice of bar.voices)
+              for (const beat of voice.beats) {
+                if (beat.isRest) continue;
+                for (const n of beat.notes)
+                  if (!n.isTieDestination) energy += ((n.dynamics + 2) / 7) ** 2;
+              }
+      return {
+        volume: info.volume,
+        program: info.program,
+        drums: info.primaryChannel === 9 || !!track.staves[0]?.isPercussion,
+        bars: score.masterBars.length,
+        energy,
+      };
+    }),
+  );
+}

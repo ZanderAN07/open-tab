@@ -1,3 +1,6 @@
+import { syncMap } from '@/utils/syncMap';
+import { analyzeScoreTrim } from './songSound';
+import type { SyncPoint } from '@/types/music';
 import { shapeGuitarMidi } from './guitarMidi';
 import { extractTimeline } from './timeline';
 import * as alphaTab from '@coderline/alphatab';
@@ -22,11 +25,7 @@ import type {
   TrackInfo,
   VibratoPresetId,
 } from '@/types/music';
-import {
-  audioTimeToScoreTimeMs,
-  clampSyncOffsetMs,
-  scoreTimeToAudioTimeSec,
-} from '@/utils/audioValidation';
+import { clampSyncOffsetMs } from '@/utils/audioValidation';
 import {
   clamp,
   clampSpeed,
@@ -252,6 +251,40 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   private externalAudioEl: HTMLAudioElement | null = null;
   private externalRafId: number | null = null;
   private syncOffsetMs = 0;
+  private points: SyncPoint[] = [];
+  private mapping = syncMap([], []);
+  private trimDb = 0;
+  private autoLevel = true;
+
+  setAutoLevel(enabled: boolean) {
+    this.autoLevel = enabled;
+    this.toneChain?.setTrim(enabled ? this.trimDb : 0);
+  }
+  getBackingTimeMs() {
+    const audio = this.externalAudioEl;
+    return audio && !audio.seeking && this.audioSourceMode !== 'synth'
+      ? Math.round(audio.currentTime * 1000)
+      : null;
+  }
+  setSyncPoints(points: SyncPoint[]) {
+    this.points = points;
+    this.setSyncOffsetMs(this.syncOffsetMs);
+  }
+  private rebuildMap() {
+    const timeline = this.points.length ? this.getTrackTimeline(0) : null;
+    this.mapping = syncMap(
+      this.points,
+      timeline ? this.measures.map((m) => timeline.timeAt(m.startTick)) : [],
+      this.syncOffsetMs,
+    );
+  }
+  private mediaRate(audio: HTMLAudioElement, ms = this.lastScoreTimeMs) {
+    const rate = clamp(this.playbackSpeed * this.mapping.rateAt(ms), 0.0625, 16);
+    if (Math.abs(audio.playbackRate - rate) > 1e-6) audio.playbackRate = rate;
+  }
+  private mediaSeconds(ms: number) {
+    return this.mapping.toAudio(ms) / 1000;
+  }
   private resumeAfterSourceChange = false;
   private backingVolume = 1;
   private startMixOnAudio = false;
@@ -310,7 +343,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
         this.stopExternalRaf();
         // The media element can end between animation frames. Deliver its final
         // position so alphaTab can emit playerFinished and count the last rep.
-        const finalMs = audioTimeToScoreTimeMs(audio.currentTime, this.syncOffsetMs);
+        const finalMs = this.mapping.toScore(audio.currentTime * 1000);
         this.getExternalMediaOutput()?.updatePosition(finalMs / this.externalTimeScale);
         if (this.api?.isLooping) {
           if (audio.ended) this.restart();
@@ -347,7 +380,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
         this.externalRafId = null;
         return;
       }
-      const scoreTimeMs = audioTimeToScoreTimeMs(audio.currentTime, this.syncOffsetMs);
+      const scoreTimeMs = this.mapping.toScore(audio.currentTime * 1000);
+      this.mediaRate(audio, scoreTimeMs);
       // A loop wrap may synchronously pause for a trainer rest.
       this.externalRafId = window.requestAnimationFrame(tick);
       extOut.updatePosition(scoreTimeMs / this.externalTimeScale);
@@ -369,18 +403,18 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
             this.externalAudioEl && Number.isFinite(this.externalAudioEl.duration)
               ? this.externalAudioEl.duration * 1000
               : this.externalAudioDurationMs;
-          return Math.max(audioDur, this.lastEndTimeMs, 1000);
+          return Math.max(this.mapping.toScore(audioDur), this.lastEndTimeMs, 1000);
         },
       },
       playbackRate: {
-        get: () => this.externalAudioEl?.playbackRate ?? this.playbackSpeed,
+        get: () => this.playbackSpeed,
         set: (value: number) => {
           const rate = clampSpeed(value);
           this.playbackSpeed = rate;
           const audio = this.ensureExternalAudioElement();
           if (audio) {
             setAudioPreservesPitch(audio);
-            audio.playbackRate = rate;
+            this.mediaRate(audio);
           }
         },
       },
@@ -398,13 +432,14 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     handler.seekTo = (timeMs: number) => {
       const audio = this.ensureExternalAudioElement();
       if (!audio) return;
-      const targetSec = scoreTimeToAudioTimeSec(timeMs * this.externalTimeScale, this.syncOffsetMs);
+      const targetSec = this.mediaSeconds(timeMs * this.externalTimeScale);
       // A trainer rest can issue a wrap, cursor snap and restart in the
       // same turn. Only send the final seek to the media decoder.
       const version = ++seekVersion;
       queueMicrotask(() => {
         if (version !== seekVersion || audio !== this.externalAudioEl || extOut.handler !== handler)
           return;
+        this.mediaRate(audio, this.mapping.toScore(targetSec * 1000));
         if (Math.abs(audio.currentTime - targetSec) > 0.002) audio.currentTime = targetSec;
       });
     };
@@ -412,7 +447,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       const audio = this.ensureExternalAudioElement();
       if (!audio) return;
       setAudioPreservesPitch(audio);
-      audio.playbackRate = clampSpeed(this.playbackSpeed);
+      this.mediaRate(audio);
       audio.volume = clamp(this.masterVolume * this.backingVolume, 0, 1);
       void audio.play().catch(() => undefined);
       this.startExternalPositionPump();
@@ -474,6 +509,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
         this.toneChain = new GuitarToneChain(ctx, this.toneConfig);
       }
       this.toneChain.applyConfig(this.toneConfig, this.ensemble);
+      this.setAutoLevel(this.autoLevel);
       sourceNode.disconnect();
       sourceNode.connect(this.toneChain.inputNode);
       this.handlers.onToneChainStateChanged?.(true);
@@ -570,7 +606,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       const audio = this.ensureExternalAudioElement();
       if (audio) {
         setAudioPreservesPitch(audio);
-        audio.playbackRate = clampSpeed(this.playbackSpeed);
+        this.mediaRate(audio);
         audio.volume = clamp(this.masterVolume * this.backingVolume, 0, 1);
       }
       this.attachExternalMediaHandler();
@@ -597,8 +633,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     ) {
       const audio = this.ensureExternalAudioElement();
       if (audio) {
-        audio.currentTime = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
-        audio.playbackRate = clampSpeed(this.playbackSpeed);
+        audio.currentTime = this.mediaSeconds(this.lastScoreTimeMs);
+        this.mediaRate(audio);
         void audio.play().catch(() => undefined);
       }
     }
@@ -665,6 +701,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
       }),
       api.playerFinished.on(() => {
         wrapping = api.isLooping;
+        if (!wrapping) this.handlers.onSongEnded?.();
       }),
       api.scoreLoaded.on((score) => {
         wrapping = false;
@@ -674,6 +711,10 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
         this.hasSyncPoints = score.masterBars.some((bar) => Boolean(bar.syncPoints?.length));
         const mapped = mapAlphaTabScore(score);
         this.measures = mapped.measures;
+        this.points = [];
+        this.mapping = syncMap([], []);
+        this.trimDb = analyzeScoreTrim(score);
+        this.setAutoLevel(this.autoLevel);
         this.hasEmbeddedBackingTrack = mapped.hasEmbeddedBackingTrack;
         this.lastBeatIndex = 0;
         this.lastScoreTimeMs = 0;
@@ -710,6 +751,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
 
     this.unsubscribers.push(
       api.playerReady.on(() => {
+        this.rebuildMap();
         if (api.actualPlayerMode === alphaTab.PlayerMode.EnabledExternalMedia) {
           this.attachExternalMediaHandler();
         } else if (api.actualPlayerMode === alphaTab.PlayerMode.EnabledSynthesizer) {
@@ -744,16 +786,16 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
           if (audio) {
             if (status === 'playing') {
               setAudioPreservesPitch(audio);
-              audio.playbackRate = clampSpeed(this.playbackSpeed);
+              this.mediaRate(audio);
               this.applyEffectiveVolumes();
-              audio.currentTime = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
+              audio.currentTime = this.mediaSeconds(this.lastScoreTimeMs);
               // The worker can report Playing before its first audio quantum.
               // Starting the backing here produces a double attack on cold starts.
               this.startMixOnAudio = true;
             } else {
               audio.pause();
               if (status === 'stopped') {
-                audio.currentTime = scoreTimeToAudioTimeSec(0, this.syncOffsetMs);
+                audio.currentTime = this.mediaSeconds(0);
               }
             }
           }
@@ -797,7 +839,8 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
 
         const audio = this.externalAudioEl;
         if (this.audioSourceMode === 'mix' && audio) {
-          const target = scoreTimeToAudioTimeSec(this.lastScoreTimeMs, this.syncOffsetMs);
+          this.mediaRate(audio);
+          const target = this.mediaSeconds(this.lastScoreTimeMs);
           const starting =
             this.startMixOnAudio &&
             !args.isSeek &&
@@ -899,7 +942,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     if (this.externalAudioEl) {
       this.externalAudioEl.pause();
       try {
-        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(0, this.syncOffsetMs);
+        this.externalAudioEl.currentTime = this.mediaSeconds(0);
       } catch {
         // Ignore before metadata loads
       }
@@ -952,7 +995,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     }
     if (this.externalAudioEl) {
       setAudioPreservesPitch(this.externalAudioEl);
-      this.externalAudioEl.playbackRate = rate;
+      this.mediaRate(this.externalAudioEl);
     }
   }
 
@@ -1157,15 +1200,14 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
 
   setSyncOffsetMs(offsetMs: number): void {
     this.syncOffsetMs = clampSyncOffsetMs(offsetMs);
+    this.rebuildMap();
     if (
       this.externalAudioEl &&
       (this.audioSourceMode === 'original' || this.audioSourceMode === 'mix')
     ) {
       try {
-        this.externalAudioEl.currentTime = scoreTimeToAudioTimeSec(
-          this.lastScoreTimeMs,
-          this.syncOffsetMs,
-        );
+        this.mediaRate(this.externalAudioEl);
+        this.externalAudioEl.currentTime = this.mediaSeconds(this.lastScoreTimeMs);
       } catch {
         // Ignore before audio metadata loads
       }

@@ -1,3 +1,4 @@
+import { feedback } from '@/features/live/session';
 import type { UserPreferences } from '@/types/settings';
 import { expression } from './expression';
 import { contactPulse, evaluateSlidePosition } from './physics';
@@ -270,6 +271,15 @@ export function CinematicFretboard(
         c.lineWidth = 1.7;
         c.stroke();
       }
+    if (feedback.waiting && feedback.target) {
+      const pulse = prefs.stageReduced ? 0 : Math.sin(performance.now() / 160) * 0.13;
+      for (const n of feedback.target.notes) {
+        circle(c, location(n.fret + capo), (count - n.stringNumber + 0.65) * step, radius * (1.18 + pulse));
+        c.strokeStyle = '#ffd78b';
+        c.lineWidth = 2.5;
+        c.stroke();
+      }
+    }
     c.restore();
     return Math.abs(camera - target) > 0.05;
   }

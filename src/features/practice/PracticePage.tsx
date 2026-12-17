@@ -1,3 +1,4 @@
+import { LiveHistory } from '@/features/live/LivePlay';
 import {
   ArrowDown,
   ArrowUp,
@@ -203,6 +204,7 @@ export function PracticePage() {
         {subTab === 'dashboard' && (
           <>
             {/* Clean 4-Column Flat KPI Strip */}
+          <LiveHistory />
             <div className="grid grid-cols-2 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
               {[
                 { label: t('practice.today'), value: `${analytics.todayMinutes} min`, icon: Clock },

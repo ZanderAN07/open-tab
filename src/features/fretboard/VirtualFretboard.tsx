@@ -1,3 +1,4 @@
+import { useLive, feedback } from '@/features/live/session';
 import { FlipHorizontal2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -138,17 +139,19 @@ export function VirtualFretboard() {
     [scaleId],
   );
 
+  const waiting = useLive((s) => s.waiting);
   const activeMap = useMemo(() => {
     const map = new Map<string, { midi: number; noteName: string }>();
-    if (!activeBeat) return map;
-    for (const n of activeBeat.activeNotes) {
+    const notes = waiting ? feedback.target?.notes : activeBeat?.activeNotes;
+    if (!notes) return map;
+    for (const n of notes) {
       const rowIndex = stringCount - n.stringNumber;
       if (rowIndex >= 0 && rowIndex < stringCount) {
         map.set(`${rowIndex}:${n.fret}`, { midi: n.midiNote, noteName: n.noteName });
       }
     }
     return map;
-  }, [activeBeat, stringCount]);
+  }, [activeBeat, stringCount, waiting]);
 
   const upcomingMap = useMemo(() => {
     const map = new Map<string, { midi: number; noteName: string }>();
@@ -588,6 +591,7 @@ export function VirtualFretboard() {
 
             return (
               <g key={`act-${key}`} data-testid={`fretboard-active-${rowIdx}-${fret}`}>
+                {waiting && <circle className="live-fret" cx={cx} cy={cy} r={12} fill="none" stroke="var(--warning)" strokeWidth={2} />}
                 <circle cx={cx} cy={cy} r={10} fill="var(--accent)" opacity={0.22} />
                 <circle
                   cx={cx}

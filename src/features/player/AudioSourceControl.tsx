@@ -1,3 +1,4 @@
+import { StudioTools, TapSync } from './AudioTools';
 import { isElectric } from '@/engines/songSound';
 import { SongMatch } from './SongTone';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -287,6 +288,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
             </button>
           </div>
 
+          <StudioTools />
           {boundBackingTrack && (
             <label className="my-3 flex items-center justify-between">
               {isZh ? '伴奏音量' : 'Backing volume'}
@@ -508,7 +510,9 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   <SongMatch attach={() => audioInputRef.current?.click()} />
                   <div className="space-y-1">
                     <div className="flex justify-between font-mono text-[10px]">
-                      <span className="text-[var(--text-secondary)]">Tube Drive</span>
+                      <span className="text-[var(--text-secondary)]">
+                        {isZh ? '电子管增益' : 'Tube Drive'}
+                      </span>
                       <span className="tabular-nums text-[var(--text-primary)]">
                         {toneConfig.drive}%
                       </span>
@@ -518,28 +522,31 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                       min={0}
                       max={100}
                       step={2}
-                      ariaLabel="Tube drive"
+                      ariaLabel={isZh ? '电子管增益' : 'Tube drive'}
                       onValueChange={(v) => updateToneConfig({ drive: v })}
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        { key: 'bassDb', label: 'Bass' },
-                        { key: 'midDb', label: 'Mid' },
-                        { key: 'trebleDb', label: 'Treble' },
+                        { key: 'bassDb', label: isZh ? '低频' : 'Bass' },
+                        { key: 'midDb', label: isZh ? '中频' : 'Mid' },
+                        { key: 'trebleDb', label: isZh ? '高频' : 'Treble' },
+                        { key: 'presenceDb', label: t('audio.presence') },
                       ] as const
                     ).map(({ key, label }) => (
                       <div key={key} className="space-y-1">
                         <div className="flex justify-between font-mono text-[9.5px]">
                           <span className="text-[var(--text-muted)]">{label}</span>
                           <span className="tabular-nums text-[var(--text-secondary)]">
-                            {toneConfig[key] > 0 ? `+${toneConfig[key]}` : toneConfig[key]}
+                            {(toneConfig[key] ?? 0) > 0
+                              ? `+${toneConfig[key]}`
+                              : (toneConfig[key] ?? 0)}
                           </span>
                         </div>
                         <Slider
-                          value={toneConfig[key]}
+                          value={toneConfig[key] ?? 0}
                           min={-6}
                           max={6}
                           step={0.5}
@@ -552,7 +559,9 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
 
                   <div className="space-y-1">
                     <div className="flex justify-between font-mono text-[10px]">
-                      <span className="text-[var(--text-secondary)]">Studio Room Reverb</span>
+                      <span className="text-[var(--text-secondary)]">
+                        {isZh ? '录音室混响' : 'Studio Room Reverb'}
+                      </span>
                       <span className="tabular-nums text-[var(--text-primary)]">
                         {toneConfig.reverbMix}%
                       </span>
@@ -562,14 +571,14 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                       min={0}
                       max={100}
                       step={2}
-                      ariaLabel="Studio room reverb"
+                      ariaLabel={isZh ? '录音室混响' : 'Studio room reverb'}
                       onValueChange={(v) => updateToneConfig({ reverbMix: v })}
                     />
                   </div>
 
                   <label className="flex items-center justify-between pt-0.5 cursor-pointer">
                     <span className="text-[var(--text-secondary)]">
-                      Speaker Cabinet IR (
+                      {isZh ? '箱体脉冲响应' : 'Speaker Cabinet IR'} (
                       {toneConfig.cabProfile === 'none' ? 'Off' : toneConfig.cabProfile})
                     </span>
                     <input
@@ -669,7 +678,9 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   <div className="space-y-1 pt-0.5">
                     <div className="flex justify-between font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
                       <span>Synth {Math.round(Math.cos((mixBalance * Math.PI) / 2) * 100)}%</span>
-                      <span className="text-[var(--text-secondary)]">Mix Balance</span>
+                      <span className="text-[var(--text-secondary)]">
+                        {isZh ? '混音比例' : 'Mix Balance'}
+                      </span>
                       <span>
                         Original {Math.round(Math.sin((mixBalance * Math.PI) / 2) * 100)}%
                       </span>
@@ -685,6 +696,7 @@ export function AudioSourceControl({ inline = false }: { inline?: boolean }) {
                   </div>
                 )}
 
+                <TapSync key={activeTabId} />
                 {/* Precision Sync Offset Calibration */}
                 <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2">
                   <div className="flex items-center justify-between text-[10.5px]">

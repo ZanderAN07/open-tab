@@ -1,3 +1,5 @@
+import { orderedPoints } from '@/utils/syncMap';
+import type { SyncPoint } from '@/types/music';
 import { isElectric, initialBackingVolume, rememberSound, restoreSound } from '@/engines/songSound';
 import { create } from 'zustand';
 import { getTonePreset, sanitizeToneConfig } from '@/engines/guitarToneChain';
@@ -45,6 +47,10 @@ interface AudioStoreState {
   boundBackingTrack: BoundBackingTrackMeta | null;
   boundTrackCount: number;
   syncOffsetMs: number;
+  syncSave: 'idle' | 'saving' | 'saved' | 'error';
+  autoLevel: boolean;
+  setAutoLevel: (enabled: boolean) => void;
+  setSyncPoints: (points: SyncPoint[]) => void;
   backingVolume: number;
   setBackingVolume: (volume: number) => void;
   mixBalance: number;
@@ -148,6 +154,34 @@ async function buildSoundFontList(): Promise<SoundFontProfile[]> {
 
 export const useAudioStore = create<AudioStoreState>((set, get) => ({
   isInitialized: false,
+  syncSave: 'idle',
+  autoLevel: (() => {
+    try {
+      return localStorage.getItem('opentab.autoLevel') !== 'off';
+    } catch {
+      return true;
+    }
+  })(),
+  setAutoLevel: (autoLevel) => {
+    set({ autoLevel });
+    try {
+      localStorage.setItem('opentab.autoLevel', autoLevel ? 'on' : 'off');
+    } catch {
+      /* session only */
+    }
+    usePlayerStore.getState().engine?.setAutoLevel(autoLevel);
+  },
+  setSyncPoints: (points) => {
+    const { activeTabId, boundBackingTrack } = get();
+    if (!activeTabId || boundBackingTrack?.tabId !== activeTabId) return;
+    const syncPoints = orderedPoints(points);
+    set({ boundBackingTrack: { ...boundBackingTrack, syncPoints }, syncSave: 'saving' });
+    usePlayerStore.getState().engine?.setSyncPoints(syncPoints);
+    void audioAssetDb.updateSyncPoints(activeTabId, syncPoints).then((ok) => {
+      if (get().boundBackingTrack?.syncPoints === syncPoints)
+        set({ syncSave: ok ? 'saved' : 'error' });
+    });
+  },
   soundFonts: [...BUILTIN_SOUNDFONT_PRESETS],
   activeSoundFontId: useUiStore.getState().preferences.soundFontId || 'practice',
   isSwitchingSoundFont: false,
@@ -369,6 +403,8 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
   syncActiveTabAudio: async (tabId, hasEmbeddedBackingTrack) => {
     const engine = usePlayerStore.getState().engine;
     revokeActiveBlobUrl();
+    engine?.setAutoLevel(get().autoLevel);
+    engine?.setSyncPoints([]);
     const sound = restoreSound(tabId);
     engine?.setToneConfig(sound.toneConfig, true);
     engine?.setBackingVolume?.(sound.backingVolume);
@@ -376,6 +412,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     set({
       ...sound,
       activeTabId: tabId,
+      syncSave: 'idle',
       hasEmbeddedBackingTrack,
       backingTrackError: null,
     });
@@ -396,8 +433,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       void _d;
       set({
         boundBackingTrack: meta,
+        syncSave: 'idle',
         syncOffsetMs: stored.syncOffsetMs,
       });
+      engine?.setSyncPoints(stored.syncPoints);
       engine?.setSyncOffsetMs(stored.syncOffsetMs);
       engine?.setExternalBackingTrack(activeBlobUrl, stored.durationMs);
       // Preserve current mode if already original/mix, otherwise stay synth until user toggles
@@ -413,6 +452,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       syncOffsetMs: 0,
       audioSourceMode: nextMode,
     });
+    engine?.setSyncPoints([]);
     engine?.setSyncOffsetMs(0);
     engine?.setExternalBackingTrack(null, 0);
     engine?.setAudioSourceMode(nextMode);
@@ -494,6 +534,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       set({
         activeTabId: tabId,
         boundBackingTrack: meta,
+        syncSave: 'idle',
         boundTrackCount: allBound.length,
         syncOffsetMs: 0,
         audioSourceMode: 'original',
@@ -501,6 +542,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       });
 
       const engine = usePlayerStore.getState().engine;
+      engine?.setSyncPoints([]);
       engine?.setSyncOffsetMs(0);
       engine?.setExternalBackingTrack(blobUrl, durationMs);
       engine?.setAudioSourceMode('original');
@@ -528,6 +570,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       audioSourceMode: safeMode,
     });
     const engine = usePlayerStore.getState().engine;
+    engine?.setSyncPoints([]);
     engine?.setSyncOffsetMs(0);
     engine?.setExternalBackingTrack(null, 0);
     engine?.setAudioSourceMode(safeMode);
@@ -616,6 +659,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       set({
         activeTabId: tabId,
         boundBackingTrack: meta,
+        syncSave: 'idle',
         boundTrackCount: allBound.length,
         syncOffsetMs: 0,
         audioSourceMode: 'original',
@@ -623,6 +667,7 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       });
 
       const engine = usePlayerStore.getState().engine;
+      engine?.setSyncPoints([]);
       engine?.setSyncOffsetMs(0);
       engine?.setExternalBackingTrack(blobUrl, record.durationMs);
       engine?.setAudioSourceMode('original');

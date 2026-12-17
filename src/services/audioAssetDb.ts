@@ -1,3 +1,5 @@
+import { orderedPoints } from '@/utils/syncMap';
+import type { SyncPoint } from '@/types/music';
 import type { BoundBackingTrackMeta, SoundFontProfile } from '@/types/music';
 import { clampSyncOffsetMs } from '@/utils/audioValidation';
 
@@ -221,7 +223,11 @@ export class AudioAssetDb {
 
   // ==================== BACKING TRACKS ====================
 
-  async getBackingTrack(tabId: string): Promise<StoredBackingTrackRecord | null> {
+  async getBackingTrack(tabId: string) {
+    const record = await this.readBackingTrack(tabId);
+    return record ? { ...record, syncPoints: orderedPoints(record.syncPoints) } : null;
+  }
+  private async readBackingTrack(tabId: string): Promise<StoredBackingTrackRecord | null> {
     if (!hasIndexedDb()) {
       return this.btFallback.get(tabId) ?? null;
     }
@@ -277,12 +283,20 @@ export class AudioAssetDb {
   }
 
   async updateSyncOffset(tabId: string, syncOffsetMs: number): Promise<void> {
-    const clamped = clampSyncOffsetMs(syncOffsetMs);
+    await this.patchSync(tabId, { syncOffsetMs: clampSyncOffsetMs(syncOffsetMs) });
+  }
+  async updateSyncPoints(tabId: string, points: SyncPoint[]) {
+    return this.patchSync(tabId, { syncPoints: orderedPoints(points) });
+  }
+  private async patchSync(
+    tabId: string,
+    patch: Partial<Pick<BoundBackingTrackMeta, 'syncPoints' | 'syncOffsetMs'>>,
+  ) {
     const existingMem = this.btFallback.get(tabId);
     if (existingMem) {
-      this.btFallback.set(tabId, { ...existingMem, syncOffsetMs: clamped });
+      this.btFallback.set(tabId, { ...existingMem, ...patch });
     }
-    if (!hasIndexedDb()) return;
+    if (!hasIndexedDb()) return false;
     try {
       const db = await this.open();
       await new Promise<void>((resolve, reject) => {
@@ -292,16 +306,17 @@ export class AudioAssetDb {
         getReq.onsuccess = () => {
           const existing = getReq.result;
           if (existing) {
-            store.put({ ...existing, syncOffsetMs: clamped });
-          }
+            store.put({ ...existing, ...patch });
+          } else tx.abort();
         };
         getReq.onerror = () => reject(getReq.error ?? new Error('Failed to read backing track.'));
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error ?? new Error('Failed to update sync offset.'));
         tx.onabort = () => reject(tx.error ?? new Error('Sync offset update aborted.'));
       });
+      return true;
     } catch {
-      // Ignore
+      return false;
     }
   }
 

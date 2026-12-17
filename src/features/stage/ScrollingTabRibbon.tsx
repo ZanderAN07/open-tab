@@ -1,3 +1,4 @@
+import { feedback } from '@/features/live/session';
 import { lowerBound } from '@/engines/timeline';
 import type { TimelineNoteEvent, TrackInfo, TrackNoteTimeline } from '@/types/music';
 import { midiToNoteName } from '@/utils/musicMath';
@@ -250,6 +251,13 @@ export function ScrollingTabRibbon(
       }
     }
     c.globalAlpha = 1;
+    const grade = feedback.grade;
+    if (grade && performance.now() < feedback.until) {
+      c.fillStyle = grade === 'perfect' ? '#9ee2bc' : grade === 'miss' ? '#f29a88' : '#efc07a';
+      c.font = '600 ' + Math.min(15, step * 0.58) + 'px system-ui';
+      c.textBaseline = 'top';
+      c.fillText(t(`live.${grade}`), head, 1);
+    }
     if (previous !== name) {
       if (name) badge.textContent = name;
       badge.style.opacity = name ? '1' : '0';

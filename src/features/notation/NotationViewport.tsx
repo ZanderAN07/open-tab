@@ -1,3 +1,4 @@
+import { transportIntent } from '@/engines/liveTransport';
 import {
   Maximize,
   Focus,
@@ -153,6 +154,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
         onPlayerReady: () => usePlayerStore.getState().handlePlayerReady(),
         onPlayerStateChanged: (status) =>
           usePlayerStore.getState().handlePlayerStateChanged(status),
+        onSongEnded: () => transportIntent('end'),
         onLoopWrapped: () => usePlayerStore.getState().handleLoopWrapped(),
         onPositionChanged: (position) => usePlayerStore.getState().handlePositionChanged(position),
         onBeatChanged: (beat) => usePlayerStore.getState().handleBeatChanged(beat),

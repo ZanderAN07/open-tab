@@ -18,9 +18,9 @@ describe('AudioAssetDb (IndexedDB persistence)', () => {
     });
 
     const list = await db.listSoundFontMeta();
-    expect(list.some((item) => item.id === 'custom-sf-test' && item.name === 'Studio Rock Bank')).toBe(
-      true,
-    );
+    expect(
+      list.some((item) => item.id === 'custom-sf-test' && item.name === 'Studio Rock Bank'),
+    ).toBe(true);
 
     const loaded = await db.getSoundFont('custom-sf-test');
     expect(loaded?.data.byteLength).toBe(8);
@@ -53,6 +53,21 @@ describe('AudioAssetDb (IndexedDB persistence)', () => {
     expect(reloaded?.syncOffsetMs).toBe(350);
     expect(reloaded?.data.byteLength).toBe(8);
 
+    expect(reloaded?.syncPoints).toEqual([]);
+    const pins = [
+      { barIndex: 0, audioTimeMs: 120 },
+      { barIndex: 8, audioTimeMs: 18030 },
+    ];
+    await db.updateSyncPoints('tab-watchtower', pins);
+    await db.updateSyncOffset('tab-watchtower', 370);
+    const next = new AudioAssetDb();
+    const saved = await next.getBackingTrack('tab-watchtower');
+    expect(saved?.syncPoints).toEqual(pins);
+    expect(saved?.syncOffsetMs).toBe(370);
+    expect(saved?.data.byteLength).toBe(8);
+    await next.updateSyncPoints('tab-watchtower', []);
+    expect((await db.getBackingTrack('tab-watchtower'))?.syncPoints).toEqual([]);
+    next.close();
     await db.deleteBackingTrack('tab-watchtower');
     expect(await db.getBackingTrack('tab-watchtower')).toBeNull();
     db.close();

@@ -1,3 +1,4 @@
+import { transportIntent } from '@/engines/liveTransport';
 import { create } from 'zustand';
 import type { MusicEngineAdapter } from '@/engines/MusicEngineAdapter';
 import type {
@@ -313,6 +314,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   handlePositionChanged: (position) => set({ position }),
 
   handleLoopWrapped: () => {
+    transportIntent('wrap');
     const { trainer, status, engine, isLooping } = get();
     if (!isLooping || !trainer.enabled || trainer.isResting || status !== 'playing') return;
 
@@ -369,6 +371,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   stop: () => {
+    transportIntent('stop');
     clearTrainerTimer();
     get().engine?.stop();
     set((s) => ({
@@ -378,10 +381,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   restart: () => {
+    transportIntent('seek');
     get().engine?.restart();
   },
 
   prevMeasure: () => {
+    transportIntent('seek');
     const { score, position, engine } = get();
     if (!score || !engine || score.measures.length === 0) return;
     const prevIdx = Math.max(0, position.currentBarIndex - 1);
@@ -392,6 +397,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   nextMeasure: () => {
+    transportIntent('seek');
     const { score, position, engine } = get();
     if (!score || !engine || score.measures.length === 0) return;
     const nextIdx = Math.min(score.measures.length - 1, position.currentBarIndex + 1);
@@ -402,6 +408,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   seekToTime: (ms) => {
+    transportIntent('seek');
     const { engine, position } = get();
     if (!engine) return;
     const clamped = clamp(ms, 0, Math.max(0, position.endTimeMs));
@@ -409,6 +416,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   seekToTick: (tick) => {
+    transportIntent('seek');
     get().engine?.seekToTick(Math.max(0, tick));
   },
 
@@ -460,6 +468,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   setLoopRangeTicks: (range) => {
+    transportIntent('seek');
     const { engine } = get();
     if (!engine) return;
     engine.setPlaybackRange(range);

@@ -1,3 +1,4 @@
+import { LiveButton } from '@/features/live/LivePlay';
 import {
   ChevronLeft,
   ChevronUp,
@@ -275,6 +276,7 @@ export function TransportBar() {
           ))}
         </div>
         <div className="dock-tools">
+          <LiveButton />
           <div className="loop-controls">
             <button
               data-testid="loop-toggle-button"

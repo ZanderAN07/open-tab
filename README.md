@@ -53,10 +53,19 @@ Most online guitar tab sites lock basic practice tools—slowing down a solo, lo
   - **OpenTab Practice** (~1.9 MiB default): Custom practice bank combining Sonivox GM with sampled electric guitars from MuseScore General, reamped lead, velocity-sensitive pick layer, and separate muted samples (`Clean`, `Warm`, `Crunch`, `Lead` voices).
   - **Studio HQ · MuseScore General (SF3)** (38.1 MiB, MIT): Streamed on demand and cached locally in browser Cache API & IndexedDB.
   - **Sonivox Lite** (1.3 MiB, Apache-2.0) & **Custom Local `.sf2` / `.sf3` Import** with zero-interruption hot-swap.
-- **Live Web Audio Amp & Cabinet Tone Chain**: Routes synthesized audio through drive/tube saturation, 3-band EQ, stereo Guitar Cabinet IR (`ConvolverNode`), delay, room reverb, and dynamics limiting — with per-song saved voice overrides and tone settings (**Match this song** workflow).
+- **Live Web Audio Amp & Cabinet Tone Chain**: Routes synthesized audio through drive/tube saturation, interactive Bass, Mid, Treble and Presence, stereo Guitar Cabinet IR (`ConvolverNode`), delay, room reverb, and dynamics limiting — with per-song saved voice overrides and tone settings (**Match this song** workflow).
 - **Songsterr-Style `Synth / Original / Mix` Switcher**: Attach local `.mp3`, `.wav`, `.m4a`, `.ogg`, or `.flac` recordings you have permission to use (persisted per song in IndexedDB), detect native GP7/GP8 embedded backing tracks, blend `Original + Synth` with a live **Mix Balance** slider, and calibrate intro silence with millisecond **Sync Offset (`-5000 ms` to `+5000 ms`)**. Includes a built-in CC0 studio demo (`Emerald Groove`) to test immediately.
 
-> **Honest Technical Note**: A tablature file encodes notes, rhythm, and dynamics—not a studio's exact guitar, amp, or mastering. Matching an external recording is done by ear, fixed offsets cannot correct tempo drift from an unquantized take, and alphaTab mixes synthesizer voices to stereo before post-effects (external recordings bypass synth post-effects).
+#### Audio Engine v2 · 监听与多点同步
+
+- **Live Monitor** starts off on every connection. Plug a guitar into an instrument input, wear headphones, lower the output volume and enable input in **Play Along**. Choose Clean, Warm, Crunch or Lead and enable monitoring there or in Audio Studio. Disable hardware direct monitoring if you hear a doubled sound. Monitor latency depends on the device and browser. The input timing slider adjusts scoring only. The analyzer always receives the clean signal.
+- **Auto-Level Songs** defaults to on. It estimates a synth trim from the score and limits it to −6 to +4 dB. It preserves mixer ratios and leaves the recording and monitor levels alone. The switch is saved locally. Different sound banks and playing styles can still differ in perceived loudness.
+- **Multi-Point Sync (Fix Drift)** is available for attached recordings. Start with **Offset** for a constant intro delay. For drift, play in Mix or Original, open the sync section and tap **Mark Bar** on a downbeat. Check the displayed bar number before tapping. Add another landmark later in the song, then listen across the transition. Use ±20 ms to refine a point, × to delete it or Reset anchors to retain only the global offset. Wait for **Saved** before reloading. The recording must follow the score's bar order. Cuts, repeated sections with different timings and extreme tempo ratios may need an edited recording.
+- **监听与校准**　请先戴好耳机并调低音量，在「接入跟弹」中启用输入，再选择独立的监听音色。监听默认关闭，评分始终使用干声。「自动平衡曲目音量」仅调整合成声部。绑定本地录音后，在混音或原声模式下展开「多点同步」，在目标小节第一拍标记。可用 ±20 毫秒微调，显示「已保存」后再刷新。全局偏移会整体移动所有标记。
+
+The tube stage uses 4× oversampling and filtering to reduce aliasing. Browsers without the amp worklet use the native waveshaper. Browser pitch preservation and supported media rates vary. The score describes notes, dynamics and timing. An original recording supplies the performance and production details missing from the score. alphaTab mixes its voices to stereo before post-effects.
+
+
 
 ### 4. Curated Bilingual Workbooks
 
@@ -82,6 +91,22 @@ OpenTab includes **3 maintainer-curated, 100% original CC0 guitar workbooks** (1
 Switch instantaneously between **English** and **简体中文** (`EN / 中文`) from the Top Bar, Settings, or `Cmd/Ctrl + K` Command Palette—without unmounting the score, stopping playback, or reloading SoundFonts. Persists in `localStorage` and covers all UI screens plus all 96 workbook lessons.
 
 ---
+
+## Live Play · 接入跟弹
+
+1. Open **Play Along** on the player dock or in Stage cinema mode. Use HTTPS or localhost and enable input to grant microphone access. Audio is analyzed locally in an AudioWorklet. OpenTab does not record the input. Monitoring is opt-in. Turning input off or leaving the player releases the stream.
+2. Select the interface and **Ch 1**, **Ch 2** or **Mix**. Use Ch 1 on mono microphones. Some browsers expose only a mono mix. Wear headphones to prevent backing audio from registering as your playing. Set gain below clipping and the gate just above idle noise. Auto-mute temporarily silences the selected synthesized guitar (GM 24–31), leaving other tracks and any original recording audible.
+3. Pause, select **Calibrate** and pick once with each of four clicks. The median delay includes your response time. Retry missed clicks or adjust manually within 0–150 ms. Recalibrate when changing devices. The saved delay is subtracted before comparing attacks to the playback clock.
+4. **Score** follows the first displayed track. Standard awards 100 points within ±40 ms and 75 through ±85 ms with the correct pitch (±40 cents for singles). Slower playback widens the timing windows. Silence, wrong pitches and missed attacks earn zero. Accuracy is points divided by possible points. Pitch match counts verified targets and average offset uses measured attempts only. A song ending, loop wrap or manual stop after at least eight judgments opens a report. Retry the weakest bar and its adjacent difficult bar if present. Practice shows last and best results stored locally per song, including loop attempts.
+5. **Wait** holds at each target until a fresh attack matches for about 45 ms. A late correction releases playback without retroactive credit. Switch to Score to continue freely.
+
+**接入跟弹**　戴上耳机，在播放器或影院模式中开启输入。选好设备和实际插线的通道，调节增益和噪声门，避免削波。暂停后跟随四声提示各拨一次弦，必要时手动微调延迟。评分模式下可从结算面板直接循环薄弱小节。等待模式会标出目标品位，音高稳定匹配后继续播放。输入音频仅在本机分析，离开播放器时释放设备。
+
+### Detection limits and testing
+
+YIN tracks singles at A4 = 440 Hz. A score-guided Goertzel bank checks expected chord pitches, including their octave placement. Attacks within 25 ms in a bar are grouped. Tied continuations and dead notes are skipped. Bends are checked at the target pitch, without grading the full curve. Quiet legato transitions, wide strums, dense distorted chords, weak bass fundamentals and speaker bleed can confuse detection. A microphone cannot identify who produced a matching note.
+
+Run `npm test` for deterministic PCM and scoring cases and `npm run test:e2e` for Chromium checks including stereo Web Audio input, blocked permissions, localization, Wait and silent loops. These tests use generated signals. Real interface latency, routing and guitar performance still need hardware checks.
 
 ## Tech Stack
 
@@ -160,7 +185,7 @@ npm run cf:deploy
 
 ## Technical Limitations & Roadmap
 
-- **Deferred Features**: Audio performance recording/scoring, polyphonic transcription, and optional community backend/cloud sync are planned in [ROADMAP.md](./ROADMAP.md) and [TASKS.md](./TASKS.md). No placeholder UI or simulated AI results are shipped.
+- **Deferred Features**: Audio performance recording, polyphonic transcription, and optional community backend/cloud sync are planned in [ROADMAP.md](./ROADMAP.md) and [TASKS.md](./TASKS.md). No placeholder UI or simulated AI results are shipped.
 - **Per-Track Panning**: alphaTab's public browser synthesizer API exposes per-track volume, mute, solo, and pitch transposition rather than live stereo pan sliders; pan controls are intentionally omitted rather than faked.
 
 ---

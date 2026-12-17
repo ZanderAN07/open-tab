@@ -1,3 +1,4 @@
+import { LiveLayer } from '@/features/live/LivePlay';
 import { BookOpen, ListTree, Loader2, Music2, Upload } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
 import { MobileBottomNav, NavRail } from '@/components/layout/NavRail';
@@ -373,6 +374,7 @@ export function App() {
 
       {/* Persistent Playback Dock on Player view (keeps secondary pages spacious & clean) */}
       {route === 'player' && !isFullscreen && <TransportBar />}
+      {route === 'player' && <LiveLayer />}
 
       {/* Dedicated Mobile Navigation Bar */}
       {!isFullscreen && <MobileBottomNav />}

@@ -36,6 +36,7 @@ export interface GuitarToneConfig {
   midDb: number;
   /** -6..+6 dB high-shelf EQ */
   trebleDb: number;
+  presenceDb?: number;
   cabEnabled: boolean;
   cabProfile: CabinetIrProfile;
   /** 0..100% stereo studio room reverb wet mix */
@@ -61,6 +62,12 @@ export interface SoundFontProfile {
   addedAt?: number;
 }
 
+export interface SyncPoint {
+  barIndex: number;
+  /** Recording time before the global offset is applied, in milliseconds. */
+  audioTimeMs: number;
+}
+
 export interface BoundBackingTrackMeta {
   tabId: string;
   fileName: string;
@@ -68,6 +75,7 @@ export interface BoundBackingTrackMeta {
   fileSize: number;
   durationMs: number;
   syncOffsetMs: number;
+  syncPoints?: SyncPoint[];
   source: 'local' | 'embedded' | 'demo';
   addedAt: number;
 }

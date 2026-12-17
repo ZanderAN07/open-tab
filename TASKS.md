@@ -2,6 +2,15 @@
 
 Tracks concrete increments across Phase 1 & Phase 2 Studio Upgrade. Nothing is marked complete until tested and verified.
 
+## Live Play · 接入跟弹
+
+- [x] Opt-in local AudioWorklet analysis with device selection, stereo routing, gain, gate, RMS, peak, clipping and four-click latency calibration
+- [x] Verify YIN, repeated pick onsets, expected chords, noise rejection, latency compensation, bends, timing grades, Wait and weakest bars with deterministic PCM
+- [x] Integrate Score and Wait with player transport, Stage canvas feedback, selected guitar mute, loop reports and local Practice results
+- [x] Test blocked permissions, bilingual settings, reload, channel isolation, wrong notes, correct A2 and silent A–B retries in Chromium
+- [x] Inspect Stage and setup at 1440×900 and 390×844 in both themes
+- [ ] Measure end-to-end latency and false matches with a physical two-input interface, built-in microphone, guitar and bass. Check dense strums, distortion, quiet legato and backing bleed.
+
 ## Phase 1 — Functional MVP
 - [x] Repository setup, Vite 8 + React + TS + alphaTab v1.9, architecture & licensing docs
 - [x] `MusicEngineAdapter` + `AlphaTabEngineAdapter` + original CC0 `.gp` and `.musicxml` samples

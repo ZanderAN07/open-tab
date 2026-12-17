@@ -96,3 +96,55 @@ describe('guitarToneChain DSP & presets', () => {
     expect(room.getChannelData(0).some((v) => Math.abs(v) > 0.1)).toBe(true);
   });
 });
+
+import { TubeChannel } from './ampDsp';
+import { scoreTrimDb } from './songSound';
+
+const renderTube = (drive: number, frequency = 375) => {
+  const channel = new TubeChannel(48000);
+  return Float32Array.from({ length: 24000 }, (_, i) =>
+    channel.process(0.55 * Math.sin((2 * Math.PI * frequency * i) / 48000), drive, 0.001),
+  );
+};
+function amplitude(x: Float32Array, hz: number) {
+  let a = 0,
+    b = 0;
+  for (let i = 8000; i < x.length; i++) {
+    const phase = (2 * Math.PI * hz * i) / 48000;
+    a += x[i]! * Math.sin(phase);
+    b += x[i]! * Math.cos(phase);
+  }
+  return (Math.hypot(a, b) * 2) / (x.length - 8000);
+}
+describe('4x amp', () => {
+  it('bounds drive and removes the asymmetric DC term', () => {
+    const x = renderTube(1);
+    expect(x.every((v) => Number.isFinite(v) && Math.abs(v) <= 1)).toBe(true);
+    expect(amplitude(x, 0)).toBeLessThan(0.0001);
+    const lead = renderTube(0.68),
+      clean = renderTube(0.12);
+    expect(amplitude(lead, 1125)).toBeGreaterThan(8 * amplitude(clean, 1125));
+    expect(amplitude(lead, 750)).toBeGreaterThan(0.001);
+  });
+  it('rejects the 14997 Hz alias of the third harmonic at 11001 Hz', () => {
+    const x = renderTube(0.95, 11001);
+    expect(amplitude(x, 14997)).toBeLessThan(0.003);
+    expect(amplitude(x, 11001)).toBeGreaterThan(0.25);
+  });
+  it('closes smoothly even on quiet residual noise', () => {
+    const c = new TubeChannel(48000);
+    const y = Float32Array.from({ length: 48000 }, (_, i) =>
+      c.process((i < 10000 ? 0.2 : 0.0005) * Math.sin(i * 0.03), 0.8, 0.005),
+    );
+    expect(y.slice(0, 100).every((v, i) => Math.abs(v - (y[i - 1] ?? 0)) < 0.035)).toBe(true);
+    expect(y.slice(44000).every((v) => Math.abs(v) < 1e-6)).toBe(true);
+    expect(y.slice(10000, 10100).some((v) => Math.abs(v) > 0.03)).toBe(true);
+  });
+  it('bounds normalization on quiet and dense scores', () => {
+    const solo = { program: 27, drums: false, volume: 15, bars: 8, energy: 35 };
+    expect(scoreTrimDb([solo])).toBeGreaterThan(scoreTrimDb([solo, { ...solo, drums: true }]));
+    expect(scoreTrimDb(Array(32).fill(solo))).toBe(-6);
+    expect(scoreTrimDb([{ ...solo, volume: 1 }])).toBe(4);
+    expect(scoreTrimDb([{ ...solo, energy: 0 }])).toBe(0);
+  });
+});

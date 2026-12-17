@@ -55,7 +55,7 @@
 }
 .viewbar [data-testid='audio-studio-popover'] {
   top: 40px;
-  max-height: calc(100dvh - 116px);
+  max-height: calc(100dvh - 166px);
 }
 .practice-sheet {
   flex: none;
@@ -207,8 +207,8 @@
   }
   .viewbar [data-testid='audio-studio-popover'] {
     position: fixed;
-    inset: auto 0 0;
-    max-height: 76dvh;
+    inset: auto 8px calc(174px + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 272px - env(safe-area-inset-bottom));
   }
   [data-testid='mobile-bottom-nav'] {
     padding: 0 0 env(safe-area-inset-bottom);

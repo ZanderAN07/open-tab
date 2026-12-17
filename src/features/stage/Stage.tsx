@@ -1,3 +1,5 @@
+import { feedback, useLive } from '@/features/live/session';
+import { LiveButton } from '@/features/live/LivePlay';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { CircleDashed, Hash, Minus, Pause, Play, Repeat, RotateCcw, X, Metronome } from 'lucide-react';
 import { useAudioStore } from '@/stores/audioStore';
@@ -91,6 +93,9 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
     });
     observer.observe(tab);
     let advancing = false;
+    const liveSubscription = useLive.subscribe((s, p) => {
+      if (s.waiting !== p.waiting || s.stats !== p.stats) wake();
+    });
     const unsubscribe = usePlayerStore.subscribe((s, prev) => {
       if (
         s.position !== prev.position ||
@@ -146,7 +151,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
         moving = draw(tick, Math.max(0, Math.min(64, now - last)), playbackSpeed, status === 'playing');
       }
       last = now;
-      if (moving || status === 'playing') wake();
+      if (moving || status === 'playing' || feedback.waiting || performance.now() < feedback.until) wake();
     }
     wake();
     let origin = 0,
@@ -178,6 +183,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
         seek(usePlayerStore.getState().position.currentTick + (e.deltaX || e.deltaY) / strip.scale);
     };
     return () => {
+      liveSubscription();
       unsubscribe();
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -261,6 +267,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
               <Icon size={17} />
             </button>
           ))}
+          <LiveButton />
           <select
             aria-label={t('stage.speed')}
             title={t('stage.speed')}
