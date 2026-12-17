@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T21:44:15.435Z",
-  "totalPublicScores": 228,
-  "alphaTabVerifiedCount": 228,
+  "generatedAt": "2026-12-17T06:29:35.676Z",
+  "totalPublicScores": 320,
+  "alphaTabVerifiedCount": 320,
   "alphaTabFailedCount": 0,
   "datasets": [
     {
@@ -10,13 +10,13 @@
       "visibility": "private",
       "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
       "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
-      "scanned": 228,
+      "scanned": 319,
       "imported": 73,
-      "duplicates": 228,
+      "duplicates": 319,
       "failed": 0,
       "licenseConflicts": 0,
       "researchOnly": 0,
-      "lastRunAt": "2026-12-16T21:44:15.435Z"
+      "lastRunAt": "2026-12-17T06:29:35.676Z"
     },
     {
       "dataset": "Rock Classics",
@@ -24,13 +24,41 @@
       "visibility": "private",
       "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
       "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
-      "scanned": 155,
-      "imported": 155,
+      "scanned": 156,
+      "imported": 156,
       "duplicates": 0,
       "failed": 0,
       "licenseConflicts": 0,
       "researchOnly": 0,
-      "lastRunAt": "2026-12-16T21:44:15.435Z"
+      "lastRunAt": "2026-12-17T06:29:35.676Z"
+    },
+    {
+      "dataset": "90s Rock Essentials",
+      "sourceUrl": "",
+      "visibility": "private",
+      "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
+      "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
+      "scanned": 54,
+      "imported": 54,
+      "duplicates": 0,
+      "failed": 0,
+      "licenseConflicts": 0,
+      "researchOnly": 0,
+      "lastRunAt": "2026-12-17T06:29:35.676Z"
+    },
+    {
+      "dataset": "2000s Rock Essentials",
+      "sourceUrl": "",
+      "visibility": "private",
+      "licensePolicy": "Personal local Guitar Pro collection (not for public redistribution)",
+      "notes": "Imported from local Guitar Greats Essentials Tabs folder with hash & artist/title deduplication and alphaTab verification.",
+      "scanned": 37,
+      "imported": 37,
+      "duplicates": 0,
+      "failed": 0,
+      "licenseConflicts": 0,
+      "researchOnly": 0,
+      "lastRunAt": "2026-12-17T06:29:35.676Z"
     }
   ],
   "chordsDb": {

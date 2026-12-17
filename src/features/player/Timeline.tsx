@@ -6,7 +6,7 @@ import { usePracticeStore } from '@/stores/practiceStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { formatTimeMs, clamp } from '@/utils/musicMath';
 import { Waveform } from './Waveform';
-import { ZoomIn, ZoomOut, Repeat } from 'lucide-react';
+import { ZoomIn, ZoomOut, Repeat, ListMusic } from 'lucide-react';
 const byTick = (s: { tick: number }) => s.tick;
 const clock = (ms: number) => formatTimeMs(ms).padStart(5, '0');
 export function Timeline() {
@@ -72,7 +72,7 @@ export function Timeline() {
     const tick = Math.round(timeline.tickAt(ms));
     const out = preview.current!;
     out.value = clock(ms / speed);
-    out.style.left = clamp(100 * ratio, 4, 96) + '%';
+    out.style.left = clamp(rect.width * ratio, 32, rect.width - 32) + 'px';
     if (!drag.current) return;
     if (drag.current === 'seek') seekToTick(tick);
     else if (range)
@@ -163,7 +163,7 @@ export function Timeline() {
           })}
           <output ref={preview} />
         </div>
-        <time>{clock(total / speed)}</time>
+        <time> / {clock(total / speed)}</time>
         {range && (
           <button
             className="zoom-loop"
@@ -176,7 +176,9 @@ export function Timeline() {
         )}
       </div>
       {!!sections.length && (
-        <div className="sections">
+        <>
+        <button className="section-button" popoverTarget="sections" title={isZh?'乐段':'Sections'} aria-label={isZh?'乐段':'Sections'}><ListMusic size={14}/></button>
+        <div className="sections studio-menu" popover="auto" id="sections">
           {sections.map((s, i) => (
             <button
               key={s.tick}
@@ -203,7 +205,7 @@ export function Timeline() {
               {sections[current]!.label}
             </button>
           )}
-        </div>
+        </div></>
       )}
     </div>
   );

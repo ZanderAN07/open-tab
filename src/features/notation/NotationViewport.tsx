@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   AlignJustify,
   Columns2,
-  Guitar,
   Loader2,
   Music2,
   Upload,
@@ -13,7 +12,6 @@ import {
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
-import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
 import { AudioSourceControl } from '@/features/player/AudioSourceControl';
 import type { MessageKey } from '@/i18n/messages';
@@ -74,7 +72,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
 
   const zoom = useUiStore((s) => s.zoom);
   const fretboardOpen = useUiStore((s) => s.fretboardOpen);
-  const toggleFretboard = useUiStore((s) => s.toggleFretboard);
+
   const theme = useUiStore((s) => s.theme);
   const notationThemePref = useUiStore((s) => s.preferences.notationTheme);
   const effectiveNotationTheme = notationThemePref === 'match' ? theme : notationThemePref;
@@ -181,7 +179,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
       className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)]"
     >
       {/* Slim Contextual Book Study Strip (visible only when studying a Book exercise) */}
-      {!cinema && <BookStudyStrip />}
+
 
       {/* Ultra-quiet 36px Notation Display Toolbar */}
       <div
@@ -312,22 +310,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
             <span>{isZh ? '影院' : 'Cinema'}</span>
           </button>
 
-          <button
-            type="button"
-            hidden={stage}
-            onClick={toggleFretboard}
-            aria-pressed={fretboardOpen}
-            data-testid="toggle-fretboard-button"
-            className={cn(
-              'inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-[10.5px] font-medium transition-colors cursor-pointer',
-              fretboardOpen
-                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                : 'border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
-            )}
-          >
-            <Guitar className={cn('h-3 w-3', fretboardOpen && 'text-[var(--accent)]')} />
-            <span>{t('notation.fretboard')}</span>
-          </button>
+
         </div>
       </div>
 
@@ -373,7 +356,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
           ref={scrollContainerRef}
           data-testid="notation-scroll-container"
           className={cn(
-            'relative flex-1 overflow-y-auto overflow-x-auto px-5 py-5 transition-colors sm:px-8',
+            'relative flex-1 overflow-y-auto overflow-x-auto px-1 py-2 transition-colors sm:px-4 lg:px-6',
             surfaceClass,
           )}
         >

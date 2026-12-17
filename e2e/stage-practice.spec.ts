@@ -63,6 +63,7 @@ test('trainer ignores a backward seek and pauses at A for a rest', async ({ page
   const id = (name: string) => page.getByTestId(name);
   await page.goto('/');
   await expect(id('play-pause-button')).toBeEnabled();
+  await id('loop-options').click();
   await id('loop-start-bar').fill('2');
   await id('loop-end-bar').fill('2');
   await id('apply-bar-loop-button').click();

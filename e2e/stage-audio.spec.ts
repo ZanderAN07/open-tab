@@ -38,6 +38,7 @@ for (const mode of ['original', 'mix']) {
         }),
       )
       .toBe(true);
+    await id('loop-options').click();
     await id('loop-start-bar').fill('2');
     await id('loop-end-bar').fill('2');
     await id('apply-bar-loop-button').click();

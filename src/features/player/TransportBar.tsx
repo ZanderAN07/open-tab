@@ -1,5 +1,8 @@
 import {
   ChevronLeft,
+  ChevronUp,
+  ListMusic,
+  Timer,
   ChevronRight,
   Gauge,
   Metronome,
@@ -43,6 +46,7 @@ export function LoopEditor({ panel = false }: { panel?: boolean }) {
       onSubmit={(e) => {
         e.preventDefault();
         setLoopMeasures(+start, Math.max(+start, +end));
+        if (!panel) e.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover();
         setStart('');
         setEnd('');
       }}
@@ -167,6 +171,11 @@ export function TransportBar() {
   const a = usePlayerStore.getState(),
     ui = useUiStore.getState();
   const play = t(status === 'playing' ? 'transport.pause' : 'transport.play');
+  const fretboard=useUiStore(s=>s.fretboardOpen);
+  const stage=useUiStore(s=>s.preferences.playerView==='stage');
+  const speedLabel=(Number.isInteger(speed)?speed.toFixed(1):+speed.toFixed(2))+'× · '+speedToBpm(base,speed)+' BPM';
+  const loopLabel=isZh?'设置循环区间':'Edit loop range';
+  const toneLabel=isZh?'音色与音源':'Tone & SoundFont';
   const buttons = [
     [SkipBack, t('transport.restart'), a.restart, 'restart-button'],
     [ChevronLeft, t('transport.prevBar'), a.prevMeasure, 'prev-measure-button'],
@@ -179,31 +188,21 @@ export function TransportBar() {
   return (
     <footer data-testid="transport-bar" className="dock">
       <TrainerStatus />
-      <Timeline />
+
       <div className="dock-controls">
-        <div className="play-controls">
-          {buttons.map(([Icon, title, run, id]) => (
-            <button
-              key={id}
-              title={title}
-              aria-label={title}
-              data-testid={id}
-              disabled={!ready}
-              onClick={run}
-            >
-              <Icon size={id === 'play-pause-button' ? 20 : 16} />
+        <div className="time-zone">
+          <div className="clock-stack">
+            <Timeline />
+            <button data-testid="bar-readout" className="bar-number" title={isZh?'循环当前小节':'Loop current measure'}
+              onClick={()=>a.setLoopMeasures(bar+1,bar+1)}>
+              {isZh?'小节':'Bar'} {bar+1}/{measures?.length??0} · {isZh?'拍':'Beat'} {beat+1}
             </button>
-          ))}
-          <button
-            data-testid="bar-readout"
-            className="bar-number"
-            title={isZh ? '循环当前小节' : 'Loop current measure'}
-            onClick={() => a.setLoopMeasures(bar + 1, bar + 1)}
-          >
-            {t('transport.bars')} {bar + 1}/{measures?.length ?? 0}
+          </div>
+          <button data-testid="speed-readout" popoverTarget="speed-menu" title={t('stage.speed')}>
+            {speedLabel}<ChevronUp size={12} />
           </button>
-        </div>
-        <div className="speed">
+          <div popover="auto" id="speed-menu" className="studio-menu">
+            <div className="tempo-edit">
           <button
             data-testid="speed-decrease"
             aria-label="−5%"
@@ -211,19 +210,6 @@ export function TransportBar() {
           >
             <Minus size={14} />
           </button>
-          <button data-testid="speed-readout" popoverTarget="speed-menu">
-            {Math.round(speed * 100)}%
-          </button>
-          <button
-            data-testid="speed-increase"
-            aria-label="+5%"
-            onClick={() => a.setPlaybackSpeed(speed + 0.05)}
-          >
-            <Plus size={14} />
-          </button>
-          <div popover="auto" id="speed-menu">
-            <Tempo />
-          </div>
           <label>
             <input
               aria-label={isZh ? '自定义 BPM' : 'Custom BPM'}
@@ -248,87 +234,66 @@ export function TransportBar() {
           >
             / {base}
           </button>
+          <button
+            data-testid="speed-increase"
+            aria-label="+5%"
+            onClick={() => a.setPlaybackSpeed(speed + 0.05)}
+          >
+            <Plus size={14} />
+          </button>
+            </div>
+            <Tempo />
+          </div>
         </div>
-        <div className="loop-controls">
-          <button
-            title={isZh ? '设置起点 [' : 'Set loop start ['}
-            data-testid="loop-point-a"
-            aria-pressed={pending !== null}
-            onClick={a.markLoopPointA}
-          >
-            A
-          </button>
-          <button
-            title={isZh ? '设置终点 ]' : 'Set loop end ]'}
-            data-testid="loop-point-b"
-            onClick={a.markLoopPointB}
-          >
-            B
-          </button>
-          <button
-            data-testid="loop-toggle-button"
-            aria-pressed={loop}
-            onClick={a.toggleLoop}
-            aria-label={t('transport.loop')}
-          >
-            <Repeat size={16} />
-            <span>{t('transport.loop')}</span>
-          </button>
-          {(range || pending !== null) && (
+        <div className="play-controls">
+          {buttons.map(([Icon, title, run, id]) => (
             <button
-              data-testid="clear-loop-button"
-              aria-label={t('transport.clear')}
-              onClick={a.clearLoopRange}
+              key={id}
+              title={id==='play-pause-button'?title+' (Space)':title}
+              aria-label={title}
+              data-testid={id}
+              disabled={!ready}
+              onClick={run}
             >
-              <X size={15} />
+              <Icon size={id === 'play-pause-button' ? 20 : 16} />
             </button>
-          )}
-          <LoopEditor />
-        </div>
-        <div className="click-controls">
-          <button
-            aria-label={t('transport.click')}
-            data-testid="metronome-toggle-button"
-            aria-pressed={metro}
-            onClick={a.toggleMetronome}
-          >
-            <Metronome size={17} />
-            <span>{t('transport.click')}</span>
-            {metro && status === 'playing' && <i key={bar + '-' + beat} />}
-          </button>
-          <button data-testid="count-in-toggle-button" aria-pressed={count} onClick={a.toggleCountIn}>
-            {t('transport.countIn')}
-          </button>
+          ))}
         </div>
         <div className="dock-tools">
-          <label>
-            <Volume2 size={16} />
-            <input
-              aria-label={t('mixer.master')}
-              type="range"
-              min="0"
-              max="1.5"
-              step=".01"
-              value={volume}
-              onChange={(e) => a.setMasterVolume(+e.target.value)}
-            />
-          </label>
-          <button onClick={() => ui.setInspectorTab('mixer')}>
-            <Guitar size={16} />
-            {isZh ? '音轨' : 'Tracks'}
-          </button>
-          <button data-testid="practice-trigger" onClick={() => ui.setInspectorTab('practice')}>
-            <Gauge size={16} />
-            {t('inspector.practice')}
-          </button>
-          <button onClick={() => ui.setInspectorTab('audio')}>
-            <AudioWaveform size={16} />
-            {isZh ? '音频' : 'Audio'}
-          </button>
-          <button onClick={() => ui.setInspectorTab('visuals')}>
-            <SlidersHorizontal size={16} />
-            {isZh ? '视觉' : 'Visuals'}
-          </button>
+          <div className="loop-controls">
+            <button data-testid="loop-toggle-button" aria-pressed={loop} onClick={a.toggleLoop} aria-label={t('transport.loop')} title={t('transport.loop')+' (L)'}>
+              <Repeat size={17}/>
+            </button>
+            <button data-testid="loop-options" popoverTarget="loop-menu" aria-label={loopLabel} title={loopLabel}>
+              {pending!==null?'A':<ChevronUp size={13}/>}
+            </button>
+            {(range || pending!==null) && <button data-testid="clear-loop-button" aria-label={t('transport.clear')} title={t('transport.clear')} onClick={a.clearLoopRange}><X size={14}/></button>}
+            <div className="studio-menu" popover="auto" id="loop-menu">
+              <strong>{loopLabel}</strong>
+              <div className="markers">
+                <button title={isZh?'设置起点 [':'Set loop start ['} data-testid="loop-point-a" aria-pressed={pending!==null} onClick={a.markLoopPointA}>A · {isZh?'起点':'Start'} [</button>
+                <button title={isZh?'设置终点 ]':'Set loop end ]'} data-testid="loop-point-b" onClick={a.markLoopPointB}>B · {isZh?'终点':'End'} ]</button>
+              </div>
+              <LoopEditor/>
+            </div>
+          </div>
+          <div className="click-controls">
+            <button aria-label={t('transport.click')} title={t('transport.click')+' (M)'} data-testid="metronome-toggle-button" aria-pressed={metro} onClick={a.toggleMetronome}>
+              <Metronome size={17}/>{metro && status==='playing' && <i key={bar+'-'+beat}/>}
+            </button>
+            <button data-testid="count-in-toggle-button" aria-label={t('transport.countIn')} title={t('transport.countIn')} aria-pressed={count} onClick={a.toggleCountIn}><Timer size={16}/></button>
+          </div>
+          {!stage && <button data-testid="toggle-fretboard-button" title={t('notation.fretboard')} aria-label={t('notation.fretboard')} aria-pressed={fretboard} onClick={ui.toggleFretboard}><Guitar size={17}/></button>}
+          <button className="compact-tool" title={isZh?'音轨':'Tracks'} aria-label={isZh?'音轨':'Tracks'} onClick={()=>ui.setInspectorTab('mixer')}><ListMusic size={17}/></button>
+          <button data-testid="practice-trigger" title={t('inspector.practice')} aria-label={t('inspector.practice')} onClick={()=>ui.setInspectorTab('practice')}><Gauge size={17}/><span>{t('inspector.practice')}</span></button>
+          <button title={toneLabel} aria-label={toneLabel} onClick={()=>ui.setInspectorTab('audio')}><AudioWaveform size={17}/></button>
+          <button className="compact-tool" title={isZh?'视觉':'Visuals'} aria-label={isZh?'视觉':'Visuals'} onClick={()=>ui.setInspectorTab('visuals')}><SlidersHorizontal size={16}/></button>
+          <button data-testid="volume-trigger" popoverTarget="volume-menu" title={t('mixer.master')} aria-label={t('mixer.master')}><Volume2 size={17}/></button>
+          <div className="studio-menu" id="volume-menu" popover="auto">
+            <label>{t('mixer.master')} <output>{Math.round(volume*100)}%</output>
+              <input aria-label={t('mixer.master')} type="range" min="0" max="1.5" step=".01" value={volume} onChange={e=>a.setMasterVolume(+e.target.value)}/>
+            </label>
+          </div>
         </div>
       </div>
     </footer>

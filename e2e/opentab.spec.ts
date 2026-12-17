@@ -57,15 +57,16 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     // 5. Speed & BPM controls (All Along the Watchtower original tempo = 112 BPM)
     await page.getByTestId('speed-readout').click();
     await page.getByTestId('speed-preset-50').click();
-    await expect(page.getByTestId('speed-readout')).toHaveText('50%');
+    await expect(page.getByTestId('speed-readout')).toHaveText('0.5× · 56 BPM');
     await expect(page.getByTestId('bpm-input')).toHaveValue('56');
 
     const bpmInput = page.getByTestId('bpm-input');
     await bpmInput.fill('140');
     await bpmInput.press('Enter');
-    await expect(page.getByTestId('speed-readout')).toHaveText('125%');
+    await expect(page.getByTestId('speed-readout')).toHaveText('1.25× · 140 BPM');
 
     // 6. Measure-based loop & timeline highlight
+    await page.getByTestId('loop-options').click();
     await page.getByTestId('loop-start-bar').fill('2');
     await page.getByTestId('loop-end-bar').fill('4');
     await page.getByTestId('apply-bar-loop-button').click();
@@ -191,7 +192,7 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await expect(page.getByTestId('tools-page')).toBeVisible();
   });
 
-  test('integrates all 228 deduplicated Guitar Greats Essentials & Rock Classics GP tabs, Song Detail, Dataset Management, and chords-db explorer', async ({
+  test('integrates all 320 deduplicated Guitar Greats Essentials, Rock Classics, 90s & 2000s Rock GP tabs, Song Detail, Dataset Management, and chords-db explorer', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -200,10 +201,10 @@ test.describe('OpenTab Studio — Guitar Greats Essentials End-to-End Verificati
     await page.goto('/');
     await expect(page.getByTestId('current-song-title')).toHaveText('All Along the Watchtower');
 
-    // 1. Home Discovery displays exact 228 deduplicated scores
+    // 1. Home Discovery displays exact 320 deduplicated scores
     await page.getByTestId('nav-home').click();
     await expect(page.getByTestId('home-page')).toBeVisible();
-    await expect(page.getByTestId('home-total-scores')).toHaveText('228');
+    await expect(page.getByTestId('home-total-scores')).toHaveText('320');
     await expect(page.getByTestId('home-page')).not.toContainText('Emerald Drive');
 
     // 2. Search & open Led Zeppelin - Stairway to Heaven -> Song Detail -> Play

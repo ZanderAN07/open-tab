@@ -243,16 +243,16 @@ function extractScoreMetrics(score) {
 
 function guessGenre(artist, title, instruments) {
   const text = `${artist} ${title}`.toLowerCase();
-  if (/metallica|pantera|black sabbath|ozzy|iron maiden|slayer|megadeth|van halen|deep purple|judas priest|def leppard|tool|motley|ac-dc|ac\/dc|guns n|aerosmith|kiss|scorpions|dio|motorhead|rush|dio/.test(text)) {
+  if (/metallica|pantera|black sabbath|ozzy|iron maiden|slayer|megadeth|van halen|deep purple|judas priest|def leppard|tool|motley|ac-dc|ac\/dc|guns n|aerosmith|kiss|scorpions|dio|motorhead|rush|system of a down|rage against|audioslave|korn|slipknot|disturbed|avenged|deftones|alice in chains|godsmack|breaking benjamin|three days grace|chevelle|linkin park/.test(text)) {
     return 'Hard Rock / Metal';
   }
-  if (/robert johnson|stevie ray|b\.b\. king|albert king|freddie king|muddy waters|john lee|allman|cream|derek|hendrix|george thorogood|zz top|clapton/.test(text)) {
+  if (/robert johnson|stevie ray|b\.b\. king|albert king|freddie king|muddy waters|john lee|allman|cream|derek|hendrix|george thorogood|zz top|clapton|gary moore|john mayer/.test(text)) {
     return 'Blues Rock';
   }
-  if (/chic|meters|prince|james brown|funk|curtis mayfield|nile rodgers|parliament|sly/.test(text)) {
+  if (/chic|meters|prince|james brown|funk|curtis mayfield|nile rodgers|parliament|sly|lenny kravitz/.test(text)) {
     return 'Funk / Soul';
   }
-  if (/ramones|stooges|clash|sex pistols|smiths|television|radiohead|white stripes|nirvana|pixies|sonic youth|u2|police|soundgarden|pearl jam|stone temple|smashing pumpkins|cranberries|muse|killers|hole|beck|devo|midnight oil|black keys|red hot chili|foo fighters|green day|weezer|oasis|blur|r\.e\.m\.|cure|talking heads/.test(text)) {
+  if (/ramones|stooges|clash|sex pistols|smiths|television|radiohead|white stripes|nirvana|pixies|sonic youth|u2|police|soundgarden|pearl jam|stone temple|smashing pumpkins|cranberries|muse|killers|hole|beck|devo|midnight oil|black keys|red hot chili|foo fighters|green day|weezer|oasis|blur|r\.e\.m\.|cure|talking heads|garbage|3 doors down|our lady peace|alanis|tea party|strokes|arctic monkeys|kings of leon|queens of the stone age|incubus|blink-182|sum 41|offspring|coldplay|interpol|franz ferdinand|modest mouse|yeah yeah yeahs|jet|velvet revolver|bush|live\b|silverchair|sublime|no doubt|cake|matchbox|third eye blind|goo goo dolls|collective soul|everclear|fuel|creed|nickelback|puddle of mudd|staind|seether|shinedown|fall out boy|my chemical|paramore|panic!|jimmy eat world/.test(text)) {
     return 'Alternative / Punk';
   }
   if (/dick dale|link wray|chuck berry|surf|miserlou|rumble/.test(text)) {
@@ -426,8 +426,13 @@ for (let idx = 0; idx < entries.length; idx += 1) {
     if (metrics.techniques.includes('Bends')) tags.push('lead');
     if (metrics.techniques.includes('Palm Muting') || metrics.techniques.includes('Power Chords')) tags.push('riff');
 
-    const datasetLabel =
-      manifestItem?.playlist === 'Rock Classics' ? 'Rock Classics' : 'Guitar Greats Essentials';
+    const rawPlaylist =
+      typeof manifestItem?.playlist === 'string' && manifestItem.playlist.trim()
+        ? manifestItem.playlist.trim()
+        : typeof manifestItem?.playlists === 'string' && manifestItem.playlists.trim()
+          ? manifestItem.playlists.split(';')[0].trim()
+          : '';
+    const datasetLabel = rawPlaylist || 'Guitar Greats Essentials';
 
     newlyAddedScores.push({
       id,

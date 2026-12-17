@@ -1,5 +1,8 @@
+import { TrackPicker } from './TrackPicker';
+import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import {
   Keyboard,
+  PanelsTopLeft,
   Maximize2,
   Minimize2,
   Moon,
@@ -58,12 +61,11 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
 
-  const primaryTrack =
-    score?.tracks[renderedTrackIndices[0] ?? 0] ?? score?.tracks[0] ?? null;
+
 
   return (
     <header
-      data-testid="top-bar"
+      data-testid="top-bar" data-playing={status === "playing" || undefined}
       className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3"
     >
       {/* Left: Brand + contextual player controls */}
@@ -96,24 +98,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
         </button>
 
         {route === 'player' && score && score.tracks.length > 0 && (
-          <div className="hidden items-center border-l border-[var(--border-subtle)] pl-2.5 lg:flex">
-            <label className="sr-only" htmlFor="topbar-track-select">
-              Active notation track
-            </label>
-            <select
-              id="topbar-track-select"
-              data-testid="topbar-track-select"
-              value={renderedTrackIndices[0] ?? 0}
-              onChange={(e) => selectTrack(Number(e.target.value))}
-              className="h-7 min-w-[168px] max-w-[210px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11.5px] font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none cursor-pointer"
-            >
-              {score.tracks.map((track) => (
-                <option key={track.index} value={track.index}>
-                  {track.name} ({track.tuningLabel})
-                </option>
-              ))}
-            </select>
-          </div>
+          <TrackPicker tracks={score.tracks} selected={renderedTrackIndices[0] ?? 0} onSelect={selectTrack} />
         )}
       </div>
 
@@ -127,15 +112,10 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
             >
               {score.title}
             </h1>
-            <span className="hidden text-xs text-[var(--text-muted)] md:inline">·</span>
-            <span className="hidden truncate text-xs text-[var(--text-secondary)] md:inline">
+            <span className="hidden text-xs text-[var(--text-muted)] lg:inline">·</span>
+            <span className="hidden truncate text-xs text-[var(--text-secondary)] lg:inline">
               {score.artist}
             </span>
-            {primaryTrack && (
-              <span className="hidden font-mono text-[11px] text-[var(--text-muted)] xl:inline">
-                · {primaryTrack.tuningLabel}
-              </span>
-            )}
           </div>
         ) : status === 'playing' && score ? (
           <div className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-0.5 pl-3 pr-1.5 text-[11px]">
@@ -165,6 +145,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
         )}
       </div>
 
+      {route === 'player' && isBookMode && <BookStudyStrip />}
       {/* Right: Search ⌘K, contextual Player controls, Theme, Fullscreen, Shortcuts */}
       <div className="flex shrink-0 items-center gap-1">
         <button
@@ -172,13 +153,29 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           onClick={() => setCommandPaletteOpen(true)}
           data-testid="command-palette-trigger"
           title={`${t('topbar.quickSearch')} (Cmd/Ctrl + K)`}
-          className="hidden h-7 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:inline-flex cursor-pointer"
+          className="inline-flex h-7 items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] md:inline-flex cursor-pointer"
         >
           <Search className="h-3 w-3" />
           <span className="hidden xl:inline">{t('topbar.quickSearch')}</span>
-          <kbd className="font-mono text-[10px] text-[var(--text-muted)]">⌘K</kbd>
+          <kbd className="hidden sm:inline font-mono text-[10px] text-[var(--text-muted)]">⌘K</kbd>
         </button>
 
+        <button
+          type="button"
+          onClick={toggleLanguage}
+          aria-label={t('topbar.languageSwitch')}
+          title={t('topbar.languageSwitch')}
+          data-testid="language-toggle-button"
+          className="inline-flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 font-mono text-[10.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          {language === 'en' ? '中文' : 'EN'}
+        </button>
+
+        <Button size="icon-sm" variant="ghost" popoverTarget="view-menu" data-testid="view-options" title={language==='en'?'View options':'视图选项'} aria-label={language==='en'?'View options':'视图选项'}>
+          <PanelsTopLeft size={15}/>
+          <span>{language==='en'?'View':'视图'}</span>
+        </Button>
+        <div id="view-menu" className="studio-menu" popover="auto">
         {route === 'player' && (
           <>
             <select
@@ -186,7 +183,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
               data-testid="workspace-preset-select"
               value={workspacePreset}
               onChange={(e) => applyWorkspacePreset(e.target.value as WorkspacePreset)}
-              className="hidden h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
+              className="block h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
             >
               <option value="studio">{t('topbar.workspace.studio')}</option>
               <option value="practice">{t('topbar.workspace.practice')}</option>
@@ -195,7 +192,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
               <option value="editing">{t('topbar.workspace.editing')}</option>
             </select>
 
-            <div className="hidden h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
+            <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -231,17 +228,6 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           </>
         )}
 
-        <button
-          type="button"
-          onClick={toggleLanguage}
-          aria-label={t('topbar.languageSwitch')}
-          title={t('topbar.languageSwitch')}
-          data-testid="language-toggle-button"
-          className="inline-flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 font-mono text-[10.5px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
-        >
-          {language === 'en' ? '中文' : 'EN'}
-        </button>
-
         <Button
           variant="ghost"
           size="icon-sm"
@@ -253,6 +239,19 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </Button>
 
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setShortcutsOpen(true)}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard Shortcuts"
+          data-testid="shortcuts-button"
+          className="inline-flex"
+        >
+          <Keyboard className="h-3.5 w-3.5" />
+        </Button>
+
+        </div>
         {route === 'player' && (
           <Button
             variant={mixerOpen ? 'active' : 'ghost'}
@@ -276,18 +275,6 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           data-testid="fullscreen-toggle-button"
         >
           {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setShortcutsOpen(true)}
-          aria-label="Keyboard shortcuts"
-          title="Keyboard Shortcuts"
-          data-testid="shortcuts-button"
-          className="hidden sm:inline-flex"
-        >
-          <Keyboard className="h-3.5 w-3.5" />
         </Button>
 
         <Button
