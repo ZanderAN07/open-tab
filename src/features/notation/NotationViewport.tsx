@@ -190,6 +190,10 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
     adapterRef.current?.setTheme(effectiveNotationTheme);
   }, [effectiveNotationTheme]);
 
+  useEffect(() => {
+    adapterRef.current?.setNotationVisualSync(!(active && stage));
+  }, [active, stage]);
+
   const activeError = loadError || engineError?.message;
   const activeErrorDetails = engineError?.details;
 
@@ -378,7 +382,11 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
         {/* Score Canvas — the central hero */}
         <div
           inert={stage && !!score}
-          style={stage && score ? { opacity: 0, pointerEvents: 'none' } : undefined}
+          style={
+            stage && score
+              ? { opacity: 0, visibility: 'hidden', pointerEvents: 'none' }
+              : undefined
+          }
           ref={scrollContainerRef}
           data-testid="notation-scroll-container"
           className={cn(

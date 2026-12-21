@@ -77,6 +77,7 @@ export interface MusicEngineAdapter {
   setStaveMode(mode: StaveDisplayMode): void;
   setLayoutMode(mode: NotationLayoutMode): void;
   setStretchForce(force: number): void;
+  setNotationVisualSync?(enabled: boolean): void;
   loadSoundFont(bytes: Uint8Array, gmArticulations?: boolean): void;
   setVibratoPreset(preset: VibratoPresetId): void;
   setToneConfig(config: GuitarToneConfig, restore?: boolean): void;

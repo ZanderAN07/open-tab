@@ -400,6 +400,9 @@ export class GuitarToneChain {
 
   private cabBufferCache = new Map<CabinetIrProfile, AudioBuffer>();
   private currentCabProfile: CabinetIrProfile = 'none';
+  private roomBufferLoaded = false;
+  private edgeConnected = new Map<string, boolean>();
+  private disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private disposed = false;
 
   constructor(
@@ -449,7 +452,6 @@ export class GuitarToneChain {
     this.reverbWetGain = context.createGain();
     this.roomConvolver = context.createConvolver();
     this.roomConvolver.normalize = false;
-    this.roomConvolver.buffer = createStudioRoomImpulseBuffer(context, 0.65);
 
     this.echo = context.createDelay(0.65);
     this.echoFilter = context.createBiquadFilter();
@@ -467,9 +469,11 @@ export class GuitarToneChain {
     this.inputNode.connect(this.trim).connect(this.bypassGain);
     this.bypassGain.connect(this.limiter);
 
-    // Wire processed guitar tone path
+    // Wire processed guitar tone path (optional heavy branches connect on demand)
     this.trim.connect(this.toneSendGain);
+    this.edgeConnected.set('tone', true);
     this.toneSendGain.connect(this.shaper);
+    this.edgeConnected.set('shaper', true);
     this.shaper.connect(this.nativeGain).connect(this.bassEq);
     this.ampGain.connect(this.bassEq);
     this.bassEq.connect(this.midEq);
@@ -479,24 +483,22 @@ export class GuitarToneChain {
     this.trebleEq.connect(this.presence).connect(this.dryAlignment).connect(this.cabDryGain);
     this.cabDryGain.connect(this.cabSumGain);
 
-    this.presence.connect(this.cabConvolver);
     this.cabConvolver.connect(this.cabWetGain);
     this.cabWetGain.connect(this.cabSumGain);
+    this.edgeConnected.set('cab', false);
 
-    // Parallel studio room reverb
+    // Parallel studio room reverb (connected only when reverbMix > 0)
     this.cabSumGain.connect(this.reverbDryGain);
     this.reverbDryGain.connect(this.limiter);
 
-    this.cabSumGain.connect(this.roomConvolver);
     this.roomConvolver.connect(this.reverbWetGain);
     this.reverbWetGain.connect(this.limiter);
+    this.edgeConnected.set('reverb', false);
 
-    // Final output through protective limiter to AudioContext destination
-    this.cabSumGain
-      .connect(this.echo)
-      .connect(this.echoFilter)
-      .connect(this.echoReturn)
-      .connect(this.limiter);
+    // Echo branch (connected only when delayMix > 0)
+    this.echo.connect(this.echoFilter).connect(this.echoReturn).connect(this.limiter);
+    this.edgeConnected.set('echo', false);
+
     // Web Audio's compressor can pass peaks above 0 dBFS. Keep the last
     // stage linear below the knee and round only the largest transients.
     this.ceiling = context.createWaveShaper();
@@ -513,6 +515,34 @@ export class GuitarToneChain {
 
     this.applyConfig(initialConfig);
     this.ready = this.loadAmp();
+  }
+  private setEdge(key: string, source: AudioNode, target: AudioNode, enabled: boolean) {
+    const pending = this.disconnectTimers.get(key);
+    if (pending !== undefined) {
+      clearTimeout(pending);
+      this.disconnectTimers.delete(key);
+    }
+    const connected = this.edgeConnected.get(key) ?? false;
+    if (enabled) {
+      if (!connected) {
+        source.connect(target);
+        this.edgeConnected.set(key, true);
+      }
+      return;
+    }
+    if (!connected) return;
+    // Disconnect after the 15ms gain ramp settles so unused DSP nodes stop burning audio-thread CPU.
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(key);
+      if (this.disposed || !this.edgeConnected.get(key)) return;
+      try {
+        source.disconnect(target);
+      } catch {
+        // Ignore if already disconnected
+      }
+      this.edgeConnected.set(key, false);
+    }, 90);
+    this.disconnectTimers.set(key, timer);
   }
   setTrim(db: number) {
     this.trim.gain.setTargetAtTime(10 ** (db / 20), this.context.currentTime, 0.015);
@@ -541,11 +571,14 @@ export class GuitarToneChain {
       this.toneSendGain.connect(amp).connect(this.ampGain);
       amp.onprocessorerror = () => {
         if (this.disposed) return;
+        this.setEdge('shaper', this.toneSendGain, this.shaper, true);
         this.nativeGain.gain.setTargetAtTime(1, ctx.currentTime, 0.015);
         this.ampGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
       };
       this.nativeGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
       this.ampGain.gain.setTargetAtTime(1, ctx.currentTime, 0.015);
+      // Disconnect the fallback 4x WaveShaper once the Worklet takes over so both don't run in parallel.
+      this.setEdge('shaper', this.toneSendGain, this.shaper, false);
       return true;
     } catch {
       return false;
@@ -572,9 +605,11 @@ export class GuitarToneChain {
     const amount = ensemble ? 0.55 : 1;
     this.inputNode.gain.setTargetAtTime(0.65, now, tau);
     this.limiter.threshold.setTargetAtTime(cfg.presetId === 'lead' ? -13 : -10, now, tau);
+    const echoGain = (cfg.delayMix ?? 0) * 0.01 * amount;
     this.echo.delayTime.setTargetAtTime((cfg.delayMs ?? 250) / 1000, now, tau);
-    this.echoReturn.gain.setTargetAtTime((cfg.delayMix ?? 0) * 0.01 * amount, now, tau);
+    this.echoReturn.gain.setTargetAtTime(echoGain, now, tau);
     const isBypass = cfg.presetId === 'bypass';
+    this.setEdge('tone', this.trim, this.toneSendGain, !isBypass);
     this.bypassGain.gain.setTargetAtTime(isBypass ? 1.0 : 0.0, now, tau);
     this.toneSendGain.gain.setTargetAtTime(isBypass ? 0 : 1 / (1 + 0.00023 * drive ** 2), now, tau);
 
@@ -591,17 +626,25 @@ export class GuitarToneChain {
     this.midEq.gain.setTargetAtTime((cfg.midDb - 1.8 * load) * amount, now, tau);
     this.trebleEq.gain.setTargetAtTime(cfg.trebleDb * amount, now, tau);
 
-    const activeCab = cfg.cabEnabled && cfg.cabProfile !== 'none';
+    const activeCab = !isBypass && cfg.cabEnabled && cfg.cabProfile !== 'none';
     if (activeCab && this.currentCabProfile !== cfg.cabProfile) {
       this.cabConvolver.buffer = this.getCabBuffer(cfg.cabProfile);
       this.currentCabProfile = cfg.cabProfile;
     }
+    this.setEdge('cab', this.presence, this.cabConvolver, activeCab);
 
     // Compensate the cabinet passband gain and preserve transient detail.
     this.cabWetGain.gain.setTargetAtTime(activeCab ? 0.42 * amount : 0, now, tau);
     this.cabDryGain.gain.setTargetAtTime(activeCab ? 1 - 0.8 * amount : 1, now, tau);
 
-    const wet = (cfg.reverbMix / 100) * amount;
+    const wet = isBypass ? 0 : (cfg.reverbMix / 100) * amount;
+    const activeReverb = wet > 0.0005;
+    if (activeReverb && !this.roomBufferLoaded) {
+      this.roomConvolver.buffer = createStudioRoomImpulseBuffer(this.context, 0.65);
+      this.roomBufferLoaded = true;
+    }
+    this.setEdge('reverb', this.cabSumGain, this.roomConvolver, activeReverb);
+    this.setEdge('echo', this.cabSumGain, this.echo, !isBypass && echoGain > 0.0005);
     this.reverbWetGain.gain.setTargetAtTime(wet, now, tau);
     this.reverbDryGain.gain.setTargetAtTime(1.0 - wet * 0.22, now, tau);
   }
@@ -609,6 +652,9 @@ export class GuitarToneChain {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    for (const timer of this.disconnectTimers.values()) clearTimeout(timer);
+    this.disconnectTimers.clear();
+    this.edgeConnected.clear();
     this.amp?.port.close();
     const nodes: AudioNode[] = [
       this.inputNode,

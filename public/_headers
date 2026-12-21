@@ -1,0 +1,33 @@
+# Cloudflare Workers Static Assets caching headers
+# Content-hashed Vite bundles (JS, CSS, Worklets, WOFF2) are immutable forever.
+# Eliminates 3x re-fetch of alphaTab.core.js across main thread, Worker, and AudioWorklet.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static Bravura music fonts
+/font/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Default practice SoundFont & bundled demo audio
+/audio/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+  Accept-Ranges: bytes
+
+# Catalog scores (content-addressed / static GP & MusicXML files)
+/catalog/scores/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+# Catalog metadata: fast repeat loads with background edge/browser refresh
+/catalog/index.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/catalog/report.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+# Curated bilingual workbooks & exercises
+/books/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+
+# Guitar chord database (MIT chords-db)
+/data/chords-db.json
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

@@ -165,12 +165,34 @@ export function ScrollingTabRibbon(
   feather.addColorStop(0.2, '#b8cebf');
   feather.addColorStop(0.8, '#b8cebf');
   feather.addColorStop(1, '#9ee2bc00');
+  const noteHaloRadius = font * 1.35;
+  const noteHalo = c.createRadialGradient(0, 0, 0, 0, 0, noteHaloRadius);
+  noteHalo.addColorStop(0, '#9ee2bc80');
+  noteHalo.addColorStop(0.45, '#9ee2bc30');
+  noteHalo.addColorStop(1, '#9ee2bc00');
+  // Precompute fret text widths once so bend geometry avoids per-frame measureText
+  const textWidths = new Float32Array(notes.length);
+  c.font = '600 ' + font + 'px system-ui';
+  const measured = new Map<string, number>();
+  for (let i = 0; i < marks.length; i++) {
+    const txt = marks[i]!.text;
+    let tw = measured.get(txt);
+    if (tw === undefined) {
+      tw = c.measureText(txt).width;
+      measured.set(txt, tw);
+    }
+    textWidths[i] = tw;
+  }
+  const activeFont = '600 ' + font * 1.12 + 'px system-ui';
+  const normalFont = '600 ' + font + 'px system-ui';
+  const signFont = '500 ' + Math.min(12, step * 0.42) + 'px system-ui';
+  const labelFont = '500 ' + Math.max(8, Math.min(14, step * 0.58)) + 'px system-ui';
   let previous = '';
   function draw(tick: number) {
     c.clearRect(0, 0, w, h);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = '500 ' + Math.max(8, Math.min(14, step * 0.58)) + 'px system-ui';
+    c.font = labelFont;
     for (let i = 0; i < count; i++) {
       const y = top + i * step;
       c.fillStyle = '#98968b';
@@ -218,21 +240,23 @@ export function ScrollingTabRibbon(
       c.fillStyle = '#191915';
       const cutout = Math.min(widths[i]! + 2, size * 1.48);
       c.fillRect(x - cutout / 2, y - size * 0.47, cutout, size);
+      if (active) {
+        c.save();
+        c.translate(x, y);
+        c.fillStyle = noteHalo;
+        c.fillRect(-noteHaloRadius, -noteHaloRadius, noteHaloRadius * 2, noteHaloRadius * 2);
+        c.restore();
+      }
       const tone = played ? Math.round(88 + 126 * Math.exp(-(tick - n.endTick) / 135)) : 0;
       c.fillStyle = active
         ? '#f4fff8'
         : played
           ? 'rgb(' + tone + ' ' + (tone - 1) + ' ' + (tone - 9) + ')'
           : '#eceae2';
-      if (active) {
-        c.shadowColor = '#9ee2bc';
-        c.shadowBlur = 14;
-      }
-      c.font = '600 ' + size + 'px system-ui';
+      c.font = active ? activeFont : normalFont;
       c.fillText(mark.text, x, y, widths[i]!);
-      c.shadowBlur = 0;
       if (annotations && mark.bend) {
-        const inset = Math.min(widths[i]!, c.measureText(mark.text).width) / 2 + 4;
+        const inset = Math.min(widths[i]!, textWidths[i]! * (active ? 1.12 : 1)) / 2 + 4;
         const span = Math.max(7, Math.min(step * 3.3, spaces[i]! - inset - font * 0.9));
         c.fillStyle = played ? '#86847b' : active ? '#9ee2bc' : '#e2eee8';
         // Fade the whole symbol in together as its arrowhead enters the ribbon.
@@ -245,7 +269,7 @@ export function ScrollingTabRibbon(
         }
       }
       if (annotations && mark.sign) {
-        c.font = '500 ' + Math.min(12, step * 0.42) + 'px system-ui';
+        c.font = signFont;
         c.fillStyle = played ? '#66645d' : active ? '#9ee2bc' : '#c0beb4';
         c.fillText(mark.sign, x, y - step * 0.65, Math.min(44, widths[i]! + 2));
       }

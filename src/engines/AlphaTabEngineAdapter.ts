@@ -226,6 +226,11 @@ function mapPlayerState(args: alphaTab.synth.PlayerStateChangedEventArgs): Playb
   return args.stopped ? 'stopped' : 'paused';
 }
 
+const NOOP_SCROLL_HANDLER: alphaTab.IScrollHandler = {
+  forceScrollTo() {},
+  onBeatCursorUpdating() {},
+};
+
 export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   private api: alphaTab.AlphaTabApi | null = null;
   private handlers: MusicEngineEventHandlers = {};
@@ -235,6 +240,7 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
   private currentStaveMode: StaveDisplayMode = 'scoreTab';
   private currentLayoutMode: NotationLayoutMode = 'page';
   private currentStretchForce = 1.0;
+  private notationVisualSync = true;
   private lastBeatIndex = 0;
 
   // Audio Engine Upgrade State (SoundFont hot-swap + Vibrato + Tone Chain + Original Audio Sync)
@@ -1114,6 +1120,23 @@ export class AlphaTabEngineAdapter implements MusicEngineAdapter {
     this.api.updateSettings();
     if (this.api.score) {
       this.api.render();
+    }
+  }
+
+  setNotationVisualSync(enabled: boolean): void {
+    if (this.notationVisualSync === enabled) return;
+    this.notationVisualSync = enabled;
+    if (!this.api) return;
+    // Skip hidden SVG highlight mutations and auto-scroll while Stage Canvas
+    // is covering the viewport without touching the audio worker or playback.
+    this.api.settings.player.enableElementHighlighting = enabled;
+    this.api.customScrollHandler = enabled ? undefined : NOOP_SCROLL_HANDLER;
+    if (enabled && this.api.score) {
+      try {
+        this.api.scrollToCursor();
+      } catch {
+        // Ignore if bounds lookup is not ready yet
+      }
     }
   }
 

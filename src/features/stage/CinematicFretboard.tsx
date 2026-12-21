@@ -101,7 +101,18 @@ function texture(
     c.fillStyle = gradient(c, x - 9, 0, 18, 0, '#121212', '#57534d', '#151514');
     c.fillRect(x - 9, 0, 18, h);
   }
-  return canvas;
+  return { canvas, density };
+}
+
+function createWindingPattern(c: Context) {
+  const tile = document.createElement('canvas');
+  tile.width = 4;
+  tile.height = 2;
+  const tc = tile.getContext('2d');
+  if (!tc) return '#291d1244';
+  tc.fillStyle = '#291d1266';
+  tc.fillRect(0, 0, 2, 2);
+  return c.createPattern(tile, 'repeat') ?? '#291d1244';
 }
 
 export function CinematicFretboard(
@@ -126,7 +137,17 @@ export function CinematicFretboard(
   const wire = (f: number) => 8 + length * (1 - 2 ** (-f / 12));
   const location = (f: number) => (f <= 0 ? 8 : (wire(f) + wire(f - 1)) / 2);
   const width = wire(24) + Math.min(460, w * 0.4);
-  const board = texture(width, h, step, dpr, wire, location, prefs.stageWood, capo);
+  const { canvas: board, density: boardDensity } = texture(
+    width,
+    h,
+    step,
+    dpr,
+    wire,
+    location,
+    prefs.stageWood,
+    capo,
+  );
+  const windingFill = createWindingPattern(c);
   const win = { first: 0, next: 0, last: 0 };
   let camera = NaN;
   const span = Math.min(5, Math.max(1.5, (w / length) * 7));
@@ -139,27 +160,40 @@ export function CinematicFretboard(
   glow.addColorStop(0.62, '#72ffbd48');
   glow.addColorStop(1, '#50ffae00');
   const active = new Array<TimelineNoteEvent | undefined>(count);
-  const winding = [0.55, 1.1],
-    solid: number[] = [];
+  const cosA = Math.abs(Math.cos(angle));
+  const sinA = Math.abs(Math.sin(angle));
+  const scaleX = prefs.stageTracking ? 1 : Math.min(1, w / (wire(24) + 22));
+  const halfSpan = ((w * cosA + height * sinA) * 0.5) / scaleX + 64;
+  const nut = wire(capo);
+  const bridge = length + 8;
   function draw(tick: number, dt: number, speed: number, playing: boolean) {
     updateWindow(win, t, tick, speed);
     const target = prefs.stageTracking ? location(cameraTarget(t, win, tick, capo, span)) : wire(24) / 2;
     camera = Number.isNaN(camera) || prefs.stageReduced || !playing ? target : glide(camera, target, dt);
+    const visLeft = Math.max(0, camera - halfSpan);
+    const visRight = Math.min(bridge, camera + halfSpan);
     c.clearRect(0, 0, w, height);
     c.save();
     c.translate(w * 0.5, height * 0.48);
     c.rotate(angle);
     if (prefs.fretboardLeftHanded) c.scale(-1, 1);
-    if (!prefs.stageTracking) c.scale(Math.min(1, w / (wire(24) + 22)), 1);
+    if (scaleX < 1) c.scale(scaleX, 1);
     c.translate(-camera, -h / 2);
-    c.drawImage(board, 0, 0, width, h + 16);
+    const sx = Math.floor(Math.max(0, visLeft) * boardDensity);
+    const sxEnd = Math.min(board.width, Math.ceil(Math.min(width, visRight) * boardDensity));
+    const sw = sxEnd - sx;
+    if (sw > 0) {
+      c.drawImage(board, sx, 0, sw, board.height, sx / boardDensity, 0, sw / boardDensity, h + 16);
+    }
     if (prefs.stageNumbers) {
       c.fillStyle = '#bab6a9';
       c.font = '500 ' + Math.min(15, step * 0.65) + 'px system-ui';
       c.textAlign = 'center';
       for (const f of dots) {
+        const fx = location(f);
+        if (fx < visLeft - 32 || fx > visRight + 32) continue;
         c.save();
-        c.translate(location(f), h + 34);
+        c.translate(fx, h + 34);
         if (prefs.fretboardLeftHanded) c.scale(-1, 1);
         c.rotate(-angle);
         c.fillText(String(f), 0, 0);
@@ -180,29 +214,40 @@ export function CinematicFretboard(
       const age = n ? now - n.startMs : 0;
       const pull = n ? expression(n, tick, prefs, vibrato) * step * (i < count / 2 ? 1 : -1) : 0;
       const center = y + pull;
-      // Both cubic halves meet horizontally under the finger. The far
-      // anchor lies at the scale length, beyond the cropped fingerboard.
-      const nut = wire(capo),
-        bridge = length + 8;
-      const reach = Math.max(step * 7, Math.min(x - nut, step * 12));
+      const bent = Math.abs(pull) >= 0.05;
+      // Clip string geometry to the visible viewport band; unbent strings use
+      // a single straight segment instead of a full-scale 4,900px cubic curve.
       c.beginPath();
-      c.moveTo(0, y);
-      c.lineTo(nut, y);
-      c.bezierCurveTo(
-        x - Math.min(x - nut, reach),
-        y,
-        x - Math.min(x - nut, reach) * 0.1,
-        center,
-        x,
-        center,
-      );
-      c.bezierCurveTo(x + reach * 0.1, center, x + reach, y, bridge, y);
+      if (!bent) {
+        c.moveTo(visLeft, y);
+        c.lineTo(visRight, y);
+      } else {
+        const reach = Math.max(step * 7, Math.min(x - nut, step * 12));
+        const leftSpan = Math.min(x - nut, reach);
+        const leftAnchor = Math.max(nut, x - leftSpan);
+        const rightAnchor = Math.min(bridge, x + reach);
+        if (visRight <= leftAnchor || visLeft >= rightAnchor) {
+          c.moveTo(visLeft, y);
+          c.lineTo(visRight, y);
+        } else {
+          if (visLeft < leftAnchor) {
+            c.moveTo(visLeft, y);
+            c.lineTo(leftAnchor, y);
+          } else {
+            c.moveTo(leftAnchor, y);
+          }
+          c.bezierCurveTo(leftAnchor, y, x - leftSpan * 0.1, center, x, center);
+          c.bezierCurveTo(x + reach * 0.1, center, rightAnchor, y, rightAnchor, y);
+          if (visRight > rightAnchor) {
+            c.lineTo(visRight, y);
+          }
+        }
+      }
+      // Fast offset drop-shadow stroke (avoids per-frame Gaussian shadowBlur)
       c.save();
-      c.shadowOffsetY = 3 * dpr;
-      c.shadowColor = '#14090099';
-      c.shadowBlur = 2 * dpr;
-      c.strokeStyle = '#12090380';
-      c.lineWidth = r * 2 + 1;
+      c.translate(0, 3);
+      c.strokeStyle = '#14090066';
+      c.lineWidth = r * 2 + 2.2;
       c.stroke();
       c.restore();
       c.strokeStyle = '#28221d';
@@ -212,10 +257,8 @@ export function CinematicFretboard(
       c.lineWidth = r * 1.44;
       c.stroke();
       if (i >= count - 3) {
-        c.strokeStyle = '#291d1266';
-        c.setLineDash(winding);
+        c.strokeStyle = windingFill;
         c.stroke();
-        c.setLineDash(solid);
       }
       c.strokeStyle = '#fff9debf';
       c.lineWidth = 0.56;
@@ -227,14 +270,18 @@ export function CinematicFretboard(
           ? Math.max(0.16, 1 - age / 150)
           : Math.max(0, 1 - Math.max(0, now - n.endMs) / 250);
       c.save();
+      // Layered translucent halo replaces expensive per-string shadowBlur
+      if (prefs.stageGlow > 0) {
+        c.globalAlpha = decay * Math.min(1, prefs.stageGlow) * 0.24;
+        c.strokeStyle = '#61ffb6';
+        c.lineWidth = 4.5 + 5.5 * prefs.stageGlow;
+        c.stroke();
+      }
       c.globalAlpha = decay;
-      c.shadowBlur = 9 * prefs.stageGlow;
-      c.shadowColor = '#61ffb6';
       c.strokeStyle = '#cbffe5';
       c.lineWidth = 1.8;
       c.stroke();
       c.translate(x, center);
-      c.shadowBlur = 0;
       const size = 1 + attack;
       c.scale(size, size);
       if (prefs.stageGlow) {
