@@ -31,3 +31,13 @@
 # Guitar chord database (MIT chords-db)
 /data/chords-db.json
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+
+# PWA Service Worker must always revalidate so deploys take effect promptly
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=3600
+
+/og-cover.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

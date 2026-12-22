@@ -15,6 +15,7 @@ import type {
   PracticeStatus,
   TabCollection,
 } from '@/types/library';
+import { parseDeepLink } from '@/utils/deepLink';
 import { validateTabFile } from '@/utils/fileValidation';
 
 const COLLECTIONS_KEY = 'opentab.collections.v1';
@@ -227,11 +228,21 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     const merged = mergeCatalogWithPersisted(catalogSource, activePersisted);
     set({ tabs: merged, catalogReport: report, isInitialized: true });
 
+    const deepLink =
+      typeof window !== 'undefined' ? parseDeepLink(window.location.search) : { songId: null, bookId: null, exerciseId: null };
+    if (deepLink.bookId && deepLink.exerciseId) {
+      // Book deep-link hydration is handled in App.tsx so we don't race a default song load
+      return;
+    }
+
+    const deepLinkedTab = deepLink.songId
+      ? merged.find((t) => t.id === deepLink.songId && t.source !== 'local')
+      : undefined;
     const recent = [...merged]
       .filter((t) => t.lastPlayedAt !== null)
       .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))[0];
     // New catalog batches change import timestamps, but the opening score follows the curated order.
-    const initialTab = recent ?? catalogSource[0] ?? merged[0];
+    const initialTab = deepLinkedTab ?? recent ?? catalogSource[0] ?? merged[0];
     if (initialTab) {
       await get().selectTab(initialTab.id);
     }

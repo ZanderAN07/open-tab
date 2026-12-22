@@ -9,10 +9,10 @@ const BASE = import.meta.env.BASE_URL ?? '/';
 
 interface RawCatalogScore {
   id: string;
-  dataset: string;
+  dataset?: string;
   title: string;
   artist: string;
-  composer: string;
+  composer?: string;
   genre: string;
   musicalKey: string;
   tempo: number;
@@ -27,15 +27,15 @@ interface RawCatalogScore {
   fileSize: number;
   fileHash: string;
   scoreUrl: string;
-  sourceUrl: string;
-  license: string;
-  licenseSpdx: string;
-  redistributable: boolean;
-  attribution: string;
-  importedAt: string;
-  verificationStatus: 'verified' | 'pending_review' | 'rejected' | 'research_only';
-  visibility: 'public' | 'private' | 'research_only' | 'unverified';
-  fingeringStatus: 'verified' | 'estimated' | 'none';
+  sourceUrl?: string;
+  license?: string;
+  licenseSpdx?: string;
+  redistributable?: boolean;
+  attribution?: string;
+  importedAt?: string;
+  verificationStatus?: 'verified' | 'pending_review' | 'rejected' | 'research_only';
+  visibility?: 'public' | 'private' | 'research_only' | 'unverified';
+  fingeringStatus?: 'verified' | 'estimated' | 'none';
   tracksSummary?: string[];
   techniques?: string[];
   tags?: string[];
@@ -46,6 +46,7 @@ interface RawCatalogIndex {
   version: number;
   generatedAt: string;
   totalScores: number;
+  defaults?: Partial<RawCatalogScore>;
   scores: RawCatalogScore[];
 }
 
@@ -61,22 +62,27 @@ function toTabFormat(fmt: string): TabFormat {
   return 'musicxml';
 }
 
-function mapRawScore(raw: RawCatalogScore, idx: number): LibraryTabSummary {
+function mapRawScore(
+  entry: RawCatalogScore,
+  idx: number,
+  defaults?: Partial<RawCatalogScore>,
+): LibraryTabSummary {
+  const raw = defaults ? { ...defaults, ...entry } : entry;
   const fileName = raw.scoreUrl.split('/').pop() || `${raw.id}.${raw.fileFormat}`;
-  const parsedTs = Date.parse(raw.importedAt);
+  const parsedTs = Date.parse(raw.importedAt ?? '');
   const addedAt = Number.isFinite(parsedTs) ? parsedTs - idx : 1700000000000 - idx;
 
   return {
     id: raw.id,
     source: raw.id.startsWith('bundled-') ? 'bundled' : 'catalog',
-    dataset: raw.dataset,
+    dataset: raw.dataset ?? 'OpenTab Catalog',
     fileName,
     format: toTabFormat(raw.fileFormat),
     fileSize: raw.fileSize,
     contentHash: raw.fileHash,
     title: raw.title,
     artist: raw.artist,
-    composer: raw.composer,
+    composer: raw.composer ?? raw.artist,
     genre: raw.genre,
     musicalKey: raw.musicalKey,
     durationSeconds: raw.durationSeconds,
@@ -89,15 +95,15 @@ function mapRawScore(raw: RawCatalogScore, idx: number): LibraryTabSummary {
     measureCount: raw.measureCount,
     tracksSummary: raw.tracksSummary ?? raw.instruments,
     tuningLabel: raw.tuningLabel,
-    license: raw.license,
-    licenseSpdx: raw.licenseSpdx,
-    redistributable: raw.redistributable,
-    attribution: raw.attribution,
-    sourceUrl: raw.sourceUrl,
-    importedAt: raw.importedAt,
-    verificationStatus: raw.verificationStatus,
-    visibility: raw.visibility,
-    fingeringStatus: raw.fingeringStatus,
+    license: raw.license ?? '',
+    licenseSpdx: raw.licenseSpdx ?? '',
+    redistributable: raw.redistributable ?? false,
+    attribution: raw.attribution ?? '',
+    sourceUrl: raw.sourceUrl ?? '',
+    importedAt: raw.importedAt ?? '',
+    verificationStatus: raw.verificationStatus ?? 'verified',
+    visibility: raw.visibility ?? 'public',
+    fingeringStatus: raw.fingeringStatus ?? 'verified',
     estimatedFields: raw.estimatedFields ?? [],
     sampleUrl: `${BASE}${raw.scoreUrl.replace(/^\/+/, '')}`,
     isFavorite: false,
@@ -115,14 +121,15 @@ export async function loadPublicCatalogIndex(): Promise<LibraryTabSummary[] | nu
     if (!res.ok) return null;
     const payload = (await res.json()) as RawCatalogIndex;
     if (!Array.isArray(payload.scores) || payload.scores.length === 0) return null;
+    const defaults = payload.defaults;
     // Allow verified public and local-private collections; exclude research_only / unverified
     return payload.scores
-      .filter(
-        (s) =>
-          (s.visibility === 'public' || s.visibility === 'private') &&
-          s.verificationStatus === 'verified',
-      )
-      .map(mapRawScore);
+      .filter((entry) => {
+        const visibility = entry.visibility ?? defaults?.visibility;
+        const verification = entry.verificationStatus ?? defaults?.verificationStatus;
+        return (visibility === 'public' || visibility === 'private') && verification === 'verified';
+      })
+      .map((entry, idx) => mapRawScore(entry, idx, defaults));
   } catch {
     return null;
   }

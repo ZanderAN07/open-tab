@@ -401,6 +401,19 @@ const en = {
   'common.close': 'Close',
   'common.cancel': 'Cancel',
   'common.save': 'Save',
+  'share.copyLink': 'Copy direct link',
+  'share.copied': 'Direct link copied',
+  'share.copiedDesc': 'Anyone opening this link jumps straight to this score.',
+  'share.localTitle': 'Site link copied',
+  'share.localDesc': 'Local files stay private in your browser and are never uploaded.',
+  'toast.importedSingle': 'Imported 1 tab file',
+  'toast.importedMany': 'Imported {count} tab files',
+  'toast.duplicateTitle': 'File already in Local Library',
+  'toast.duplicateDesc': 'Opened the existing local copy.',
+  'onboarding.hint':
+    'Drop any Guitar Pro (.gp3–.gp) or MusicXML file to play locally · Press Space to play, S for Stage/Tab, or Play Along to score your guitar.',
+  'onboarding.importAction': 'Import Tab',
+  'onboarding.dismiss': 'Dismiss tip',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -804,6 +817,19 @@ const zhCN: Record<MessageKey, string> = {
   'common.close': '关闭',
   'common.cancel': '取消',
   'common.save': '保存',
+  'share.copyLink': '复制直达链接',
+  'share.copied': '已复制直达链接',
+  'share.copiedDesc': '对方打开此链接将直接进入当前曲谱或课程。',
+  'share.localTitle': '已复制网站链接',
+  'share.localDesc': '本地导入的曲谱仅保存在你的浏览器中，不会上传服务器。',
+  'toast.importedSingle': '已导入 1 份本地乐谱',
+  'toast.importedMany': '已导入 {count} 份本地乐谱',
+  'toast.duplicateTitle': '本地曲库已存在该文件',
+  'toast.duplicateDesc': '已为你直接打开本地副本。',
+  'onboarding.hint':
+    '直接拖入任意 Guitar Pro (.gp3–.gp) 或 MusicXML 即可本地播放 · 空格播放 · S 切换舞台/谱面 · 点击「接入跟弹」可接吉他实时打分。',
+  'onboarding.importAction': '导入乐谱',
+  'onboarding.dismiss': '关闭提示',
 };
 
 export const MESSAGES: Record<AppLanguage, Record<MessageKey, string>> = {

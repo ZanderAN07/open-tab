@@ -61,22 +61,52 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   tonePreset: 'studio-clean',
 };
 
+export function detectBrowserLanguage(): AppLanguage {
+  if (typeof window !== 'undefined') {
+    const queryLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+    if (queryLang === 'zh' || queryLang === 'zh-cn') return 'zh-CN';
+    if (queryLang === 'en') return 'en';
+  }
+  if (typeof navigator === 'undefined') return 'en';
+  const candidates = [
+    ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+    navigator.language,
+  ];
+  for (const lang of candidates) {
+    if (typeof lang === 'string' && lang.toLowerCase().startsWith('zh')) {
+      return 'zh-CN';
+    }
+  }
+  return 'en';
+}
+
 function loadPreferences(): UserPreferences {
   if (typeof window === 'undefined') return { ...DEFAULT_PREFERENCES };
+  const queryLang = new URLSearchParams(window.location.search).get('lang')?.toLowerCase();
+  const explicitQueryLang: AppLanguage | null =
+    queryLang === 'zh' || queryLang === 'zh-cn' ? 'zh-CN' : queryLang === 'en' ? 'en' : null;
   try {
     const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UserPreferences>;
-      return { ...DEFAULT_PREFERENCES, ...parsed };
+      return {
+        ...DEFAULT_PREFERENCES,
+        ...parsed,
+        ...(explicitQueryLang ? { language: explicitQueryLang } : {}),
+      };
     }
     const legacyTheme = window.localStorage.getItem('opentab.theme');
     if (legacyTheme === 'light' || legacyTheme === 'dark') {
-      return { ...DEFAULT_PREFERENCES, theme: legacyTheme };
+      return {
+        ...DEFAULT_PREFERENCES,
+        language: detectBrowserLanguage(),
+        theme: legacyTheme,
+      };
     }
   } catch {
     // Fallback to defaults
   }
-  return { ...DEFAULT_PREFERENCES };
+  return { ...DEFAULT_PREFERENCES, language: detectBrowserLanguage() };
 }
 
 function savePreferences(prefs: UserPreferences): void {

@@ -8,9 +8,10 @@ import {
   Loader2,
   Music2,
   Upload,
+  X,
 } from 'lucide-react';
 
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
@@ -32,6 +33,8 @@ interface NotationViewportProps {
   onOpenImportPicker: () => void;
 }
 
+const ONBOARDING_DISMISSED_KEY = 'opentab.onboardingDismissed.v1';
+
 const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; labelKey: MessageKey }> = [
   { id: 'tab', labelKey: 'notation.tabOnly' },
   { id: 'score', labelKey: 'notation.scoreOnly' },
@@ -40,6 +43,23 @@ const STAVE_OPTIONS: ReadonlyArray<{ id: StaveDisplayMode; labelKey: MessageKey 
 
 export function NotationViewport({ active, onCinema, onOpenImportPicker }: NotationViewportProps) {
   const { t, isZh } = useTranslation();
+  const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return window.localStorage.getItem(ONBOARDING_DISMISSED_KEY) === '1';
+    } catch {
+      return true;
+    }
+  });
+  const dismissOnboarding = () => {
+    setOnboardingDismissed(true);
+    try {
+      window.localStorage.setItem(ONBOARDING_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+  const isBookStudy = useBookStore((s) => Boolean(s.activeStudy));
   const view = useUiStore((s) => s.preferences.playerView);
   const cinema = useUiStore((s) => s.isFullscreen);
   const stage = view === 'stage';
@@ -341,6 +361,39 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
           </button>
         </div>
       </div>
+
+      {/* Quiet first-visit onboarding hint (permanently dismissible, hidden in cinema/book mode) */}
+      {!cinema && !isBookStudy && !onboardingDismissed && (
+        <div
+          data-testid="onboarding-hint-bar"
+          className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-1.5 text-[11px] text-[var(--text-secondary)]"
+        >
+          <p className="min-w-0 truncate">{t('onboarding.hint')}</p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                dismissOnboarding();
+                onOpenImportPicker();
+              }}
+              className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+            >
+              <Upload className="h-3 w-3" />
+              {t('onboarding.importAction')}
+            </button>
+            <button
+              type="button"
+              onClick={dismissOnboarding}
+              aria-label={t('onboarding.dismiss')}
+              title={t('onboarding.dismiss')}
+              data-testid="dismiss-onboarding-button"
+              className="rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Error banner */}
       {activeError && (

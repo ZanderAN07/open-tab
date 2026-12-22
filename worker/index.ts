@@ -16,6 +16,7 @@ import { getRouteSeo, rewriteHtmlForSeo } from './seo';
 interface WorkerEnv {
   ASSETS: Fetcher;
   SOUNDFONTS?: R2Bucket;
+  CF_WEB_ANALYTICS_TOKEN?: string;
 }
 
 const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -302,9 +303,19 @@ export default {
       const contentType = assetResponse.headers.get('content-type') || '';
       if (contentType.includes('text/html')) {
         const seo = getRouteSeo(url.pathname);
-        if (seo) {
-          return rewriteHtmlForSeo(assetResponse, seo);
+        let htmlResponse = seo ? rewriteHtmlForSeo(assetResponse, seo) : assetResponse;
+        const analyticsToken = env.CF_WEB_ANALYTICS_TOKEN?.trim();
+        if (analyticsToken && /^[A-Za-z0-9_-]{8,128}$/.test(analyticsToken)) {
+          const beacon = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>`;
+          htmlResponse = new HTMLRewriter()
+            .on('head', {
+              element(el) {
+                el.append(beacon, { html: true });
+              },
+            })
+            .transform(htmlResponse);
         }
+        return htmlResponse;
       }
     }
     return assetResponse;

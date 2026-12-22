@@ -20,6 +20,7 @@ import { useBookStore } from '@/stores/bookStore';
 import { useLibraryStore } from '@/stores/libraryStore';
 import { useUiStore, type MobileBookPane } from '@/stores/uiStore';
 import { cn } from '@/utils/cn';
+import { parseDeepLink, syncPlayerDeepLinkUrl } from '@/utils/deepLink';
 import { FILE_ACCEPT_STRING } from '@/utils/fileValidation';
 
 import './features/player/workspace.css';
@@ -93,8 +94,41 @@ export function App() {
   const pushToast = useUiStore((s) => s.pushToast);
 
   useEffect(() => {
-    void initLibrary();
+    let cancelled = false;
+    void (async () => {
+      await initLibrary();
+      if (cancelled || typeof window === 'undefined') return;
+      const deep = parseDeepLink(window.location.search);
+      if (deep.bookId && deep.exerciseId) {
+        const opened = await useBookStore.getState().openExercise(deep.bookId, deep.exerciseId);
+        if (!opened && !cancelled) {
+          const fallback = useLibraryStore.getState().tabs[0];
+          if (fallback) await useLibraryStore.getState().selectTab(fallback.id);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [initLibrary]);
+
+  // Keep browser URL synced with shareable catalog songs & book lessons
+  useEffect(() => {
+    if (route !== 'player') return;
+    if (isBookMode && activeStudy) {
+      syncPlayerDeepLinkUrl({
+        bookId: activeStudy.bookId,
+        exerciseId: activeStudy.exercise.id,
+      });
+      return;
+    }
+    const activeTab = useLibraryStore.getState().tabs.find((tab) => tab.id === activeTabId);
+    if (activeTab && activeTab.source !== 'local') {
+      syncPlayerDeepLinkUrl({ songId: activeTab.id });
+    } else if (activeTabId) {
+      syncPlayerDeepLinkUrl({});
+    }
+  }, [route, activeTabId, isBookMode, activeStudy]);
 
   useEffect(() => {
     const syncViewportDrawers = () => {
@@ -152,20 +186,23 @@ export function App() {
       const summary = await importFiles(files);
       if (summary.importedCount > 0) {
         pushToast({
-          title: `Imported ${summary.importedCount} tab file${summary.importedCount === 1 ? '' : 's'}`,
+          title:
+            summary.importedCount === 1
+              ? t('toast.importedSingle')
+              : t('toast.importedMany', { count: summary.importedCount }),
           variant: 'success',
         });
         setRoute('player');
       } else if (summary.duplicateCount > 0) {
         pushToast({
-          title: 'File already in Local Library',
-          description: 'Opened the existing local copy.',
+          title: t('toast.duplicateTitle'),
+          description: t('toast.duplicateDesc'),
           variant: 'info',
         });
         setRoute('player');
       }
     },
-    [importFiles, pushToast, setRoute],
+    [importFiles, pushToast, setRoute, t],
   );
 
   const handleWindowDragEnter = (e: DragEvent<HTMLDivElement>) => {

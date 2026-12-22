@@ -1,6 +1,7 @@
 import { TrackPicker } from './TrackPicker';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import {
+  Check,
   Keyboard,
   PanelsTopLeft,
   Maximize2,
@@ -10,11 +11,13 @@ import {
   Pause,
   Search,
   Settings,
+  Share2,
   Sliders,
   Sun,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
@@ -22,6 +25,7 @@ import { useLibraryStore } from '@/stores/libraryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { WorkspacePreset } from '@/types/settings';
+import { buildShareUrl, copyTextToClipboard } from '@/utils/deepLink';
 import { MAX_ZOOM, MIN_ZOOM } from '@/utils/musicMath';
 
 interface TopBarProps {
@@ -60,6 +64,43 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
   const resetZoom = useUiStore((s) => s.resetZoom);
   const setShortcutsOpen = useUiStore((s) => s.setShortcutsOpen);
   const setCommandPaletteOpen = useUiStore((s) => s.setCommandPaletteOpen);
+  const pushToast = useUiStore((s) => s.pushToast);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyShareLink = async () => {
+    const origin = window.location.origin;
+    if (isBookMode && activeStudy) {
+      const shareUrl = buildShareUrl({
+        origin,
+        bookId: activeStudy.bookId,
+        exerciseId: activeStudy.exercise.id,
+      });
+      await copyTextToClipboard(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 1800);
+      pushToast({
+        title: t('share.copied'),
+        description: t('share.copiedDesc'),
+        variant: 'success',
+      });
+      return;
+    }
+
+    const activeTab = useLibraryStore.getState().tabs.find((tab) => tab.id === activeTabId);
+    const isShareableCatalog = Boolean(activeTab && activeTab.source !== 'local');
+    const shareUrl = buildShareUrl({
+      origin,
+      songId: isShareableCatalog ? activeTab?.id : null,
+    });
+    await copyTextToClipboard(shareUrl);
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 1800);
+    pushToast({
+      title: isShareableCatalog ? t('share.copied') : t('share.localTitle'),
+      description: isShareableCatalog ? t('share.copiedDesc') : t('share.localDesc'),
+      variant: isShareableCatalog ? 'success' : 'info',
+    });
+  };
 
   return (
     <header
@@ -163,6 +204,23 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           <span className="hidden xl:inline">{t('topbar.quickSearch')}</span>
           <kbd className="hidden sm:inline font-mono text-[10px] text-[var(--text-muted)]">⌘K</kbd>
         </button>
+
+        {route === 'player' && score && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => void handleCopyShareLink()}
+            aria-label={t('share.copyLink')}
+            title={t('share.copyLink')}
+            data-testid="share-link-button"
+          >
+            {copiedLink ? (
+              <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        )}
 
         <button
           type="button"

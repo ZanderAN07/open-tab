@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useBookStore } from '@/stores/bookStore';
+import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
 import type { AppLanguage, AppRoute } from '@/types/settings';
 
@@ -30,9 +32,22 @@ const ROUTE_TITLES: Record<AppLanguage, Record<AppRoute, string>> = {
 export function useRouteSeo(): void {
   const route = useUiStore((s) => s.route);
   const language = useUiStore((s) => s.language);
+  const scoreTitle = usePlayerStore((s) => s.score?.title ?? '');
+  const scoreArtist = usePlayerStore((s) => s.score?.artist ?? '');
+  const activeStudyTitle = useBookStore((s) => s.activeStudy?.exercise.title ?? '');
 
   useEffect(() => {
+    if (route === 'player' && activeStudyTitle) {
+      document.title = `${activeStudyTitle} — OpenTab`;
+      return;
+    }
+    if (route === 'player' && scoreTitle) {
+      document.title = scoreArtist
+        ? `${scoreTitle} · ${scoreArtist} — OpenTab`
+        : `${scoreTitle} — OpenTab`;
+      return;
+    }
     const title = ROUTE_TITLES[language]?.[route] ?? ROUTE_TITLES.en.player;
     document.title = title;
-  }, [route, language]);
+  }, [route, language, scoreTitle, scoreArtist, activeStudyTitle]);
 }
