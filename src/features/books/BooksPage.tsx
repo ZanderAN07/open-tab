@@ -156,7 +156,7 @@ export function BooksPage() {
             <img
               src={resolveBookAssetUrl(activeBook.coverUrl)}
               alt={`${activeBook.title} cover`}
-              className="h-36 w-28 shrink-0 rounded-md border border-[var(--border-subtle)] object-cover shadow-sm"
+              className="aspect-[16/21] w-28 shrink-0 rounded-md border border-[var(--border-subtle)] object-cover shadow-sm"
             />
             <div className="min-w-0 flex-1 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-[var(--text-muted)]">
@@ -171,7 +171,7 @@ export function BooksPage() {
                 <span>·</span>
                 <span>{activeBook.author}</span>
               </div>
-              <h1 className="editorial text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+              <h1 className="editorial page-title">
                 {activeBook.title}
               </h1>
               <p className="max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -436,7 +436,7 @@ export function BooksPage() {
     >
       <div className="mx-auto max-w-5xl space-y-6 pb-12">
         <div>
-          <h1 className="editorial text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="editorial page-title">
             {t('books.title')}
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -469,7 +469,7 @@ export function BooksPage() {
                 <article
                   key={entry.id}
                   data-testid={`book-card-${entry.id}`}
-                  className="flex flex-col gap-5 py-6 sm:flex-row sm:items-start"
+                  className="workbook"
                 >
                   <button
                     type="button"
@@ -479,12 +479,12 @@ export function BooksPage() {
                     <img
                       src={resolveBookAssetUrl(entry.coverUrl)}
                       alt={`${entry.title} cover`}
-                      className="h-44 w-32 rounded-md border border-[var(--border-subtle)] object-cover transition-transform hover:scale-[1.01]"
+                      className="workbook-art"
                     />
                   </button>
 
-                  <div className="min-w-0 flex-1 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-[var(--text-muted)]">
+                  <div className="workbook-info">
+                    <div className="workbook-meta">
                       <span>{entry.difficulty}</span>
                       <span>·</span>
                       <span>
@@ -507,9 +507,7 @@ export function BooksPage() {
                       <p className="text-xs text-[var(--text-secondary)]">{entry.subtitle}</p>
                     </div>
 
-                    <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-muted)]">
-                      {entry.description}
-                    </p>
+                    <p className="workbook-description">{entry.description}</p>
 
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {entry.tags.map((tag) => (
@@ -521,47 +519,46 @@ export function BooksPage() {
                         </span>
                       ))}
                     </div>
+                  </div>
+                  <div className="workbook-actions">
+                    <Button
+                      variant="accent"
+                      size="sm"
+                      disabled={isLoadingExercise}
+                      onClick={() => void continueBook(entry.id)}
+                      data-testid={`continue-book-${entry.id}`}
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      {stats.mastered > 0 || stats.inProgress > 0
+                        ? t('books.continueStudy')
+                        : t('books.startWorkbook')}
+                    </Button>
 
-                    <div className="flex flex-wrap items-center gap-4 pt-2">
-                      <Button
-                        variant="accent"
-                        size="sm"
-                        disabled={isLoadingExercise}
-                        onClick={() => void continueBook(entry.id)}
-                        data-testid={`continue-book-${entry.id}`}
-                      >
-                        <Play className="h-3.5 w-3.5 fill-current" />
-                        {stats.mastered > 0 || stats.inProgress > 0
-                          ? t('books.continueStudy')
-                          : t('books.startWorkbook')}
-                      </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => void selectBook(entry.id)}
+                      data-testid={`browse-book-${entry.id}`}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {t('books.browseChapters')}
+                    </Button>
 
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => void selectBook(entry.id)}
-                        data-testid={`browse-book-${entry.id}`}
-                      >
-                        <BookOpen className="h-3.5 w-3.5" />
-                        {t('books.browseChapters')}
-                      </Button>
-
-                      <div className="min-w-[160px] flex-1 max-w-[220px] space-y-1">
-                        <div className="flex justify-between font-mono text-[10.5px] tabular-nums">
-                          <span className="text-[var(--text-secondary)]">
-                            {t('books.masteredProgress', {
-                              mastered: stats.mastered,
-                              total: stats.total,
-                            })}
-                          </span>
-                          <span className="text-[var(--accent)]">{stats.percent}%</span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                          <div
-                            style={{ width: `${stats.percent}%` }}
-                            className="h-full bg-[var(--accent)] transition-[width] duration-200"
-                          />
-                        </div>
+                    <div className="workbook-progress space-y-1">
+                      <div className="flex justify-between font-mono text-[10.5px] tabular-nums">
+                        <span className="text-[var(--text-secondary)]">
+                          {t('books.masteredProgress', {
+                            mastered: stats.mastered,
+                            total: stats.total,
+                          })}
+                        </span>
+                        <span className="text-[var(--accent)]">{stats.percent}%</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                        <div
+                          style={{ width: `${stats.percent}%` }}
+                          className="h-full bg-[var(--accent)] transition-[width] duration-200"
+                        />
                       </div>
                     </div>
                   </div>

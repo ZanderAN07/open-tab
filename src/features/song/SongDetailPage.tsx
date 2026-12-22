@@ -122,7 +122,10 @@ export function SongDetailPage() {
               )}
             </div>
 
-            <h1 className="editorial mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1
+              className="editorial mt-2"
+              lang={/\p{Script=Han}/u.test(tab.title) ? 'zh-CN' : 'en'}
+            >
               {tab.title}
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">

@@ -129,9 +129,13 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           onClick={() => setRoute('home')}
           className="flex items-center gap-2 pr-1 cursor-pointer"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--text-primary)] font-mono text-[11px] font-bold tracking-tight text-[var(--bg-surface)]">
-            OT
-          </span>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="7" fill="#09090b" />
+            <rect x="1" y="1" width="30" height="30" rx="6" stroke="#10b981" strokeOpacity=".55" strokeWidth="1.5" />
+            <path d="M6 10h20M6 14h20M6 18h20M6 22h20" stroke="#52525b" strokeWidth="1.2" />
+            <circle cx="12" cy="14" r="2.6" fill="#34d399" style={{ filter: 'drop-shadow(0 0 3px #10b981)' }} />
+            <circle cx="20" cy="18" r="2.6" fill="#f4f4f5" />
+          </svg>
           <span className="hidden text-[13px] font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
             OpenTab
           </span>

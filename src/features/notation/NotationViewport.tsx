@@ -64,14 +64,46 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
   const cinema = useUiStore((s) => s.isFullscreen);
   const stage = view === 'stage';
   const ui = useUiStore.getState();
-  useEffect(() => {
-    if (view !== 'stage' && view !== usePlayerStore.getState().staveMode)
-      usePlayerStore.getState().setStaveMode(view);
-  }, [view]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const notationHostRef = useRef<HTMLDivElement>(null);
   const adapterRef = useRef<AlphaTabEngineAdapter | null>(null);
   const pendingScrollResetRef = useRef(false);
+  const headerGuard = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const { staveMode, setStaveMode } = usePlayerStore.getState();
+    if (view !== 'stage' && view !== staveMode) {
+      pendingScrollResetRef.current = true;
+      setStaveMode(view);
+    }
+  }, [view]);
+
+  useEffect(() => () => headerGuard.current?.abort(), []);
+
+  // Both restoring the cursor and finishing a fresh engraving can start a
+  // smooth scroll to staff 1. Ignore stale compositor frames during that
+  // transition only. A manual scroll or playback always takes precedence.
+  function showScoreHeader() {
+    headerGuard.current?.abort();
+    const element = scrollContainerRef.current;
+    if (!element) return;
+    const guard = new AbortController();
+    headerGuard.current = guard;
+    const cancel = () => guard.abort();
+    const reset = () => {
+      const { status, position } = usePlayerStore.getState();
+      if (status === 'playing' || position.currentBarIndex !== 0) return cancel();
+      element.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    };
+    const options = { signal: guard.signal, passive: true };
+    for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown']) {
+      element.addEventListener(event, cancel, options);
+    }
+    element.addEventListener('scroll', reset, options);
+    const timer = window.setTimeout(cancel, 350);
+    guard.signal.addEventListener('abort', () => window.clearTimeout(timer));
+    reset();
+  }
 
   const activePayload = useLibraryStore((s) => s.activePayload);
   const isLoadingTab = useLibraryStore((s) => s.isLoadingTab);
@@ -159,12 +191,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
           }
           if (pendingScrollResetRef.current) {
             pendingScrollResetRef.current = false;
-            window.setTimeout(() => {
-              if (scrollContainerRef.current) {
-                scrollContainerRef.current.scrollTop = 0;
-                scrollContainerRef.current.scrollLeft = 0;
-              }
-            }, 60);
+            showScoreHeader();
           }
         },
         onSoundFontLoadProgress: (loaded, total) =>
@@ -210,8 +237,12 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
     adapterRef.current?.setTheme(effectiveNotationTheme);
   }, [effectiveNotationTheme]);
 
+  const wasStage = useRef(stage);
   useEffect(() => {
     adapterRef.current?.setNotationVisualSync(!(active && stage));
+    if (active && wasStage.current && !stage) showScoreHeader();
+    else headerGuard.current?.abort();
+    wasStage.current = stage;
   }, [active, stage]);
 
   const activeError = loadError || engineError?.message;
@@ -364,10 +395,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
 
       {/* Quiet first-visit onboarding hint (permanently dismissible, hidden in cinema/book mode) */}
       {!cinema && !isBookStudy && !onboardingDismissed && (
-        <div
-          data-testid="onboarding-hint-bar"
-          className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-1.5 text-[11px] text-[var(--text-secondary)]"
-        >
+        <div data-testid="onboarding-hint-bar" className="import-hint" title={t('onboarding.keys')}>
           <p className="min-w-0 truncate">{t('onboarding.hint')}</p>
           <div className="flex shrink-0 items-center gap-1.5">
             <button
@@ -376,7 +404,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
                 dismissOnboarding();
                 onOpenImportPicker();
               }}
-              className="inline-flex items-center gap-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              className="inline-flex items-center gap-1 font-semibold"
             >
               <Upload className="h-3 w-3" />
               {t('onboarding.importAction')}
@@ -387,7 +415,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
               aria-label={t('onboarding.dismiss')}
               title={t('onboarding.dismiss')}
               data-testid="dismiss-onboarding-button"
-              className="rounded p-0.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="p-1"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -443,7 +471,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
           ref={scrollContainerRef}
           data-testid="notation-scroll-container"
           className={cn(
-            'relative flex-1 overflow-y-auto overflow-x-auto px-1 py-2 transition-colors sm:px-4 lg:px-6',
+            'relative flex-1 overflow-y-auto overflow-x-auto px-1 pt-5 pb-4 transition-colors sm:px-4 lg:px-6',
             surfaceClass,
           )}
         >

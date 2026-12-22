@@ -194,13 +194,16 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
       data-testid="home-page"
       className="flex-1 overflow-y-auto bg-[var(--bg-app)] px-6 py-7 sm:px-10"
     >
-      <div className="mx-auto max-w-5xl space-y-8 pb-12">
+      <div className="mx-auto max-w-5xl space-y-6 pb-12">
         <section className="home-hero">
           <div>
             <p className="eyebrow">{t('home.continuePracticing')}</p>
             {feature ? (
               <>
-                <h1 className="editorial mt-3">
+                <h1
+                  className="editorial mt-2"
+                  lang={/\p{Script=Han}/u.test(feature.title) ? 'zh-CN' : 'en'}
+                >
                   <button
                     className="cursor-pointer text-left hover:text-[var(--accent)]"
                     onClick={() => (study ? openBook(study.bookId) : openSongDetail(feature.id))}
@@ -239,7 +242,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
             ) : (
               <p>{t('home.subtitle')}</p>
             )}
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-4 flex items-center gap-3">
               {feature && (
                 <Button
                   variant="accent"
@@ -258,10 +261,15 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
             </div>
           </div>
           <button className="quick-drop" onClick={onOpenImportPicker}>
-            <Upload size={23} strokeWidth={1.6} />
-            <strong>{isZh ? '拖放 .gp 或 .musicxml 文件' : 'Drop a .gp or .musicxml file'}</strong>
+            <Upload size={19} strokeWidth={1.7} />
+            <strong>{isZh ? '拖放乐谱到这里' : 'Drop a score here'}</strong>
             <span>
-              {isZh ? '仅在本机播放，无需上传。' : 'Play locally. Your files stay on this device.'}
+              {isZh ? '文件仅保存在本机' : 'Files stay on this device.'}
+            </span>
+            <span className="file-formats">
+              {['GP3', 'GP4', 'GP5', 'GPX', 'GP', 'MusicXML'].map((format) => (
+                <span key={format}>{format}</span>
+              ))}
             </span>
             <b>
               {t('home.importTab')} <ArrowRight size={14} />

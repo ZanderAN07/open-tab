@@ -1,42 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
+  <title>Heavy Metal Rhythm Guitar · Vol. I</title>
   <defs>
-    <linearGradient id="bg-r1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f1318"/>
-      <stop offset="100%" stop-color="#171d26"/>
+    <linearGradient id="paper" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#10192d"/><stop offset=".64" stop-color="#2059bf"/><stop offset="1" stop-color="#10192d"/>
     </linearGradient>
-    <linearGradient id="stripe-r1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0284c7"/>
+    <linearGradient id="spine">
+      <stop stop-opacity=".7"/><stop offset=".52" stop-color="white" stop-opacity=".23"/>
+      <stop offset=".85" stop-opacity=".4"/><stop offset="1" stop-opacity="0"/>
     </linearGradient>
+    <pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse">
+      <path d="M13 0H0V13" fill="none" stroke="#74e0ff" stroke-opacity=".18" stroke-width=".8"/>
+    </pattern>
+    <radialGradient id="glow"><stop stop-color="#74e0ff"/><stop offset="1" stop-color="#74e0ff" stop-opacity="0"/></radialGradient>
+    <g id="dot"><circle r="15" fill="url(#glow)" opacity=".72"/><circle r="5.8" fill="#74e0ff" stroke="#fff" stroke-width="1.25"/></g>
   </defs>
-  <rect width="320" height="420" rx="8" fill="url(#bg-r1)"/>
-  <rect x="0" y="0" width="8" height="420" fill="url(#stripe-r1)"/>
-  <rect x="28" y="34" width="264" height="1" fill="#263040"/>
-  <text x="28" y="60" fill="#38bdf8" font-family="Inter, -apple-system, sans-serif" font-size="11" font-weight="600" letter-spacing="2">OPENTAB WORKBOOK · VOL. 1</text>
-  <text x="28" y="108" fill="#f4f4f5" font-family="Inter, -apple-system, sans-serif" font-size="27" font-weight="700">Heavy Metal</text>
-  <text x="28" y="140" fill="#f4f4f5" font-family="Inter, -apple-system, sans-serif" font-size="27" font-weight="700">Rhythm Guitar</text>
-  <text x="28" y="170" fill="#94a3b8" font-family="Inter, -apple-system, sans-serif" font-size="13">Power Chords, Muting &amp; Groove</text>
-  <g stroke="#263040" stroke-width="1">
-    <line x1="28" y1="216" x2="292" y2="216"/>
-    <line x1="28" y1="230" x2="292" y2="230"/>
-    <line x1="28" y1="244" x2="292" y2="244"/>
-    <line x1="28" y1="258" x2="292" y2="258"/>
-    <line x1="28" y1="272" x2="292" y2="272"/>
-    <line x1="28" y1="286" x2="292" y2="286"/>
+  <path fill="url(#paper)" d="M0 0h320v420H0z"/>
+  <path fill="url(#grid)" d="M0 0h320v420H0z"/>
+  <path fill="#10192d" opacity=".86" d="M0 336L320 220v200H0z"/>
+  <g fill="#fffdf4" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700">
+    <text x="31" y="35" font-size="13" letter-spacing="2">OPENTAB</text>
+    <text x="295" y="35" font-size="13" text-anchor="end" letter-spacing="1.5" fill="#74e0ff">VOL. I</text>
+    <path d="M31 48H295" stroke="#74e0ff" opacity=".65"/>
+    <text x="31" y="79" font-size="18" letter-spacing="3.4" fill="#74e0ff">HEAVY METAL</text>
+    <text x="27" y="133" font-size="60" letter-spacing="-3.5">Rhythm</text>
+    <text x="31" y="163" font-size="23" letter-spacing="6">GUITAR</text>
+    <text x="289" y="386" text-anchor="end" fill="#74e0ff" font-size="115" letter-spacing="-8">01</text>
+    <text x="31" y="383" fill="#74e0ff" font-size="12" letter-spacing="1.2">POWER CHORDS</text>
   </g>
-  <g fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">
-    <circle cx="70" cy="286" r="9" fill="#38bdf8"/>
-    <text x="70" y="290" text-anchor="middle" fill="#0c1118">0</text>
-    <circle cx="118" cy="272" r="9" fill="#0f1318" stroke="#38bdf8" stroke-width="1.6"/>
-    <text x="118" y="276" text-anchor="middle">2</text>
-    <circle cx="174" cy="286" r="9" fill="#0f1318" stroke="#38bdf8" stroke-width="1.6"/>
-    <text x="174" y="290" text-anchor="middle">3</text>
-    <circle cx="222" cy="272" r="9" fill="#38bdf8"/>
-    <text x="222" y="276" text-anchor="middle" fill="#0c1118">5</text>
-    <circle cx="264" cy="258" r="9" fill="#0f1318" stroke="#7dd3fc" stroke-width="1.6"/>
-    <text x="264" y="262" text-anchor="middle">5</text>
+  <g transform="translate(0 235) skewY(-19)">
+    <path fill="#10192d" fill-opacity=".76" d="M0 -7H320V92H0z"/>
+    <path stroke="#74e0ff" stroke-opacity=".48" stroke-width="2" d="M22 0v85M61 0v85M100 0v85M139 0v85M178 0v85M217 0v85M256 0v85M295 0v85"/>
+    <g stroke="#fff" opacity=".58"><path d="M-26 0h370" stroke-width="1"/>
+    <path d="M-26 17h370" stroke-width="1.24"/>
+    <path d="M-26 34h370" stroke-width="1.48"/>
+    <path d="M-26 51h370" stroke-width="1.72"/>
+    <path d="M-26 68h370" stroke-width="1.96"/>
+    <path d="M-26 85h370" stroke-width="2.2"/></g>
+    <use href="#dot" x="42" y="85"/>
+    <use href="#dot" x="120" y="68"/>
+    <use href="#dot" x="120" y="51"/>
+    <use href="#dot" x="198" y="68"/>
+    <use href="#dot" x="276" y="51"/>
+    <use href="#dot" x="276" y="34"/>
   </g>
-  <rect x="28" y="336" width="264" height="1" fill="#263040"/>
-  <text x="28" y="362" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11">CH. 1–6 · 31 RIFFS &amp; ETUDES</text>
-  <text x="28" y="384" fill="#64748b" font-family="Inter, -apple-system, sans-serif" font-size="11">Power Chords · Palm Muting · Blues</text>
+  <path d="M31 398H295" stroke="#74e0ff" opacity=".6"/>
+  <path fill="url(#spine)" d="M0 0h17v420H0z"/>
 </svg>

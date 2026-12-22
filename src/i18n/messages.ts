@@ -410,8 +410,8 @@ const en = {
   'toast.importedMany': 'Imported {count} tab files',
   'toast.duplicateTitle': 'File already in Local Library',
   'toast.duplicateDesc': 'Opened the existing local copy.',
-  'onboarding.hint':
-    'Drop any Guitar Pro (.gp3–.gp) or MusicXML file to play locally · Press Space to play, S for Stage/Tab, or Play Along to score your guitar.',
+  'onboarding.hint': 'Drop Guitar Pro or MusicXML here',
+  'onboarding.keys': 'Space to play · S for Stage/Tab · Play Along to score your guitar',
   'onboarding.importAction': 'Import Tab',
   'onboarding.dismiss': 'Dismiss tip',
 } as const;
@@ -826,8 +826,8 @@ const zhCN: Record<MessageKey, string> = {
   'toast.importedMany': '已导入 {count} 份本地乐谱',
   'toast.duplicateTitle': '本地曲库已存在该文件',
   'toast.duplicateDesc': '已为你直接打开本地副本。',
-  'onboarding.hint':
-    '直接拖入任意 Guitar Pro (.gp3–.gp) 或 MusicXML 即可本地播放 · 空格播放 · S 切换舞台/谱面 · 点击「接入跟弹」可接吉他实时打分。',
+  'onboarding.hint': '拖入 Guitar Pro 或 MusicXML 文件',
+  'onboarding.keys': '空格播放 · S 切换舞台与谱面 · 点击「接入跟弹」实时评分',
   'onboarding.importAction': '导入乐谱',
   'onboarding.dismiss': '关闭提示',
 };

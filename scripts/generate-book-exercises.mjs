@@ -4,6 +4,7 @@
  * Guitar Pro 7 (.gp) exercises, riffs, and chapter etudes, plus a minimalist SVG cover
  * and structured book.json / catalog.json metadata.
  */
+import { workbookCover } from './workbook-cover.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -915,50 +916,7 @@ const CHAPTERS = [
   },
 ];
 
-// Generate minimalist editorial SVG book cover
-const coverSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" width="320" height="420">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#111317"/>
-      <stop offset="100%" stop-color="#181b21"/>
-    </linearGradient>
-    <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-  </defs>
-  <rect width="320" height="420" rx="8" fill="url(#bg)"/>
-  <rect x="0" y="0" width="8" height="420" fill="url(#stripe)"/>
-  <rect x="28" y="34" width="264" height="1" fill="#272a32"/>
-  <text x="28" y="60" fill="#10b981" font-family="Inter, -apple-system, sans-serif" font-size="11" font-weight="600" letter-spacing="2">OPENTAB WORKBOOK · VOL. 2</text>
-  <text x="28" y="108" fill="#f4f4f5" font-family="Inter, -apple-system, sans-serif" font-size="27" font-weight="700">Heavy Metal</text>
-  <text x="28" y="140" fill="#f4f4f5" font-family="Inter, -apple-system, sans-serif" font-size="27" font-weight="700">Rhythm Guitar</text>
-  <text x="28" y="170" fill="#9ca3af" font-family="Inter, -apple-system, sans-serif" font-size="13">Riff &amp; Technique Study Guide</text>
-  <g stroke="#2a2e38" stroke-width="1">
-    <line x1="28" y1="216" x2="292" y2="216"/>
-    <line x1="28" y1="230" x2="292" y2="230"/>
-    <line x1="28" y1="244" x2="292" y2="244"/>
-    <line x1="28" y1="258" x2="292" y2="258"/>
-    <line x1="28" y1="272" x2="292" y2="272"/>
-    <line x1="28" y1="286" x2="292" y2="286"/>
-  </g>
-  <g fill="#10b981" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">
-    <circle cx="64" cy="286" r="9" fill="#111317" stroke="#10b981" stroke-width="1.6"/>
-    <text x="64" y="290" text-anchor="middle">0</text>
-    <circle cx="114" cy="272" r="9" fill="#111317" stroke="#10b981" stroke-width="1.6"/>
-    <text x="114" y="276" text-anchor="middle">7</text>
-    <circle cx="164" cy="258" r="9" fill="#111317" stroke="#10b981" stroke-width="1.6"/>
-    <text x="164" y="262" text-anchor="middle">9</text>
-    <circle cx="214" cy="272" r="9" fill="#10b981"/>
-    <text x="214" y="276" text-anchor="middle" fill="#090b0e">5</text>
-    <circle cx="264" cy="286" r="9" fill="#111317" stroke="#34d399" stroke-width="1.6"/>
-    <text x="264" y="290" text-anchor="middle">3</text>
-  </g>
-  <rect x="28" y="336" width="264" height="1" fill="#272a32"/>
-  <text x="28" y="362" fill="#d4d4d8" font-family="JetBrains Mono, monospace" font-size="11">CH. 7–12 · 32 RIFFS &amp; ETUDES</text>
-  <text x="28" y="384" fill="#71717a" font-family="Inter, -apple-system, sans-serif" font-size="11">Barre Chords · Harmony · 16ths · Drop D</text>
-</svg>
-`;
+const coverSvg = workbookCover(2);
 fs.writeFileSync(path.join(bookDir, 'cover.svg'), coverSvg, 'utf8');
 
 const settings = new alphaTab.Settings();

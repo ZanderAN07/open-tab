@@ -227,6 +227,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
             </small>
           </div>
           <h1
+            lang={/\p{Script=Han}/u.test(score?.title ?? '') ? 'zh-CN' : 'en'}
             title={score?.title}
             style={{
               fontSize:
@@ -247,7 +248,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
           className="stage-skip"
           onClick={() => actions.seekToTick(timeline?.notes[0]?.startTick ?? 0)}
         >
-          {isZh ? '跳到首音' : 'Skip to first note'} →
+          {isZh ? '跳到首音' : 'Skip to first note'} <span aria-hidden>→</span>
         </button>
         <div className="stage-tech" ref={badge} />
         <canvas className="stage-neck" ref={neck} />

@@ -14,7 +14,10 @@
   overflow: hidden;
   width: 100%;
   height: 100%;
-  background: radial-gradient(ellipse at 52% 73%, #2b2920 0%, #191915 43%, #161613 78%);
+  background:
+    radial-gradient(ellipse 30% 56% at 29% 60%, #68ccb014, transparent),
+    radial-gradient(ellipse 62% 51% at 58% 74%, #59452c94, transparent),
+    radial-gradient(ellipse at 50% 46%, #22241e, #10110f 83%);
   container-type: size;
 }
 .ot-stage main.vertical {
@@ -57,10 +60,7 @@
   overflow: hidden;
 }
 .ot-stage h1 {
-  font:
-    400 min(9.8cqh, 12cqw)/0.96 'Instrument Serif',
-    Georgia,
-    serif;
+  font: 400 min(9.8cqh, 12cqw)/1.04 var(--display);
   letter-spacing: -0.026em;
   margin: 0.65cqh 0 1.1cqh;
   white-space: nowrap;
@@ -187,14 +187,25 @@
 }
 .stage-skip {
   position: absolute;
-  min-height: 44px;
   right: 8%;
-  top: 34%;
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: #21231e;
-  color: #b8cebf;
+  top: 36%;
+  transform: translateY(-50%);
+  padding: 8px 14px;
   font-size: 12px;
+  font-weight: 500;
+  color: #c4f2d9;
+  background: #18241ff5;
+  border: 1px solid #91e4bc52;
+  border-radius: 999px;
+  box-shadow: inset 0 1px #ffffff0c, 0 4px 12px #0002;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+.stage-skip span {
+  margin-left: 6px;
+}
+.stage-skip:hover {
+  background: #213a30;
+  box-shadow: 0 0 18px #70d5a41c;
 }
 @container (aspect-ratio<1) {
   .ot-stage h1 {
