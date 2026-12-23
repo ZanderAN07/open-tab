@@ -1,3 +1,5 @@
+import { PortraitContext } from '@/hooks/useMobilePortrait';
+import { useLive } from '@/features/live/session';
 import { LiveButton } from '@/features/live/LivePlay';
 import {
   ChevronLeft,
@@ -22,7 +24,7 @@ import {
   Guitar,
   AudioWaveform,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useUiStore } from '@/stores/uiStore';
@@ -195,6 +197,199 @@ export function TransportBar() {
     [ChevronRight, t('transport.nextBar'), a.nextMeasure, 'next-measure-button'],
     [Square, t('transport.stop'), a.stop, 'stop-button'],
   ] as const;
+  const tempo = (
+    <>
+      {' '}
+      <div className="tempo-edit">
+        <button
+          data-testid="speed-decrease"
+          aria-label="−5%"
+          onClick={() => a.setPlaybackSpeed(speed - 0.05)}
+        >
+          <Minus size={14} />
+        </button>
+        <label>
+          <input
+            aria-label={isZh ? '自定义 BPM' : 'Custom BPM'}
+            data-testid="bpm-input"
+            type="number"
+            value={draft ?? speedToBpm(base, speed)}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}
+            onBlur={() => {
+              if (draft && +draft > 0) a.setPlaybackSpeed(bpmToSpeed(+draft, base));
+              setDraft(null);
+            }}
+          />{' '}
+          BPM
+        </label>
+        <button
+          className="original"
+          onClick={() => a.setPlaybackSpeed(1)}
+          title={isZh ? '原速' : 'Original tempo'}
+        >
+          / {base}
+        </button>
+        <button
+          data-testid="speed-increase"
+          aria-label="+5%"
+          onClick={() => a.setPlaybackSpeed(speed + 0.05)}
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+      <Tempo />
+    </>
+  );
+  const volumeControl = (
+    <label>
+      {t('mixer.master')} <output>{Math.round(volume * 100)}%</output>
+      <input
+        aria-label={t('mixer.master')}
+        type="range"
+        min="0"
+        max="1.5"
+        step=".01"
+        value={volume}
+        onChange={(e) => a.setMasterVolume(+e.target.value)}
+      />
+    </label>
+  );
+  const portrait = useContext(PortraitContext);
+  const live = useLive((s) => s.status === 'on');
+  const training = usePlayerStore((s) => s.trainer.enabled);
+  const tools = isZh ? '练习工具' : 'Practice tools';
+  function transportButton([Icon, label, run, id]: (typeof buttons)[number]) {
+    return (
+      <button key={id} data-testid={id} aria-label={label} disabled={!ready} onClick={run}>
+        <Icon size={22} />
+      </button>
+    );
+  }
+  function closeTools() {
+    document.getElementById('phone-tools')?.hidePopover();
+  }
+  if (portrait)
+    return (
+      <footer data-testid="transport-bar" className="dock phone-dock">
+        <TrainerStatus />
+        <div className="phone-clock">
+          <Timeline />
+          <button data-testid="bar-readout" onClick={() => a.setLoopMeasures(bar + 1, bar + 1)}>
+            {isZh ? '小节' : 'Bar'} {bar + 1}/{measures?.length ?? 0}
+          </button>
+          <button data-testid="speed-readout" popoverTarget="phone-tools">
+            <span>{speedLabel}</span>
+          </button>
+        </div>
+        <div className="phone-controls">
+          {transportButton(buttons[1])}
+          <button
+            data-testid="loop-toggle-button"
+            aria-pressed={loop}
+            aria-label={t('transport.loop')}
+            onClick={a.toggleLoop}
+          >
+            <Repeat size={20} />
+          </button>
+          {transportButton(buttons[3])}
+          {transportButton(buttons[5])}
+          <button data-testid="practice-trigger" aria-label={tools} popoverTarget="phone-tools">
+            <SlidersHorizontal size={20} />
+            {(metro || live || training) && <i />}
+          </button>
+        </div>
+        <div className="studio-menu" popover="auto" id="phone-tools" aria-label={tools}>
+          <div className="sheet-title">
+            <strong>{tools}</strong>
+            <button aria-label={t('common.close')} onClick={closeTools}>
+              <X size={18} />
+            </button>
+          </div>
+          <strong>
+            {t('stage.speed')} · {speedLabel}
+          </strong>
+          {tempo}
+          <div className="sheet-title">
+            <strong>A–B · {loopLabel}</strong>
+            <button
+              data-testid="clear-loop-button"
+              disabled={!range && pending === null}
+              onClick={a.clearLoopRange}
+            >
+              {t('transport.clear')}
+            </button>
+          </div>
+          <LoopEditor />
+          <div className="tool-grid">
+            <button
+              data-testid="loop-point-a"
+              aria-pressed={pending !== null}
+              onClick={a.markLoopPointA}
+            >
+              A · {isZh ? '起点' : 'Start'}
+            </button>
+            <button data-testid="loop-point-b" onClick={a.markLoopPointB}>
+              B · {isZh ? '终点' : 'End'}
+            </button>
+            <button
+              data-testid="metronome-toggle-button"
+              aria-pressed={metro}
+              onClick={a.toggleMetronome}
+            >
+              <Metronome size={16} />
+              {isZh ? '节拍器' : 'Metronome'}
+            </button>
+            <button
+              data-testid="count-in-toggle-button"
+              aria-pressed={count}
+              onClick={a.toggleCountIn}
+            >
+              <Timer size={16} />
+              {t('transport.countIn')}
+            </button>
+            <LiveButton />
+            {(
+              [
+                ['practice', Gauge, isZh ? '渐进变速' : 'Speed trainer'],
+                ['mixer', ListMusic, isZh ? '混音器' : 'Track mixer'],
+                ['audio', AudioWaveform, isZh ? '音频工作室' : 'Audio Studio'],
+                ['visuals', SlidersHorizontal, isZh ? '视觉' : 'Visuals'],
+              ] as const
+            ).map(([tab, Icon, label]) => (
+              <button
+                key={tab}
+                onClick={() => {
+                  closeTools();
+                  ui.setInspectorTab(tab);
+                }}
+              >
+                <Icon size={16} />
+                {label}
+              </button>
+            ))}
+            <button
+              data-testid="toggle-fretboard-button"
+              aria-pressed={!stage && fretboard}
+              onClick={() => {
+                if (stage) ui.updatePreferences({ playerView: 'tab' });
+                ui.setFretboardOpen(stage || !fretboard);
+                closeTools();
+              }}
+            >
+              <Guitar size={16} />
+              {t('notation.fretboard')}
+            </button>
+          </div>
+          {volumeControl}
+          <div className="phone-controls">
+            {[buttons[0], buttons[2], buttons[4], buttons[6]].map(transportButton)}
+          </div>
+        </div>
+      </footer>
+    );
   return (
     <footer data-testid="transport-bar" className="dock">
       <TrainerStatus />
@@ -218,47 +413,7 @@ export function TransportBar() {
             <ChevronUp size={12} />
           </button>
           <div popover="auto" id="speed-menu" className="studio-menu">
-            <div className="tempo-edit">
-              <button
-                data-testid="speed-decrease"
-                aria-label="−5%"
-                onClick={() => a.setPlaybackSpeed(speed - 0.05)}
-              >
-                <Minus size={14} />
-              </button>
-              <label>
-                <input
-                  aria-label={isZh ? '自定义 BPM' : 'Custom BPM'}
-                  data-testid="bpm-input"
-                  type="number"
-                  value={draft ?? speedToBpm(base, speed)}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') e.currentTarget.blur();
-                  }}
-                  onBlur={() => {
-                    if (draft && +draft > 0) a.setPlaybackSpeed(bpmToSpeed(+draft, base));
-                    setDraft(null);
-                  }}
-                />{' '}
-                BPM
-              </label>
-              <button
-                className="original"
-                onClick={() => a.setPlaybackSpeed(1)}
-                title={isZh ? '原速' : 'Original tempo'}
-              >
-                / {base}
-              </button>
-              <button
-                data-testid="speed-increase"
-                aria-label="+5%"
-                onClick={() => a.setPlaybackSpeed(speed + 0.05)}
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-            <Tempo />
+            {tempo}
           </div>
         </div>
         <div className="play-controls">
@@ -400,18 +555,7 @@ export function TransportBar() {
             <Volume2 size={17} />
           </button>
           <div className="studio-menu" id="volume-menu" popover="auto">
-            <label>
-              {t('mixer.master')} <output>{Math.round(volume * 100)}%</output>
-              <input
-                aria-label={t('mixer.master')}
-                type="range"
-                min="0"
-                max="1.5"
-                step=".01"
-                value={volume}
-                onChange={(e) => a.setMasterVolume(+e.target.value)}
-              />
-            </label>
+            {volumeControl}
           </div>
         </div>
       </div>

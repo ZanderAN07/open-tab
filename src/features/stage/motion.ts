@@ -42,8 +42,8 @@ export function cameraTarget(
   const center = weight ? total / weight : ((t.notes[w.next] ?? t.notes[w.next - 1])?.fret ?? 5);
   return Math.max(span, Math.min(24 - span, Math.max(max - span, Math.min(min + span, center))));
 }
-export function surface(canvas: HTMLCanvasElement) {
-  const dpr = window.devicePixelRatio || 1,
+export function surface(canvas: HTMLCanvasElement, portrait = false) {
+  const dpr = Math.min(window.devicePixelRatio || 1, portrait ? 2 : Infinity),
     width = canvas.clientWidth,
     height = canvas.clientHeight;
   canvas.width = Math.round(width * dpr);

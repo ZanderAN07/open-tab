@@ -26,6 +26,7 @@ export type InspectorTab = 'lesson' | 'mixer' | 'practice' | 'info' | 'visuals' 
 export type MobileBookPane = 'score' | 'lesson' | 'outline';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
+  portraitMode: 'auto',
   language: 'en',
   theme: 'dark',
   notationTheme: 'match',
@@ -124,6 +125,7 @@ interface PersistedLayout {
   mixerOpen: boolean;
   inspectorWidth: number;
   fretboardOpen: boolean;
+  customZoom: boolean;
   zoom: number;
   workspacePreset: WorkspacePreset;
 }
@@ -134,6 +136,7 @@ function loadLayout(): PersistedLayout {
     mixerOpen: false,
     inspectorWidth: 340,
     fretboardOpen: false,
+    customZoom: false,
     zoom: 1.0,
     workspacePreset: 'studio',
   };
@@ -146,6 +149,7 @@ function loadLayout(): PersistedLayout {
       ...defaults,
       ...parsed,
       inspectorWidth: clamp(parsed.inspectorWidth ?? defaults.inspectorWidth, 260, 480),
+      customZoom: parsed.customZoom ?? (parsed.zoom != null && parsed.zoom !== 1),
       zoom: clampZoom(parsed.zoom ?? defaults.zoom),
     };
   } catch {
@@ -164,6 +168,8 @@ function saveLayout(layout: PersistedLayout): void {
 
 interface UiState {
   route: AppRoute;
+  portraitFocus: boolean;
+  customZoom: boolean;
   preferences: UserPreferences;
   language: AppLanguage;
   theme: AppTheme;
@@ -222,6 +228,7 @@ function persistCurrentLayout(state: UiState): void {
     mixerOpen: state.mixerOpen,
     inspectorWidth: state.inspectorWidth,
     fretboardOpen: state.fretboardOpen,
+    customZoom: state.customZoom,
     zoom: state.zoom,
     workspacePreset: state.workspacePreset,
   });
@@ -266,6 +273,8 @@ export const useUiStore = create<UiState>((set, get) => ({
   shortcutsOpen: false,
   commandPaletteOpen: false,
   isFullscreen: false,
+  portraitFocus: false,
+  customZoom: initialLayout.customZoom,
   zoom: initialLayout.zoom,
   toasts: [],
 
@@ -318,6 +327,7 @@ export const useUiStore = create<UiState>((set, get) => ({
       preferences: fresh,
       language: fresh.language,
       theme: fresh.theme,
+      customZoom: false,
       zoom: 1.0,
       workspacePreset: 'studio',
       sidebarOpen: true,
@@ -421,7 +431,7 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   setZoom: (zoom) => {
     const clamped = clampZoom(zoom);
-    set({ zoom: clamped });
+    set({ zoom: clamped, customZoom: true });
     persistCurrentLayout(get());
   },
 

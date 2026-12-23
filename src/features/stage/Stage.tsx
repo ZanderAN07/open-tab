@@ -1,7 +1,18 @@
+import { PortraitContext } from '@/hooks/useMobilePortrait';
 import { feedback, useLive } from '@/features/live/session';
 import { LiveButton } from '@/features/live/LivePlay';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { CircleDashed, Hash, Minus, Pause, Play, Repeat, RotateCcw, X, Metronome } from 'lucide-react';
+import { useContext, useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  CircleDashed,
+  Hash,
+  Minus,
+  Pause,
+  Play,
+  Repeat,
+  RotateCcw,
+  X,
+  Metronome,
+} from 'lucide-react';
 import { useAudioStore } from '@/stores/audioStore';
 import { getVibratoPreset } from '@/engines/vibratoPresets';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -16,6 +27,7 @@ import './stage.css';
 
 const markerTick = (s: { tick: number }) => s.tick;
 export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () => void }) {
+  const portrait = useContext(PortraitContext);
   const { t, toggleLanguage, isZh } = useTranslation();
   const score = usePlayerStore((s) => s.score),
     engine = usePlayerStore((s) => s.engine),
@@ -84,8 +96,16 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
         t,
         prefs.stageLabels,
         prefs.stageAnnotations,
+        portrait,
       );
-      draw = CinematicFretboard(board, timeline, track, prefs, getVibratoPreset(preset).settings);
+      draw = CinematicFretboard(
+        board,
+        timeline,
+        track,
+        prefs,
+        getVibratoPreset(preset).settings,
+        portrait,
+      );
     }
     const observer = new ResizeObserver(() => {
       resize();
@@ -148,10 +168,16 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
         const first = timeline.notes[0];
         if (skip.current && first) skip.current.hidden = first.startTick - tick < strip.lookAhead;
         strip.draw(tick);
-        moving = draw(tick, Math.max(0, Math.min(64, now - last)), playbackSpeed, status === 'playing');
+        moving = draw(
+          tick,
+          Math.max(0, Math.min(64, now - last)),
+          playbackSpeed,
+          status === 'playing',
+        );
       }
       last = now;
-      if (moving || status === 'playing' || feedback.waiting || performance.now() < feedback.until) wake();
+      if (moving || status === 'playing' || feedback.waiting || performance.now() < feedback.until)
+        wake();
     }
     wake();
     let origin = 0,
@@ -169,7 +195,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
     tab.onpointermove = (e) => {
       if (
         tab.hasPointerCapture(e.pointerId) &&
-        usePlayerStore.getState().status !== 'playing' &&
+        (portrait || usePlayerStore.getState().status !== 'playing') &&
         Math.abs(origin - e.clientX) > 3
       )
         seek(start + (origin - e.clientX) / strip.scale);
@@ -189,7 +215,7 @@ export default function Stage({ cinema, onExit }: { cinema: boolean; onExit: () 
       cancelAnimationFrame(frame);
       tab.onpointerdown = tab.onpointermove = tab.onpointerup = tab.onwheel = null;
     };
-  }, [timeline, track, playable, t, prefs, preset]);
+  }, [timeline, track, playable, t, prefs, preset, portrait]);
   const actions = usePlayerStore.getState();
   const frameTitle = t(vertical ? 'stage.wide' : 'stage.vertical');
   const bpm = usePlayerStore((s) => Math.round(s.position.originalTempo * s.playbackSpeed));

@@ -34,7 +34,7 @@ const LEVEL_CLASSES = [
 ] as const;
 
 export function PracticePage() {
-  const { t } = useTranslation();
+  const { t, isZh } = useTranslation();
   const [subTab, setSubTab] = useState<'dashboard' | 'planner'>('dashboard');
 
   const tabs = useLibraryStore((s) => s.tabs);
@@ -229,14 +229,14 @@ export function PracticePage() {
               <div>
                 <div className="flex items-center justify-between gap-4">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    Activity Heatmap (12 Weeks)
+                    {isZh ? '练习热力图（12 周）' : 'Activity Heatmap (12 Weeks)'}
                   </h2>
                   <div className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-                    <span>Less</span>
+                    <span>{isZh ? '少' : 'Less'}</span>
                     {LEVEL_CLASSES.map((cls, i) => (
                       <span key={i} className={cn('h-2.5 w-2.5 rounded-[2px]', cls)} />
                     ))}
-                    <span>More</span>
+                    <span>{isZh ? '多' : 'More'}</span>
                   </div>
                 </div>
 
@@ -268,11 +268,12 @@ export function PracticePage() {
               {sessions.length === 0 && (
                 <div className="max-w-sm border-t border-[var(--border-subtle)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
                   <p className="text-xs font-semibold text-[var(--text-primary)]">
-                    No recorded sessions yet
+                    {isZh ? '暂无练习记录' : 'No recorded sessions yet'}
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    OpenTab only displays real recorded sessions. Start a timed session from the
-                    Player or run a routine to populate your heatmap and BPM curves.
+                    {isZh
+                      ? '在播放器中开始计时练习或执行练习计划，即可查看练习热力图和速度曲线。'
+                      : 'OpenTab only displays real recorded sessions. Start a timed session from the Player or run a routine to populate your heatmap and BPM curves.'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button
@@ -283,10 +284,11 @@ export function PracticePage() {
                         setInspectorTab('practice');
                       }}
                     >
-                      <Play className="h-3 w-3 fill-current" /> Start Session
+                      <Play className="h-3 w-3 fill-current" />{' '}
+                      {isZh ? '开始练习' : 'Start Session'}
                     </Button>
                     <Button variant="default" size="sm" onClick={() => setSubTab('planner')}>
-                      Routine Planner
+                      {isZh ? '练习计划' : 'Routine Planner'}
                     </Button>
                   </div>
                 </div>

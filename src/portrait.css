@@ -1,0 +1,434 @@
+[data-mobile-portrait] {
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  accent-color: var(--accent);
+}
+[data-mobile-portrait] [data-testid='mobile-bottom-nav'] {
+  display: flex;
+  padding: 0 0 var(--bottom);
+}
+[data-mobile-portrait] [data-testid='mobile-bottom-nav'] button {
+  flex: 1;
+  min-height: 48px;
+}
+[data-mobile-portrait] [data-testid^='mobile-book-'] {
+  display: flex;
+}
+[data-mobile-portrait] [data-testid='mobile-book-switcher'] {
+  height: 44px;
+  padding: 0;
+}
+[data-mobile-portrait] [data-testid='mobile-book-switcher'] button {
+  height: 44px;
+  font-size: 13px;
+}
+[data-mobile-portrait]
+  :is(
+    [data-testid='home-page'],
+    [data-testid='library-page'],
+    [data-testid='practice-page'],
+    [data-testid='tools-page'],
+    [data-testid='books-page'],
+    [data-testid='book-outline-view'],
+    [data-testid='mobile-book-outline-pane'],
+    [data-testid='mobile-book-lesson-pane']
+  )
+  :is(button, select, input:not([type='checkbox'])) {
+  min-height: 44px;
+  min-width: 44px;
+}
+[data-mobile-portrait] .phone-bar[data-testid='top-bar'] {
+  height: 44px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+  flex: none;
+  padding: 0 4px;
+  gap: 0;
+  align-items: center;
+  background: var(--bg-surface);
+}
+.phone-bar > button,
+.phone-bar .track-picker > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  width: 100%;
+  max-width: none;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-primary);
+}
+.phone-brand {
+  font: 600 12px/26px Inter;
+  letter-spacing: -1px;
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  width: 28px;
+}
+.phone-bar .track-picker > button .portrait-title,
+.phone-bar .portrait-title :is(strong, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phone-bar .portrait-title strong[data-testid] {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.phone-bar .track-picker > button .portrait-title span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 15px;
+}
+.portrait-title svg {
+  display: inline;
+  vertical-align: middle;
+  color: var(--accent);
+}
+.phone-bar #track-list {
+  inset: 48px auto auto 50%;
+  translate: -50%;
+  width: min(94vw, 400px);
+}
+.phone-bar #track-list button {
+  min-height: 44px;
+}
+#view-menu select {
+  color: var(--text-primary);
+  background: var(--bg-app);
+  border-radius: 7px;
+  padding: 5px;
+}
+.phone-bar #view-menu,
+.phone-dock #phone-tools {
+  position: fixed;
+  inset: auto 0 0;
+  margin: auto;
+  max-height: 88dvh;
+  width: min(100vw, 480px);
+  padding: 10px 16px calc(16px + var(--bottom));
+  border-radius: 22px 22px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.phone-bar #view-menu::backdrop,
+.phone-dock #phone-tools::backdrop {
+  background: #0007;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-bar #view-menu:popover-open,
+  .phone-dock #phone-tools:popover-open {
+    animation: phone-slide 0.18s ease-out;
+  }
+  @keyframes phone-slide {
+    from {
+      transform: translateY(40px);
+      opacity: 0.4;
+    }
+  }
+}
+.phone-bar #view-menu:popover-open,
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.phone-bar #view-menu :is(button, select),
+#phone-tools :is(button, input) {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 13px;
+}
+.phone-bar #view-menu > button,
+#phone-tools button:not([aria-pressed='true']) {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+.phone-bar #view-menu > button,
+#phone-tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px;
+  border-radius: 10px;
+  white-space: normal;
+  width: auto;
+}
+.phone-bar #view-menu > :is(label, div) {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  height: 44px;
+}
+.phone-bar #view-menu > strong,
+.sheet-title strong {
+  font-size: 16px;
+}
+.phone-bar #view-menu > button:first-of-type {
+  justify-self: end;
+  font-size: 22px;
+  background: none;
+}
+.phone-bar #view-menu > select {
+  grid-column: 1/-1;
+}
+.phone-bar #view-menu button svg {
+  width: 17px;
+  height: 17px;
+}
+.phone-bar #view-menu > div button {
+  width: 30%;
+}
+[data-mobile-portrait] .viewbar {
+  height: 44px;
+  gap: 0;
+  padding: 0 5px;
+}
+[data-mobile-portrait]
+  .viewbar
+  :is(
+    .cinema,
+    [aria-label='Scroll layout mode'],
+    select[aria-label='Measure spacing'],
+    [data-testid='view-stage'] svg,
+    [data-testid='audio-studio-trigger'] span,
+    [data-testid='audio-source-switcher']
+  ) {
+  display: none;
+}
+[data-mobile-portrait] .viewbar > div:first-child {
+  flex: 1;
+  overflow: visible;
+}
+[data-mobile-portrait] .viewbar [role='group'] {
+  padding: 0;
+  gap: 0;
+  flex: 1;
+}
+[data-mobile-portrait] .viewbar > div:last-child {
+  gap: 0;
+}
+[data-mobile-portrait]
+  .viewbar
+  :is([aria-pressed], .focus-practice, [data-testid='audio-studio-trigger']) {
+  display: inline-flex;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+  font-size: 12px;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+[data-mobile-portrait] .viewbar [data-testid='view-stage'] {
+  flex: 0 0 20%;
+}
+[data-mobile-portrait] .viewbar [data-testid='stave-mode-scoreTab'] {
+  flex: 1.65;
+}
+[data-mobile-portrait] [data-testid='notation-scroll-container'] {
+  padding: 20px 4px 36px;
+  overscroll-behavior-x: none;
+}
+.phone-dock {
+  padding: 6px 12px 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+.phone-clock,
+.phone-controls,
+.sheet-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.phone-clock {
+  font-size: 11px;
+  gap: 2px;
+}
+.phone-clock .seek-strip .rail {
+  height: 4px;
+}
+.phone-dock .phone-clock button {
+  min-height: 44px;
+  padding: 0 3px;
+}
+.phone-dock .phone-clock [data-testid='speed-readout'] {
+  font-size: 11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent);
+  border-radius: 20px;
+}
+.phone-controls {
+  justify-content: space-around;
+}
+.phone-controls button,
+.phone-controls button[data-testid='play-pause-button'] {
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border-radius: 50%;
+}
+.phone-controls button i {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+#phone-tools .sheet-title {
+  margin: 4px 0 10px;
+}
+#phone-tools .tempo-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+#phone-tools .tempo-options input {
+  grid-column: 1/-1;
+}
+#phone-tools .bar-editor {
+  margin-bottom: 14px;
+}
+#phone-tools .bar-editor button {
+  padding: 0 12px;
+}
+#phone-tools .live-button span {
+  display: inline;
+}
+#phone-tools > label {
+  display: block;
+  margin: 18px 0 4px;
+}
+#phone-tools output {
+  float: right;
+  color: var(--accent);
+}
+#phone-tools input[type='range'] {
+  width: 100%;
+}
+#phone-tools .phone-controls button {
+  width: 22%;
+}
+@media (min-width: 768px) {
+  [data-mobile-portrait] {
+    max-width: 430px;
+    margin: auto;
+  }
+  [data-mobile-portrait] .practice-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: auto;
+    width: 430px;
+    height: 75dvh;
+    z-index: 41;
+  }
+  [data-mobile-portrait] .practice-sheet aside {
+    width: 100% !important;
+  }
+}
+/* Catch light-dismiss taps before they activate controls beneath the sheet. */
+[data-mobile-portrait]:has(:is(#phone-tools, #view-menu, #track-list):popover-open)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.phone-bar #view-menu [data-testid='book-study-strip'] {
+  order: 0;
+  padding: 0;
+}
+.phone-bar #view-menu [data-testid='book-study-strip'] button {
+  width: auto;
+}
+.phone-bar #view-menu [data-testid='book-strip-breadcrumb'] {
+  flex: 1;
+}
+.phone-bar #view-menu [data-testid='book-strip-breadcrumb'] span:first-of-type,
+.phone-bar #view-menu [data-testid='book-lesson-guide-toggle'] {
+  display: none;
+}
+.phone-dock .phone-clock [data-testid='speed-readout'] span {
+  background: var(--accent-soft);
+  padding: 6px 9px;
+  border-radius: 18px;
+}
+[data-compact] .phone-dock {
+  padding-top: 2px;
+  padding-bottom: var(--bottom);
+}
+.phone-clock .seek-strip {
+  height: 44px;
+  top: -22px;
+}
+.phone-clock .seek-strip .rail,
+.phone-clock .seek-strip canvas {
+  top: 20px;
+}
+.phone-clock .seek-strip > i {
+  top: 19px;
+}
+
+.phone-bar .track-picker > button .portrait-title[data-long] strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  font-size: 12px;
+  line-height: 14px;
+  text-wrap: balance;
+}
+.phone-bar .track-picker > button .portrait-title[data-long] span {
+  line-height: 13px;
+  font-size: 10px;
+}
+[data-mobile-portrait]
+  :is(
+    [data-testid='mobile-book-lesson-pane'],
+    [data-testid='mobile-book-outline-pane'],
+    [data-testid='virtual-fretboard']
+  ) {
+  padding-bottom: 22px;
+}
+[data-mobile-portrait] [data-testid='virtual-fretboard'] :is(button, select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+[data-mobile-portrait] [data-testid='virtual-fretboard'] > div:first-child {
+  overflow-x: auto;
+}
+[data-mobile-portrait] .practice-sheet .panel-tabs button {
+  min-width: 44px;
+}
+[data-mobile-portrait] .practice-sheet div:has(> [data-testid='progressive-speed-trainer']) {
+  display: flex;
+  flex-direction: column;
+}
+[data-mobile-portrait] .practice-sheet div:has(> [data-testid='progressive-speed-trainer']) > * {
+  flex: none;
+}
+[data-mobile-portrait] .practice-sheet [data-testid='progressive-speed-trainer'] {
+  order: -1;
+}
+.phone-clock .transport-time {
+  gap: 0;
+}
+.phone-clock .time-axis {
+  gap: 0;
+}
+.phone-clock .time-axis time:last-of-type {
+  margin-left: 3px;
+}

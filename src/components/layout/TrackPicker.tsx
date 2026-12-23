@@ -4,12 +4,13 @@ import { useTranslation } from '@/i18n/useTranslation';
 import type { TrackInfo } from '@/types/music';
 
 interface Props {
+  title?: string;
   tracks: TrackInfo[];
   selected: number;
   onSelect: (index: number) => void;
 }
 
-export function TrackPicker({ tracks, selected, onSelect }: Props) {
+export function TrackPicker({ title, tracks, selected, onSelect }: Props) {
   const { isZh } = useTranslation();
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -35,7 +36,7 @@ export function TrackPicker({ tracks, selected, onSelect }: Props) {
         ref={trigger}
         data-testid="track-picker"
         popoverTarget="track-list"
-        aria-label={label + ' · ' + current.name}
+        aria-label={(title ? title + ' · ' : '') + label + ' · ' + current.name}
         aria-haspopup="listbox"
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -44,8 +45,22 @@ export function TrackPicker({ tracks, selected, onSelect }: Props) {
           }
         }}
       >
-        {row(current)}
-        <ChevronDown size={12} />
+        {title ? (
+          <span
+            className="portrait-title"
+            data-long={title.replace(/[\u3000-\uffff]/g, 'XX').length > 28 || undefined}
+          >
+            <strong data-testid="current-song-title">{title}</strong>
+            <span>
+              {current.name} · {current.tuningLabel} <ChevronDown size={12} />
+            </span>
+          </span>
+        ) : (
+          <>
+            {row(current)}
+            <ChevronDown size={12} />
+          </>
+        )}
       </button>
       {/* Retain the form control for native select integrations. */}
       <select

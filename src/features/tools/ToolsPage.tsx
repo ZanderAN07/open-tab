@@ -245,7 +245,7 @@ const COMMON_CHORD_SUFFIXES = [
 ] as const;
 
 export function ToolsPage() {
-  const { t } = useTranslation();
+  const { t, isZh } = useTranslation();
   const [activeTab, setActiveTab] = useState<ToolTab>('tuner');
   const referencePitchHz = useUiStore((s) => s.preferences.referencePitchHz);
   const updatePreferences = useUiStore((s) => s.updatePreferences);
@@ -716,7 +716,7 @@ export function ToolsPage() {
             <div className="flex flex-col items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-2">
               <div className="flex w-full items-center justify-between">
                 <span className="text-xs font-medium text-[var(--text-secondary)]">
-                  {activePreset.name} · Chromatic Detection
+                  {activePreset.name} · {isZh ? '半音检测' : 'Chromatic Detection'}
                 </span>
                 <Button
                   variant={tunerActive ? 'danger' : 'accent'}
@@ -726,11 +726,11 @@ export function ToolsPage() {
                 >
                   {tunerActive ? (
                     <>
-                      <MicOff className="h-3.5 w-3.5" /> Stop Mic
+                      <MicOff className="h-3.5 w-3.5" /> {isZh ? '停止拾音' : 'Stop Mic'}
                     </>
                   ) : (
                     <>
-                      <Mic className="h-3.5 w-3.5" /> Enable Microphone
+                      <Mic className="h-3.5 w-3.5" /> {isZh ? '启用麦克风' : 'Enable Microphone'}
                     </>
                   )}
                 </Button>
@@ -754,8 +754,12 @@ export function ToolsPage() {
                   {detectedHz
                     ? `${detectedHz.toFixed(1)} Hz`
                     : tunerActive
-                      ? 'Listening for a single plucked string…'
-                      : 'Ready — enable mic or click a string below'}
+                      ? isZh
+                        ? '请拨响一根琴弦…'
+                        : 'Listening for a single plucked string…'
+                      : isZh
+                        ? '启用麦克风或轻触下方琴弦'
+                        : 'Ready — enable mic or click a string below'}
                 </p>
 
                 {/* Calibrated Cents Meter with Tick Marks */}
@@ -763,7 +767,12 @@ export function ToolsPage() {
                   <div className="flex justify-between font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
                     <span>-50¢</span>
                     <span>-25¢</span>
-                    <span className={cn('font-semibold', isInTune ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]')}>
+                    <span
+                      className={cn(
+                        'font-semibold',
+                        isInTune ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]',
+                      )}
+                    >
                       {detectedNote
                         ? `${detectedNote.cents > 0 ? '+' : ''}${detectedNote.cents}¢`
                         : '0¢'}
@@ -804,7 +813,7 @@ export function ToolsPage() {
               {/* Full-Width Evenly Distributed Reference String Grid */}
               <div className="w-full border-t border-[var(--border-subtle)] pt-4">
                 <p className="mb-2.5 text-center text-[11px] text-[var(--text-muted)]">
-                  Click a string to play its reference pitch
+                  {isZh ? '轻触琴弦播放参考音' : 'Click a string to play its reference pitch'}
                 </p>
                 <div
                   className={cn(

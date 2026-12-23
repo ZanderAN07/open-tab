@@ -1,5 +1,7 @@
+import { PortraitContext, useNotationZoom } from '@/hooks/useMobilePortrait';
 import { transportIntent } from '@/engines/liveTransport';
 import {
+  AudioWaveform,
   Maximize,
   Focus,
   AlertTriangle,
@@ -11,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useContext, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { AlphaTabEngineAdapter } from '@/engines/AlphaTabEngineAdapter';
 import { VirtualFretboard } from '@/features/fretboard/VirtualFretboard';
@@ -117,13 +119,22 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
   const engineError = usePlayerStore((s) => s.engineError);
   const clearEngineError = usePlayerStore((s) => s.clearEngineError);
 
-  const layoutMode = usePlayerStore((s) => s.layoutMode);
+  const portrait = useContext(PortraitContext);
+  const layoutMode = usePlayerStore((s) => (portrait ? 'page' : s.layoutMode));
   const stretchForce = usePlayerStore((s) => s.stretchForce);
 
   const setLayoutMode = usePlayerStore((s) => s.setLayoutMode);
   const setStretchForce = usePlayerStore((s) => s.setStretchForce);
 
-  const zoom = useUiStore((s) => s.zoom);
+  const zoom = useNotationZoom();
+  const focus = useUiStore((s) => s.portraitFocus);
+  const focusLabel = focus
+    ? isZh
+      ? '退出专注'
+      : 'Exit focus'
+    : isZh
+      ? '专注练习'
+      : 'Focus practice';
   const fretboardOpen = useUiStore((s) => s.fretboardOpen);
 
   const theme = useUiStore((s) => s.theme);
@@ -228,6 +239,10 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
     usePlayerStore.getState().clearEngineError();
     adapterRef.current.loadScore(activePayload.bytes, [0]);
   }, [activePayload]);
+
+  useEffect(() => {
+    adapterRef.current?.setLayoutMode(layoutMode);
+  }, [layoutMode]);
 
   useEffect(() => {
     adapterRef.current?.setZoom(zoom);
@@ -368,17 +383,30 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
             </span>
           )}
 
-          <AudioSourceControl />
+          {portrait ? (
+            <button
+              data-testid="audio-studio-trigger"
+              aria-label={isZh ? '音频工作室' : 'Audio Studio'}
+              onClick={() => ui.setInspectorTab('audio')}
+            >
+              <AudioWaveform size={18} className="text-[var(--accent)]" />
+            </button>
+          ) : (
+            <AudioSourceControl />
+          )}
           <button
             className="focus-practice"
-            title={isZh ? '专注练习' : 'Focus practice'}
+            title={focusLabel}
+            aria-label={focusLabel}
+            aria-pressed={portrait ? focus : undefined}
             onClick={() => {
+              if (portrait) useUiStore.setState({ portraitFocus: !focus });
               ui.setMixerOpen(false);
               ui.setSidebarOpen(false);
               ui.setMobileBookPane('score');
             }}
           >
-            <Focus size={16} />
+            {portrait && focus ? <X size={19} /> : <Focus size={18} />}
           </button>
           <button
             aria-label={isZh ? '影院' : 'Cinema'}
@@ -394,7 +422,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
       </div>
 
       {/* Quiet first-visit onboarding hint (permanently dismissible, hidden in cinema/book mode) */}
-      {!cinema && !isBookStudy && !onboardingDismissed && (
+      {!portrait && !cinema && !isBookStudy && !onboardingDismissed && (
         <div data-testid="onboarding-hint-bar" className="import-hint" title={t('onboarding.keys')}>
           <p className="min-w-0 truncate">{t('onboarding.hint')}</p>
           <div className="flex shrink-0 items-center gap-1.5">
@@ -464,9 +492,7 @@ export function NotationViewport({ active, onCinema, onOpenImportPicker }: Notat
         <div
           inert={stage && !!score}
           style={
-            stage && score
-              ? { opacity: 0, visibility: 'hidden', pointerEvents: 'none' }
-              : undefined
+            stage && score ? { opacity: 0, visibility: 'hidden', pointerEvents: 'none' } : undefined
           }
           ref={scrollContainerRef}
           data-testid="notation-scroll-container"

@@ -123,8 +123,9 @@ export function ScrollingTabRibbon(
   t: ReturnType<typeof useTranslation>['t'],
   labelsOn = true,
   annotations = true,
+  portrait = false,
 ) {
-  const { ctx: c, width: w, height: h } = surface(canvas);
+  const { ctx: c, width: w, height: h } = surface(canvas, portrait);
   const count = track.tuningMidi.length;
   const labels = track.tuningMidi.map(midiToNoteName);
   if (labels[0] === 'E') labels[0] = 'e';
@@ -134,7 +135,7 @@ export function ScrollingTabRibbon(
   const head = w * 0.28,
     step = Math.min(39, h / (count + (hasBends ? 1.7 : 1))),
     top = (h - step * (count - 1)) / 2 + (hasBends ? step * 0.65 : 0);
-  const font = Math.max(9, Math.min(21, step * 0.73)),
+  const font = Math.max(9, Math.min(21, step * (portrait ? 0.82 : 0.73))),
     scale = Math.max(126, Math.min(186, w * 0.175)) / 960;
   // Reserve enough room for adjacent two-digit frets, including grace notes.
   const widths = new Float32Array(notes.length).fill(step * 0.98);

@@ -24,6 +24,7 @@ export type NotationThemePreference = 'match' | 'dark' | 'light' | 'paper';
 export type FretboardLabelMode = 'notes' | 'degrees' | 'none';
 
 export interface UserPreferences {
+  portraitMode: 'auto' | 'portrait' | 'standard';
   language: AppLanguage;
   theme: AppTheme;
   notationTheme: NotationThemePreference;

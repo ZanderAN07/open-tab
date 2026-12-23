@@ -53,7 +53,7 @@ test('Book Study retains reading height and loops a lesson passage on mobile', a
     [844, 390],
   ] as const) {
     await page.setViewportSize({ width, height });
-    await id('loop-options').click();
+    await id(width === 390 ? 'practice-trigger' : 'loop-options').click();
     await expect(id('loop-start-bar')).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Escape');
     for (const name of ['top-bar', 'transport-bar', 'mobile-book-switcher']) {

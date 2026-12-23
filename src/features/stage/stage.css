@@ -60,7 +60,7 @@
   overflow: hidden;
 }
 .ot-stage h1 {
-  font: 400 min(9.8cqh, 12cqw)/1.04 var(--display);
+  font: 400 min(9.8cqh, 12cqw) / 1.04 var(--display);
   letter-spacing: -0.026em;
   margin: 0.65cqh 0 1.1cqh;
   white-space: nowrap;
@@ -197,8 +197,12 @@
   background: #18241ff5;
   border: 1px solid #91e4bc52;
   border-radius: 999px;
-  box-shadow: inset 0 1px #ffffff0c, 0 4px 12px #0002;
-  transition: background-color 150ms, box-shadow 150ms;
+  box-shadow:
+    inset 0 1px #ffffff0c,
+    0 4px 12px #0002;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms;
 }
 .stage-skip span {
   margin-left: 6px;
@@ -251,5 +255,42 @@
   .stage-hud :is(button, select) {
     height: 44px;
     min-width: 44px;
+  }
+}
+
+[data-mobile-portrait] .ot-stage header {
+  top: 2.5%;
+  left: 6%;
+  right: 6%;
+  font-size: clamp(10px, 2cqh, 13px);
+}
+[data-mobile-portrait] .ot-stage h1 {
+  font-size: min(8cqw, 4.8cqh) !important;
+  margin: 0.4cqh 0;
+}
+[data-mobile-portrait] .stage-tab {
+  top: 17%;
+  height: 32%;
+  touch-action: pan-y;
+}
+[data-mobile-portrait] .stage-skip {
+  left: 50%;
+  top: 33%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  white-space: nowrap;
+}
+[data-mobile-portrait] .stage-tech {
+  top: 50%;
+  left: 6%;
+}
+[data-mobile-portrait] .stage-neck {
+  height: 46%;
+  mask-image: linear-gradient(transparent, black 8%, black 92%, transparent);
+}
+@container (height < 445px) {
+  [data-mobile-portrait] .ot-stage header p {
+    display: none;
   }
 }

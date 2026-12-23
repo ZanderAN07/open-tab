@@ -410,7 +410,7 @@ select:hover:not(:disabled) {
   border-inline: 1px solid var(--border-subtle);
   height: 27px;
 }
-[data-testid='top-bar']:has([data-testid='book-study-strip'])
+[data-testid='top-bar']:not(.phone-bar):has([data-testid='book-study-strip'])
   :is(
     [data-testid='current-song-title'] ~ span,
     [data-testid='book-strip-breadcrumb'] span:first-of-type,
@@ -476,7 +476,7 @@ select:hover:not(:disabled) {
   }
 }
 @media (max-width: 767px) {
-  [data-testid='top-bar']:has([data-testid='book-study-strip']) {
+  [data-testid='top-bar']:not(.phone-bar):has([data-testid='book-study-strip']) {
     height: auto;
     flex-wrap: wrap;
   }
@@ -502,10 +502,25 @@ select:hover:not(:disabled) {
     min-width: 36px;
   }
   [data-player] [data-testid='top-bar'] > div:nth-child(2) {
-    padding: 0 4px;
+    padding: 0 2px;
+  }
+  [data-player] [data-testid='top-bar'] > div:last-child > button:not([data-testid='language-toggle-button']) {
+    justify-content: center;
+    min-width: 28px;
+    padding-inline: 3px;
   }
   [data-testid='current-song-title'] {
     font-size: 11px;
+  }
+  h1[data-testid='current-song-title'] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-wrap: balance;
+    text-align: center;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 }
 

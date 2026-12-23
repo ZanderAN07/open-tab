@@ -1,7 +1,11 @@
+import { PortraitContext, useNotationZoom } from '@/hooks/useMobilePortrait';
 import { TrackPicker } from './TrackPicker';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import {
   Check,
+  MoreHorizontal,
+  Upload,
+  ChevronLeft,
   Keyboard,
   PanelsTopLeft,
   Maximize2,
@@ -17,7 +21,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useBookStore } from '@/stores/bookStore';
@@ -29,10 +33,11 @@ import { buildShareUrl, copyTextToClipboard } from '@/utils/deepLink';
 import { MAX_ZOOM, MIN_ZOOM } from '@/utils/musicMath';
 
 interface TopBarProps {
+  onImport: () => void;
   onToggleFullscreen: () => void;
 }
 
-export function TopBar({ onToggleFullscreen }: TopBarProps) {
+export function TopBar({ onImport, onToggleFullscreen }: TopBarProps) {
   const { t, language, toggleLanguage } = useTranslation();
 
   const score = usePlayerStore((s) => s.score);
@@ -58,7 +63,11 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
   const mixerOpen = useUiStore((s) => s.mixerOpen);
   const toggleMixer = useUiStore((s) => s.toggleMixer);
   const isFullscreen = useUiStore((s) => s.isFullscreen);
-  const zoom = useUiStore((s) => s.zoom);
+  const portrait = useContext(PortraitContext);
+  const mode = useUiStore((s) => s.preferences.portraitMode);
+  const ui = useUiStore.getState();
+  const zh = language !== 'en';
+  const zoom = useNotationZoom();
   const zoomIn = useUiStore((s) => s.zoomIn);
   const zoomOut = useUiStore((s) => s.zoomOut);
   const resetZoom = useUiStore((s) => s.resetZoom);
@@ -102,6 +111,213 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
     });
   };
 
+  function closeMenu() {
+    document.getElementById('view-menu')?.hidePopover();
+  }
+  const menu = (
+    <div id="view-menu" className="studio-menu" popover="auto">
+      {portrait && (
+        <>
+          <strong>{zh ? '更多选项' : 'More options'}</strong>
+          <button
+            popoverTarget="view-menu"
+            popoverTargetAction="hide"
+            aria-label={t('common.close')}
+          >
+            ×
+          </button>
+          {route === 'player' && isBookMode && <BookStudyStrip />}
+          <button
+            onClick={() => {
+              closeMenu();
+              onImport();
+            }}
+          >
+            <Upload size={16} />
+            {zh ? '导入本地谱' : 'Import tab'}
+          </button>
+          {route === 'player' && (
+            <button
+              data-testid="share-link-button"
+              onClick={() => {
+                closeMenu();
+                void handleCopyShareLink();
+              }}
+            >
+              <Share2 size={16} />
+              {t('share.copyLink')}
+            </button>
+          )}
+          <button data-testid="language-toggle-button" onClick={toggleLanguage}>
+            {zh ? 'English' : '简体中文'}
+          </button>
+          <button
+            onClick={() => {
+              closeMenu();
+              setRoute('settings');
+            }}
+          >
+            <Settings size={16} />
+            {t('nav.settings')}
+          </button>
+          <button
+            onClick={() => {
+              closeMenu();
+              setRoute('practice');
+            }}
+          >
+            {t('nav.practice')}
+          </button>
+          {route === 'player' && (
+            <button
+              onClick={() => {
+                closeMenu();
+                onToggleFullscreen();
+              }}
+            >
+              <Maximize2 size={15} />
+              {zh ? '影院' : 'Cinema'}
+            </button>
+          )}
+        </>
+      )}
+      <label className="flex items-center gap-2">
+        {zh ? '竖屏布局' : 'Portrait layout'}
+        <select
+          data-testid="portrait-mode"
+          value={mode}
+          onChange={(e) => {
+            closeMenu();
+            ui.updatePreferences({ portraitMode: e.target.value as typeof mode });
+          }}
+        >
+          <option value="auto">{zh ? '自动' : 'Auto'}</option>
+          <option value="portrait">{zh ? '竖屏' : 'Portrait'}</option>
+          <option value="standard">{zh ? '标准' : 'Standard'}</option>
+        </select>
+      </label>
+      {route === 'player' && (
+        <>
+          <select
+            aria-label={zh ? '工作区' : 'Workspace preset'}
+            data-testid="workspace-preset-select"
+            value={workspacePreset}
+            onChange={(e) => {
+              if (portrait) closeMenu();
+              applyWorkspacePreset(e.target.value as WorkspacePreset);
+            }}
+            className="block h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
+          >
+            <option value="studio">{t('topbar.workspace.studio')}</option>
+            <option value="practice">{t('topbar.workspace.practice')}</option>
+            <option value="reading">{t('topbar.workspace.reading')}</option>
+            <option value="minimal">{t('topbar.workspace.minimal')}</option>
+            <option value="editing">{t('topbar.workspace.editing')}</option>
+          </select>
+
+          <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={portrait ? () => ui.setZoom(zoom - 0.1) : zoomOut}
+              disabled={zoom <= MIN_ZOOM}
+              aria-label="Zoom out notation"
+              data-testid="zoom-out-button"
+              className="h-6 w-6"
+            >
+              <ZoomOut className="h-3 w-3" />
+            </Button>
+            <button
+              type="button"
+              onClick={resetZoom}
+              data-testid="zoom-readout"
+              title="Reset zoom to 100%"
+              className="w-9 text-center font-mono text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer tabular-nums"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={portrait ? () => ui.setZoom(zoom + 0.1) : zoomIn}
+              disabled={zoom >= MAX_ZOOM}
+              aria-label="Zoom in notation"
+              data-testid="zoom-in-button"
+              className="h-6 w-6"
+            >
+              <ZoomIn className="h-3 w-3" />
+            </Button>
+          </div>
+        </>
+      )}
+
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
+        title={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
+        data-testid="theme-toggle-button"
+      >
+        {portrait && (zh ? '主题' : 'Theme')}
+        {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={() => {
+          closeMenu();
+          setShortcutsOpen(true);
+        }}
+        aria-label="Keyboard shortcuts"
+        title="Keyboard Shortcuts"
+        data-testid="shortcuts-button"
+        className="inline-flex"
+      >
+        {portrait && (zh ? '快捷键' : 'Shortcuts')}
+        <Keyboard className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+  if (portrait)
+    return (
+      <header data-testid="top-bar" className="phone-bar">
+        <button
+          aria-label={t(isBookMode && route === 'player' ? 'nav.books' : 'nav.home')}
+          onClick={() => setRoute(isBookMode && route === 'player' ? 'books' : 'home')}
+        >
+          {route === 'player' ? <ChevronLeft /> : <span className="phone-brand">OT</span>}
+        </button>
+        {route === 'player' && score?.tracks.length ? (
+          <TrackPicker
+            title={score.title || 'OpenTab'}
+            tracks={score.tracks}
+            selected={renderedTrackIndices[0] ?? 0}
+            onSelect={selectTrack}
+          />
+        ) : (
+          <button className="truncate text-sm font-semibold" onClick={() => setRoute('player')}>
+            {status === 'playing' ? score?.title : 'OpenTab'}
+          </button>
+        )}
+        <button
+          data-testid="command-palette-trigger"
+          aria-label={t('topbar.quickSearch')}
+          onClick={() => setCommandPaletteOpen(true)}
+        >
+          <Search size={19} />
+        </button>
+        <button
+          popoverTarget="view-menu"
+          data-testid="view-options"
+          aria-label={zh ? '更多选项' : 'More options'}
+        >
+          <MoreHorizontal size={21} />
+        </button>
+        {menu}
+      </header>
+    );
   return (
     <header
       data-testid="top-bar"
@@ -131,9 +347,24 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
         >
           <svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none">
             <rect width="32" height="32" rx="7" fill="#09090b" />
-            <rect x="1" y="1" width="30" height="30" rx="6" stroke="#10b981" strokeOpacity=".55" strokeWidth="1.5" />
+            <rect
+              x="1"
+              y="1"
+              width="30"
+              height="30"
+              rx="6"
+              stroke="#10b981"
+              strokeOpacity=".55"
+              strokeWidth="1.5"
+            />
             <path d="M6 10h20M6 14h20M6 18h20M6 22h20" stroke="#52525b" strokeWidth="1.2" />
-            <circle cx="12" cy="14" r="2.6" fill="#34d399" style={{ filter: 'drop-shadow(0 0 3px #10b981)' }} />
+            <circle
+              cx="12"
+              cy="14"
+              r="2.6"
+              fill="#34d399"
+              style={{ filter: 'drop-shadow(0 0 3px #10b981)' }}
+            />
             <circle cx="20" cy="18" r="2.6" fill="#f4f4f5" />
           </svg>
           <span className="hidden text-[13px] font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
@@ -248,82 +479,7 @@ export function TopBar({ onToggleFullscreen }: TopBarProps) {
           <PanelsTopLeft size={15} />
           <span>{language === 'en' ? 'View' : '视图'}</span>
         </Button>
-        <div id="view-menu" className="studio-menu" popover="auto">
-          {route === 'player' && (
-            <>
-              <select
-                aria-label="Workspace preset"
-                data-testid="workspace-preset-select"
-                value={workspacePreset}
-                onChange={(e) => applyWorkspacePreset(e.target.value as WorkspacePreset)}
-                className="block h-7 min-w-[96px] shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[11px] font-medium text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none lg:block cursor-pointer"
-              >
-                <option value="studio">{t('topbar.workspace.studio')}</option>
-                <option value="practice">{t('topbar.workspace.practice')}</option>
-                <option value="reading">{t('topbar.workspace.reading')}</option>
-                <option value="minimal">{t('topbar.workspace.minimal')}</option>
-                <option value="editing">{t('topbar.workspace.editing')}</option>
-              </select>
-
-              <div className="flex h-7 items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-0.5 sm:flex">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={zoomOut}
-                  disabled={zoom <= MIN_ZOOM}
-                  aria-label="Zoom out notation"
-                  data-testid="zoom-out-button"
-                  className="h-6 w-6"
-                >
-                  <ZoomOut className="h-3 w-3" />
-                </Button>
-                <button
-                  type="button"
-                  onClick={resetZoom}
-                  data-testid="zoom-readout"
-                  title="Reset zoom to 100%"
-                  className="w-9 text-center font-mono text-[10.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer tabular-nums"
-                >
-                  {Math.round(zoom * 100)}%
-                </button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={zoomIn}
-                  disabled={zoom >= MAX_ZOOM}
-                  aria-label="Zoom in notation"
-                  data-testid="zoom-in-button"
-                  className="h-6 w-6"
-                >
-                  <ZoomIn className="h-3 w-3" />
-                </Button>
-              </div>
-            </>
-          )}
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
-            title={theme === 'dark' ? t('topbar.switchToLight') : t('topbar.switchToDark')}
-            data-testid="theme-toggle-button"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setShortcutsOpen(true)}
-            aria-label="Keyboard shortcuts"
-            title="Keyboard Shortcuts"
-            data-testid="shortcuts-button"
-            className="inline-flex"
-          >
-            <Keyboard className="h-3.5 w-3.5" />
-          </Button>
-        </div>
+        {menu}
         {route === 'player' && (
           <Button
             variant={mixerOpen ? 'active' : 'ghost'}

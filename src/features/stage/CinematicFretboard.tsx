@@ -90,7 +90,19 @@ function texture(
     c.fillStyle = gradient(c, x, 0, 11, 0, '#220f00a6', '#220f0000');
     c.fillRect(x, 0, 11, h + 2);
     c.fillStyle = f
-      ? gradient(c, x - r, 0, 2 * r, 0, '#453d36', '#bebcb3', '#fffef3', '#a7a398', '#5a5650', '#27231e')
+      ? gradient(
+          c,
+          x - r,
+          0,
+          2 * r,
+          0,
+          '#453d36',
+          '#bebcb3',
+          '#fffef3',
+          '#a7a398',
+          '#5a5650',
+          '#27231e',
+        )
       : gradient(c, x - r, 0, 2 * r, 0, '#a99e89', '#fff6d9', '#c9b997');
     c.beginPath();
     c.roundRect(x - r, 0, r * 2, h + 2, r * 0.6);
@@ -121,20 +133,26 @@ export function CinematicFretboard(
   track: TrackInfo,
   prefs: UserPreferences,
   vibrato: VibratoSettingsConfig,
+  portrait = false,
 ) {
-  const { ctx: c, width: w, height, dpr } = surface(canvas);
+  const { ctx: c, width: w, height, dpr } = surface(canvas, portrait);
   const count = track.tuningMidi.length,
     capo = track.capo;
-  // Give portrait framing a steeper diagonal. Preserve the visible playing
-  // area in shallow practice windows.
-  const angle = Math.min((prefs.stageAngle * Math.PI) / 180, Math.atan((height * 0.79) / w));
-  const h = Math.min(height * 0.54, w * 0.39, 256),
+  // Leave room for the outer strings and fret labels at both edges.
+  const degrees = portrait ? Math.min(11, prefs.stageAngle) : prefs.stageAngle;
+  const angle = Math.min(
+    (degrees * Math.PI) / 180,
+    Math.atan((height * (portrait ? 0.28 : 0.79)) / w),
+  );
+  const h = Math.min(height * (portrait ? 0.49 : 0.54), w * 0.39, 256),
     step = h / (count + 0.3);
   const length = Math.min(
     4900,
     Math.max(980, Math.min(w * 3.55, height * 7.3 + w * 0.24)) * prefs.stageZoom,
   );
-  const wire = (f: number) => 8 + length * (1 - 2 ** (-f / 12));
+  // Even spacing keeps the same six-fret window at both ends of the neck.
+  const pitch = (Math.max(1, w) * prefs.stageZoom) / 5.8;
+  const wire = (f: number) => 8 + (portrait ? f * pitch : length * (1 - 2 ** (-f / 12)));
   const location = (f: number) => (f <= 0 ? 8 : (wire(f) + wire(f - 1)) / 2);
   const width = wire(24) + Math.min(460, w * 0.4);
   const { canvas: board, density: boardDensity } = texture(
@@ -150,7 +168,7 @@ export function CinematicFretboard(
   const windingFill = createWindingPattern(c);
   const win = { first: 0, next: 0, last: 0 };
   let camera = NaN;
-  const span = Math.min(5, Math.max(1.5, (w / length) * 7));
+  const span = portrait ? 0.5 + w / (2 * pitch) : Math.min(5, Math.max(1.5, (w / length) * 7));
   const radius = step * 0.41;
   const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius * 3.8);
   glow.addColorStop(0, 'white');
@@ -165,16 +183,19 @@ export function CinematicFretboard(
   const scaleX = prefs.stageTracking ? 1 : Math.min(1, w / (wire(24) + 22));
   const halfSpan = ((w * cosA + height * sinA) * 0.5) / scaleX + 64;
   const nut = wire(capo);
-  const bridge = length + 8;
+  const bridge = portrait ? width : length + 8;
   function draw(tick: number, dt: number, speed: number, playing: boolean) {
     updateWindow(win, t, tick, speed);
-    const target = prefs.stageTracking ? location(cameraTarget(t, win, tick, capo, span)) : wire(24) / 2;
-    camera = Number.isNaN(camera) || prefs.stageReduced || !playing ? target : glide(camera, target, dt);
+    const target = prefs.stageTracking
+      ? location(cameraTarget(t, win, tick, capo, span))
+      : wire(24) / 2;
+    camera =
+      Number.isNaN(camera) || prefs.stageReduced || !playing ? target : glide(camera, target, dt);
     const visLeft = Math.max(0, camera - halfSpan);
     const visRight = Math.min(bridge, camera + halfSpan);
     c.clearRect(0, 0, w, height);
     c.save();
-    c.translate(w * 0.5, height * 0.48);
+    c.translate(w * 0.5, height * (portrait ? 0.44 : 0.48));
     c.rotate(angle);
     if (prefs.fretboardLeftHanded) c.scale(-1, 1);
     if (scaleX < 1) c.scale(scaleX, 1);
@@ -192,8 +213,14 @@ export function CinematicFretboard(
       for (const f of dots) {
         const fx = location(f);
         if (fx < visLeft - 32 || fx > visRight + 32) continue;
+        const labelY = portrait ? 25 : 34;
+        // A partially visible fret at the edge should not show half a number.
+        if (portrait) {
+          const dx = (fx - camera) * scaleX * (prefs.fretboardLeftHanded ? -1 : 1);
+          if (Math.abs(dx * cosA - (h / 2 + labelY) * sinA) > w / 2 - 11) continue;
+        }
         c.save();
-        c.translate(fx, h + 34);
+        c.translate(fx, h + labelY);
         if (prefs.fretboardLeftHanded) c.scale(-1, 1);
         c.rotate(-angle);
         c.fillText(String(f), 0, 0);
@@ -204,7 +231,8 @@ export function CinematicFretboard(
     const now = t.timeAt(tick);
     for (let i = win.first; i < win.next; i++) {
       const n = t.notes[i]!;
-      if (tick < n.endTick || (n.letRing && now - n.endMs < 250)) active[count - n.stringNumber] = n;
+      if (tick < n.endTick || (n.letRing && now - n.endMs < 250))
+        active[count - n.stringNumber] = n;
     }
     for (let i = 0; i < count; i++) {
       const n = active[i],
@@ -321,7 +349,12 @@ export function CinematicFretboard(
     if (feedback.waiting && feedback.target) {
       const pulse = prefs.stageReduced ? 0 : Math.sin(performance.now() / 160) * 0.13;
       for (const n of feedback.target.notes) {
-        circle(c, location(n.fret + capo), (count - n.stringNumber + 0.65) * step, radius * (1.18 + pulse));
+        circle(
+          c,
+          location(n.fret + capo),
+          (count - n.stringNumber + 0.65) * step,
+          radius * (1.18 + pulse),
+        );
         c.strokeStyle = '#ffd78b';
         c.lineWidth = 2.5;
         c.stroke();

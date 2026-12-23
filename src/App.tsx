@@ -1,3 +1,6 @@
+import { PortraitContext, useMobilePortrait } from '@/hooks/useMobilePortrait';
+import { usePlayerStore } from '@/stores/playerStore';
+import './portrait.css';
 import { LiveLayer } from '@/features/live/LivePlay';
 import { BookOpen, ListTree, Loader2, Music2, Upload } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type DragEvent } from 'react';
@@ -60,6 +63,9 @@ function RouteLoadingFallback() {
 }
 
 export function App() {
+  const portrait = useMobilePortrait();
+  const focus = useUiStore((s) => s.portraitFocus);
+  const playing = usePlayerStore((s) => s.status === 'playing');
   useThemeSync();
   useRouteSeo();
   const { t } = useTranslation();
@@ -131,7 +137,12 @@ export function App() {
   }, [route, activeTabId, isBookMode, activeStudy]);
 
   useEffect(() => {
+    // Mobile browser chrome and the software keyboard resize the height only.
+    // Keep the current inspector open while editing a practice value.
+    let lastWidth = 0;
     const syncViewportDrawers = () => {
+      if (lastWidth === window.innerWidth) return;
+      lastWidth = window.innerWidth;
       if (window.innerWidth < 1024) {
         setSidebarOpen(false);
         setMixerOpen(false);
@@ -229,8 +240,11 @@ export function App() {
     }
   };
 
-  return (
+  const compact = portrait && route === 'player' && (playing || focus);
+  const shell = (
     <div
+      data-mobile-portrait={portrait || undefined}
+      data-compact={compact || undefined}
       ref={shellRef}
       data-player={route === 'player' || undefined}
       data-fullscreen={isFullscreen ? 'true' : 'false'}
@@ -261,7 +275,9 @@ export function App() {
       />
 
       {/* Contextual Studio Top Bar */}
-      {(!isFullscreen || route !== 'player') && <TopBar onToggleFullscreen={toggleFullscreen} />}
+      {(!isFullscreen || route !== 'player') && (
+        <TopBar onImport={openImportPicker} onToggleFullscreen={toggleFullscreen} />
+      )}
 
       {/* Mobile Book Study Segmented Switcher (< 1024px): Score | Lesson | Outline */}
       {route === 'player' && isBookMode && !isFullscreen && (
@@ -275,7 +291,7 @@ export function App() {
             [
               {
                 id: 'score',
-                label: selectedView === 'stage' ? t('stage.title') : t('books.mobile.score'),
+                label: !portrait && selectedView === 'stage' ? t('stage.title') : t('books.mobile.score'),
                 icon: Music2,
               },
               { id: 'lesson', label: t('books.mobile.lesson'), icon: BookOpen },
@@ -312,7 +328,7 @@ export function App() {
       {/* Main Workspace Area */}
       <main className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Compact Primary Navigation Rail */}
-        {!isFullscreen && <NavRail />}
+        {!isFullscreen && !portrait && <NavRail />}
 
         {/* Persistent Player Workspace (kept mounted to preserve SoundFont & Web Worker state) */}
         <div
@@ -338,7 +354,7 @@ export function App() {
                   <LibrarySidebar
                     onOpenImportPicker={openImportPicker}
                     onSelectComplete={() => {
-                      if (window.innerWidth < 1024) {
+                      if (portrait || window.innerWidth < 1024) {
                         setSidebarOpen(false);
                       }
                     }}
@@ -351,7 +367,9 @@ export function App() {
           <div
             className={cn(
               'isolate min-h-0 min-w-0 flex-1 overflow-hidden',
-              isBookMode && mobileBookPane !== 'score' ? 'hidden lg:flex' : 'flex',
+              isBookMode && mobileBookPane !== 'score'
+                ? portrait ? 'hidden' : 'hidden lg:flex'
+                : 'flex',
             )}
           >
             <NotationViewport
@@ -414,7 +432,7 @@ export function App() {
       {route === 'player' && <LiveLayer />}
 
       {/* Dedicated Mobile Navigation Bar */}
-      {!isFullscreen && <MobileBottomNav />}
+      {!isFullscreen && !compact && <MobileBottomNav />}
 
       {/* Modals & Toasts */}
       <CommandPalette onOpenImportPicker={openImportPicker} />
@@ -435,6 +453,7 @@ export function App() {
       )}
     </div>
   );
+  return <PortraitContext.Provider value={portrait}>{shell}</PortraitContext.Provider>;
 }
 
 export default App;
