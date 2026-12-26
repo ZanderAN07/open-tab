@@ -1,3 +1,5 @@
+import { useMobileDiscovery } from '@/hooks/useMobilePortrait';
+import { Songs } from '@/features/library/MobileSongs';
 import { useBookStore } from '@/stores/bookStore';
 import { localizeCatalogEntry, makeProgressKey, resolveBookAssetUrl } from '@/services/bookService';
 import { playFromLibrary } from '@/features/player/playFromLibrary';
@@ -189,6 +191,95 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
     void selectBook(id);
     setRoute('books');
   };
+  if (useMobileDiscovery()) {
+    const picks = Array.from(
+      new Set([
+        ...['All Along the Watchtower', 'Eruption', 'Stairway to Heaven'].flatMap((title) =>
+          tabs.filter((t) => t.title.toLowerCase() === title.toLowerCase()),
+        ),
+        ...recentTabs,
+        ...tabs,
+      ]),
+    ).slice(0, 6);
+    return (
+      <div data-testid="home-page" className="discovery song-home">
+        {feature && (
+          <div className="resume-card">
+            <small>{isZh ? '继续练习' : 'Continue practicing'}</small>
+            <h1>{feature.title}</h1>
+            <p>
+              <span>{feature.artist}</span>
+              <span>
+                {' '}
+                · {feature.tuningLabel} · {feature.tempo} BPM
+              </span>
+            </p>
+            <div>
+              <button className="song-primary" onClick={() => playFromLibrary(feature.id)}>
+                <Play size={15} fill="currentColor" />
+                {isZh ? '继续播放' : 'Play'}
+              </button>
+              <button onClick={() => jumpToLibraryQuery('')}>
+                {isZh ? '换一首' : 'Browse'} <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        )}
+        <button className="file-strip" onClick={onOpenImportPicker}>
+          <Upload size={16} />
+          {isZh ? '打开本地 Guitar Pro / MusicXML 文件' : 'Open Guitar Pro / MusicXML file'}
+        </button>
+        <div className="discovery-heading">
+          <h2>{isZh ? '书籍学习' : 'Workbooks'}</h2>
+          <button onClick={() => openBook(null)}>
+            {isZh ? '全部' : 'All'} <ArrowRight size={14} />
+          </button>
+        </div>
+        <div className="book-rail" data-testid="mobile-workbooks">
+          {catalog.map((raw) => {
+            const entry = isZh ? localizeCatalogEntry(raw, zhOverlaysByBook[raw.id]) : raw;
+            return (
+              <button key={entry.id} onClick={() => openBook(entry.id)}>
+                <img src={resolveBookAssetUrl(entry.coverUrl)} alt="" />
+                <span>
+                  <small>
+                    {entry.exerciseCount} {isZh ? '个练习' : 'exercises'}
+                  </small>
+                  <strong>{entry.title}</strong>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="discovery-heading">
+          <h2>{isZh ? '精选曲目' : 'Quick picks'}</h2>
+          <button onClick={() => jumpToLibraryQuery('')}>
+            {isZh ? '查看全部 ' + tabs.length + ' 首' : 'All ' + tabs.length + ' songs'}{' '}
+            <ArrowRight size={14} />
+          </button>
+        </div>
+        <Songs tabs={picks} />
+        <h3>{isZh ? '音乐人' : 'Artists'}</h3>
+        <div className="song-rail">
+          {topComposers.map(([name]) => (
+            <button key={name} onClick={() => jumpToLibraryQuery(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <h3>{isZh ? '风格' : 'Genres'}</h3>
+        <div className="song-rail">
+          {curatedShelves
+            .filter((c) => c.id.startsWith('genre-'))
+            .map((c) => (
+              <button key={c.id} onClick={() => jumpToLibraryQuery(c.label)}>
+                {c.label}
+              </button>
+            ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       data-testid="home-page"
@@ -263,9 +354,7 @@ export function HomePage({ onOpenImportPicker }: HomePageProps) {
           <button className="quick-drop" onClick={onOpenImportPicker}>
             <Upload size={19} strokeWidth={1.7} />
             <strong>{isZh ? '拖放乐谱到这里' : 'Drop a score here'}</strong>
-            <span>
-              {isZh ? '文件仅保存在本机' : 'Files stay on this device.'}
-            </span>
+            <span>{isZh ? '文件仅保存在本机' : 'Files stay on this device.'}</span>
             <span className="file-formats">
               {['GP3', 'GP4', 'GP5', 'GPX', 'GP', 'MusicXML'].map((format) => (
                 <span key={format}>{format}</span>

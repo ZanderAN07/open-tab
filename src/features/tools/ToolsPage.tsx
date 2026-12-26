@@ -246,7 +246,8 @@ const COMMON_CHORD_SUFFIXES = [
 
 export function ToolsPage() {
   const { t, isZh } = useTranslation();
-  const [activeTab, setActiveTab] = useState<ToolTab>('tuner');
+  const activeTab = useUiStore(s=>s.toolTab);
+  const setActiveTab = (toolTab:ToolTab)=>useUiStore.setState({toolTab});
   const referencePitchHz = useUiStore((s) => s.preferences.referencePitchHz);
   const updatePreferences = useUiStore((s) => s.updatePreferences);
   const pushToast = useUiStore((s) => s.pushToast);

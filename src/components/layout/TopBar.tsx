@@ -1,11 +1,12 @@
-import { PortraitContext, useNotationZoom } from '@/hooks/useMobilePortrait';
+import { MobileSongPickerSheet } from '@/features/library/MobileSongPickerSheet';
+import { PortraitContext, useMobileDiscovery, useNotationZoom } from '@/hooks/useMobilePortrait';
 import { TrackPicker } from './TrackPicker';
 import { BookStudyStrip } from '@/features/books/BookStudyStrip';
 import {
   Check,
   MoreHorizontal,
   Upload,
-  ChevronLeft,
+  ListMusic,
   Keyboard,
   PanelsTopLeft,
   Maximize2,
@@ -31,6 +32,33 @@ import { useUiStore } from '@/stores/uiStore';
 import type { WorkspacePreset } from '@/types/settings';
 import { buildShareUrl, copyTextToClipboard } from '@/utils/deepLink';
 import { MAX_ZOOM, MIN_ZOOM } from '@/utils/musicMath';
+
+function BrandMark() {
+  return (
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="7" fill="#09090b" />
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="6"
+        stroke="#10b981"
+        strokeOpacity=".55"
+        strokeWidth="1.5"
+      />
+      <path d="M6 10h20M6 14h20M6 18h20M6 22h20" stroke="#52525b" strokeWidth="1.2" />
+      <circle
+        cx="12"
+        cy="14"
+        r="2.6"
+        fill="#34d399"
+        style={{ filter: 'drop-shadow(0 0 3px #10b981)' }}
+      />
+      <circle cx="20" cy="18" r="2.6" fill="#f4f4f5" />
+    </svg>
+  );
+}
 
 interface TopBarProps {
   onImport: () => void;
@@ -63,6 +91,8 @@ export function TopBar({ onImport, onToggleFullscreen }: TopBarProps) {
   const mixerOpen = useUiStore((s) => s.mixerOpen);
   const toggleMixer = useUiStore((s) => s.toggleMixer);
   const isFullscreen = useUiStore((s) => s.isFullscreen);
+  const mobile = useMobileDiscovery();
+  const [picker, setPicker] = useState(false);
   const portrait = useContext(PortraitContext);
   const mode = useUiStore((s) => s.preferences.portraitMode);
   const ui = useUiStore.getState();
@@ -280,15 +310,30 @@ export function TopBar({ onImport, onToggleFullscreen }: TopBarProps) {
       </Button>
     </div>
   );
+  const switchSong = (
+    <>
+      <button
+        className="song-switch"
+        data-testid="switch-song"
+        aria-label={zh ? '切换曲目' : 'Switch song'}
+        title={zh ? '切换曲目' : 'Switch song'}
+        onClick={() => setPicker(true)}
+      >
+        <ListMusic size={21} />
+      </button>
+      {picker && <MobileSongPickerSheet close={() => setPicker(false)} onImport={onImport} />}
+    </>
+  );
   if (portrait)
     return (
       <header data-testid="top-bar" className="phone-bar">
-        <button
-          aria-label={t(isBookMode && route === 'player' ? 'nav.books' : 'nav.home')}
-          onClick={() => setRoute(isBookMode && route === 'player' ? 'books' : 'home')}
-        >
-          {route === 'player' ? <ChevronLeft /> : <span className="phone-brand">OT</span>}
-        </button>
+        {route === 'player' ? (
+          switchSong
+        ) : (
+          <button aria-label={t('nav.home')} onClick={() => setRoute('home')}>
+            <BrandMark />
+          </button>
+        )}
         {route === 'player' && score?.tracks.length ? (
           <TrackPicker
             title={score.title || 'OpenTab'}
@@ -326,47 +371,29 @@ export function TopBar({ onImport, onToggleFullscreen }: TopBarProps) {
     >
       {/* Left: Brand + contextual player controls */}
       <div className="flex min-w-0 items-center gap-2">
-        {route === 'player' && (
-          <Button
-            variant={sidebarOpen ? 'active' : 'ghost'}
-            size="icon-sm"
-            onClick={toggleSidebar}
-            aria-label={isBookMode ? 'Toggle course outline sidebar' : 'Toggle library sidebar'}
-            title={isBookMode ? 'Toggle Course Outline' : 'Toggle Library Sidebar'}
-            data-testid="toggle-sidebar-button"
-            className={isBookMode ? 'hidden lg:inline-flex' : undefined}
-          >
-            <PanelLeft className="h-3.5 w-3.5" />
-          </Button>
-        )}
+        {route === 'player' &&
+          (mobile ? (
+            switchSong
+          ) : (
+            <Button
+              variant={sidebarOpen ? 'active' : 'ghost'}
+              size="icon-sm"
+              onClick={toggleSidebar}
+              aria-label={isBookMode ? 'Toggle course outline sidebar' : 'Toggle library sidebar'}
+              title={isBookMode ? 'Toggle Course Outline' : 'Toggle Library Sidebar'}
+              data-testid="toggle-sidebar-button"
+              className={isBookMode ? 'hidden lg:inline-flex' : undefined}
+            >
+              <PanelLeft className="h-3.5 w-3.5" />
+            </Button>
+          ))}
 
         <button
           type="button"
           onClick={() => setRoute('home')}
           className="flex items-center gap-2 pr-1 cursor-pointer"
         >
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="7" fill="#09090b" />
-            <rect
-              x="1"
-              y="1"
-              width="30"
-              height="30"
-              rx="6"
-              stroke="#10b981"
-              strokeOpacity=".55"
-              strokeWidth="1.5"
-            />
-            <path d="M6 10h20M6 14h20M6 18h20M6 22h20" stroke="#52525b" strokeWidth="1.2" />
-            <circle
-              cx="12"
-              cy="14"
-              r="2.6"
-              fill="#34d399"
-              style={{ filter: 'drop-shadow(0 0 3px #10b981)' }}
-            />
-            <circle cx="20" cy="18" r="2.6" fill="#f4f4f5" />
-          </svg>
+          <BrandMark />
           <span className="hidden text-[13px] font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
             OpenTab
           </span>

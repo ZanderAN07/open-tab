@@ -1,3 +1,7 @@
+import { Vinyl } from './Vinyl';
+import { matchesLibrarySearch } from './search';
+import { useMobileDiscovery } from '@/hooks/useMobilePortrait';
+import { MobileLibrary } from './MobileLibrary';
 import {
   CheckSquare,
   ChevronLeft,
@@ -30,37 +34,6 @@ import { cn } from '@/utils/cn';
 import { playFromLibrary as openInPlayer } from '@/features/player/playFromLibrary';
 import { formatTimeMs } from '@/utils/musicMath';
 
-function Vinyl({ artist, palette }: { artist: string; palette: string }) {
-  const hash = Array.from(artist + palette).reduce(
-    (sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0,
-    0,
-  );
-  const color = ['#efb195', '#9dd9c1', '#cac0ef', '#f1cc88', '#9cc6eb', '#efa6ba'][hash % 6];
-  return (
-    <svg className="vinyl" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="6" fill={color} />
-      <circle cx="16" cy="16" r="14" fill="#22221f" />
-      {[10, 12].map((r) => (
-        <circle
-          key={r}
-          cx="16"
-          cy="16"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeOpacity=".42"
-          strokeDasharray="13 6 4 9"
-          transform={`rotate(${hash % 360} 16 16)`}
-        />
-      ))}
-      <circle cx="16" cy="16" r="7.5" fill={color} />
-      <text x="16" y="19.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#161613">
-        {artist.charAt(0).toUpperCase()}
-      </text>
-    </svg>
-  );
-}
-
 interface LibraryPageProps {
   onOpenImportPicker: () => void;
 }
@@ -70,43 +43,6 @@ type DiscoveryCategory =
   'all' | 'beginner' | 'classical' | 'fingerstyle' | 'electric' | 'bass' | 'exercises' | 'uploads';
 
 const PAGE_SIZE = 30;
-
-function levenshteinWithin1(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  let j = 0;
-  let edits = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      i += 1;
-      j += 1;
-    } else {
-      edits += 1;
-      if (edits > 1) return false;
-      if (a.length > b.length) i += 1;
-      else if (b.length > a.length) j += 1;
-      else {
-        i += 1;
-        j += 1;
-      }
-    }
-  }
-  return edits + (a.length - i) + (b.length - j) <= 1;
-}
-
-function tokenMatchesField(fieldLower: string, token: string): boolean {
-  if (fieldLower.includes(token)) return true;
-  if (token.length < 4) return false;
-  const words = fieldLower.split(/[^a-z0-9#]+/);
-  return words.some((w) => w.length >= 4 && levenshteinWithin1(w, token));
-}
-
-function matchesLibrarySearch(fields: string[], query: string): boolean {
-  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return true;
-  const normalizedFields = fields.filter(Boolean).map((f) => f.toLowerCase());
-  return tokens.every((token) => normalizedFields.some((f) => tokenMatchesField(f, token)));
-}
 
 const CATEGORY_TABS: ReadonlyArray<{ id: DiscoveryCategory; label: string }> = [
   { id: 'all', label: 'All Songs' },
@@ -119,7 +55,11 @@ const CATEGORY_TABS: ReadonlyArray<{ id: DiscoveryCategory; label: string }> = [
   { id: 'uploads', label: 'User Uploads' },
 ];
 
-export function LibraryPage({ onOpenImportPicker }: LibraryPageProps) {
+export function LibraryPage(props: LibraryPageProps) {
+  return useMobileDiscovery() ? <MobileLibrary {...props}/> : <DesktopLibrary {...props}/>;
+}
+
+function DesktopLibrary({ onOpenImportPicker }: LibraryPageProps) {
   const { t, isZh } = useTranslation();
   const tabs = useLibraryStore((s) => s.tabs);
   const collections = useLibraryStore((s) => s.collections);

@@ -1,3 +1,5 @@
+import { useMobileDiscovery } from '@/hooks/useMobilePortrait';
+import { MobileSearch } from '@/features/library/MobileSearch';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   BarChart3,
@@ -40,7 +42,13 @@ interface CommandItem {
   run: () => void;
 }
 
-export function CommandPalette({ onOpenImportPicker }: CommandPaletteProps) {
+export function CommandPalette(props:CommandPaletteProps){
+  const mobile=useMobileDiscovery();
+  const open=useUiStore(s=>s.commandPaletteOpen);
+  if(mobile) return open ? <MobileSearch onImport={props.onOpenImportPicker}/> : null;
+  return <DesktopPalette {...props}/>;
+}
+function DesktopPalette({ onOpenImportPicker }: CommandPaletteProps) {
   const { t, toggleLanguage } = useTranslation();
   const open = useUiStore((s) => s.commandPaletteOpen);
   const setOpen = useUiStore((s) => s.setCommandPaletteOpen);

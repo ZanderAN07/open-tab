@@ -66,3 +66,47 @@ test('portrait controls, playback and rotation share the same player', async ({ 
   await expect(id('zoom-readout')).toHaveText('95%');
   expect(errors).toEqual([]);
 });
+
+test('phone discovery keeps songs visible and switches scores from the player', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const id = (s: string) => page.getByTestId(s);
+  await page.goto('/?lang=en');
+  await expect(id('play-pause-button')).toBeEnabled();
+  await id('mobile-nav-library').tap();
+  const rows = id('mobile-song-row');
+  await expect(rows.first()).toBeVisible();
+  expect(
+    await rows.evaluateAll(
+      (els) => els.filter((e) => e.getBoundingClientRect().bottom <= 780).length,
+    ),
+  ).toBeGreaterThanOrEqual(7);
+  await id('mobile-filter').tap();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Beginner', exact: true }).tap();
+  await expect(dialog.locator('.song-primary')).not.toHaveText('Show 320 tabs');
+  await dialog.locator('.song-primary').tap();
+  await expect(rows.first()).toBeVisible();
+  await expect(rows.first()).not.toContainText('All Along the Watchtower');
+  await page.locator('.clear-choice').tap();
+  await id('library-page-search').fill('Eruption');
+  await rows.first().locator('.song-open').tap();
+  await expect(id('current-song-title')).toHaveText(/Eruption/i);
+  await id('switch-song').tap();
+  await id('picker-search').fill('Watchtower');
+  await expect(rows.first()).toContainText('Watchtower');
+  await rows.first().locator('.song-open').tap();
+  await expect(dialog).toHaveCount(0);
+  await expect(id('current-song-title')).toContainText('Watchtower');
+  await id('command-palette-trigger').tap();
+  await expect(id('command-palette-input')).toBeFocused();
+  expect((await dialog.boundingBox())?.height).toBeGreaterThan(820);
+  await page.getByText('Cancel', { exact: true }).tap();
+  await id('mobile-nav-home').tap();
+  await expect(id('mobile-workbooks')).toBeVisible();
+  expect(await id('mobile-workbooks').evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  await expect(id('home-page').getByText(/drag|drop/i)).toHaveCount(0);
+  await expect(rows.first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

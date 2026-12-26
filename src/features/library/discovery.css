@@ -1,0 +1,510 @@
+.discovery {
+  --pad: 16px;
+  min-width: 0;
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.35;
+  background: var(--bg-app);
+}
+.discovery button {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.discovery button:active {
+  opacity: 0.68;
+}
+.discovery :is(input, select),
+[data-phone-books] :is(input, select) {
+  font-size: 16px;
+  min-width: 0;
+  min-height: 44px;
+}
+.discovery :is(input, select) {
+  color: inherit;
+  width: 100%;
+}
+.discovery :is(input, select):focus-visible {
+  outline: none;
+}
+.discovery :is(.song-search, .collection-form):focus-within,
+.discovery select:focus-visible {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.discovery :is(h1, h2, h3, strong) {
+  font-family: inherit;
+  font-weight: 640;
+}
+.discovery h1 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.discovery h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.discovery h3 {
+  font-size: 14px;
+  margin: 16px 0 5px;
+}
+.discovery-heading,
+.song-search,
+.collection-form,
+.picker-tools,
+.sheet-heading,
+.discovery-sheet footer,
+.song-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.discovery-heading :is(h1, h2) {
+  flex: 1;
+}
+.discovery-heading small {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.discovery-heading b {
+  font-size: 11px;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 1px 5px;
+  border-radius: 12px;
+}
+.phone-library {
+  display: flex;
+  flex-direction: column;
+}
+.phone-library header {
+  padding: 2px var(--pad) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.song-search,
+.collection-form {
+  padding-left: 12px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border-radius: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.song-search svg {
+  flex: none;
+}
+.song-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.song-search input::placeholder,
+.collection-form input::placeholder {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.song-rail,
+.book-rail,
+.search-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.song-rail button,
+.search-chips button {
+  white-space: nowrap;
+  position: relative;
+  padding: 0 13px;
+  flex: none;
+  isolation: isolate;
+  color: var(--text-secondary);
+}
+.song-rail button:before,
+.search-chips button:before {
+  content: '';
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  z-index: -1;
+}
+.song-rail button[aria-pressed='true']:before {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+.discovery [aria-pressed='true'],
+.discovery .clear-choice,
+.discovery .song-more,
+.discovery-heading button:last-child,
+.song-line[data-active] strong {
+  color: var(--accent);
+}
+.song-list,
+.sheet-scroll,
+.song-home {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad) 20px;
+  min-height: 0;
+}
+.song-line {
+  height: 64px;
+  gap: 0;
+  color: var(--text-secondary);
+}
+.song-line .song-open {
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  gap: 12px;
+  justify-content: start;
+}
+.song-copy {
+  min-width: 0;
+  flex: 1;
+}
+.song-copy > *,
+.resume-card :is(h1, p) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.song-copy strong {
+  color: var(--text-primary);
+  font-size: 14.5px;
+  letter-spacing: -0.012em;
+  font-weight: 600;
+}
+.song-copy small,
+.resume-card p,
+.lesson-hit small {
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.record {
+  position: relative;
+  flex: none;
+}
+.discovery .vinyl {
+  position: static;
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+.song-line[data-active] .record:after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: var(--accent);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-app);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .song-line[data-active] .record:after {
+    animation: record-pulse 2s ease infinite;
+  }
+  @keyframes record-pulse {
+    50% {
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+  }
+  .discovery-sheet {
+    animation: phone-slide 0.18s ease-out;
+  }
+}
+.song-more,
+.file-strip,
+.song-primary {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+.song-empty {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 52px 0;
+  color: var(--text-secondary);
+}
+.discovery-shade {
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  backdrop-filter: blur(5px);
+  z-index: 100;
+}
+.discovery-sheet {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  margin: auto;
+  z-index: 101;
+  width: min(100%, 480px);
+  max-height: 90dvh;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+.discovery-sheet:before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--border-strong);
+  align-self: center;
+}
+.discovery-sheet > :is(.sheet-heading, .picker-tools, .song-rail, footer) {
+  margin: 0 var(--pad);
+  flex: none;
+}
+.sheet-heading {
+  justify-content: space-between;
+  margin-block: 4px !important;
+}
+.sheet-heading h2 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.discovery-sheet footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.discovery-sheet footer button:first-child {
+  width: 25%;
+}
+.discovery .song-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 650;
+}
+.filter-sheet label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.filter-sheet select {
+  width: 69%;
+  border-radius: 10px;
+  padding: 0 10px;
+  background: var(--bg-elevated);
+}
+.filter-sheet h3 {
+  margin: 10px 0 0;
+}
+.song-actions .sheet-scroll > button,
+.lesson-hit {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.song-picker {
+  height: 82dvh;
+}
+.song-picker .song-rail button {
+  flex: 1;
+  padding: 0 6px;
+}
+.picker-tools {
+  gap: 6px;
+}
+.picker-tools button {
+  color: var(--accent);
+}
+.discovery-sheet .song-line {
+  height: 56px;
+}
+.fullscreen-search {
+  height: 100dvh;
+  max-height: none;
+  padding-top: max(8px, env(safe-area-inset-top));
+  border-radius: 0;
+  background: var(--bg-app);
+}
+.fullscreen-search:before,
+.fullscreen-search .sheet-heading {
+  display: none;
+}
+.fullscreen-search .sheet-scroll {
+  padding-top: 10px;
+}
+.search-chips {
+  flex-wrap: wrap;
+  gap: 0 7px;
+}
+.search-chips button {
+  max-width: 100%;
+  white-space: normal;
+}
+.discovery .lesson-hit {
+  display: block;
+  padding: 9px 0;
+}
+.lesson-hit small {
+  display: block;
+}
+.song-home {
+  padding-top: 12px;
+}
+.resume-card {
+  background:
+    radial-gradient(ellipse at 100% 0, var(--accent-soft), transparent 75%), var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 13px 16px 10px;
+}
+.resume-card small,
+.book-rail small {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.resume-card h1 {
+  margin-top: 3px;
+  font-size: 21px;
+}
+.resume-card > div {
+  display: flex;
+  gap: 20px;
+  margin-top: 9px;
+}
+.resume-card .song-primary {
+  width: auto;
+  padding: 0 22px;
+  border-radius: 24px;
+}
+.song-home .file-strip {
+  margin: 10px 0;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.book-rail {
+  scroll-snap-type: x mandatory;
+  gap: 10px;
+  margin-right: calc(-1 * var(--pad));
+  padding-right: var(--pad);
+  margin-bottom: 10px;
+}
+.book-rail button {
+  scroll-snap-align: start;
+  flex: 0 0 78%;
+  padding: 9px;
+  gap: 13px;
+  background: var(--bg-surface);
+  border-radius: 13px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.book-rail img {
+  width: 58px;
+  height: 76px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.book-rail strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.song-home .song-line {
+  height: 60px;
+}
+.phone-bar .track-picker > button .portrait-title span {
+  background: var(--bg-elevated);
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 8px;
+  border-radius: 10px;
+  margin: auto;
+}
+[data-phone-books] [data-testid^='book-chapter-'] > button,
+[data-phone-books] button[data-testid^='book-exercise-row-'] {
+  min-height: 56px;
+  padding-inline: 0;
+  gap: 8px;
+}
+.exercise-index {
+  font: 12px monospace;
+  color: var(--accent);
+}
+.exercise-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.exercise-copy strong,
+.exercise-copy small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.exercise-copy small,
+.exercise-progress {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.exercise-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.discovery .song-copy small,
+.discovery .resume-card p {
+  display: flex;
+  white-space: pre;
+}
+.song-copy small span,
+.resume-card p span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.song-copy small span:first-child,
+.resume-card p span:first-child {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.song-copy small span:last-child:not(:first-child),
+.resume-card p span:last-child {
+  flex: none;
+}
+.discovery .song-copy small span:nth-child(2):not(:last-child) {
+  flex: none;
+  max-width: 48%;
+}
+.phone-library .song-line,
+.song-home .song-line {
+  margin-right: -8px;
+}
+.discovery-sheet .sheet-heading button:focus:not(:focus-visible) {
+  outline: none;
+}
+[data-testid='top-bar'] button.song-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+}

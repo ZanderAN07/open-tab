@@ -167,6 +167,7 @@ function saveLayout(layout: PersistedLayout): void {
 }
 
 interface UiState {
+  toolTab: 'tuner' | 'metronome' | 'chords' | 'theory';
   route: AppRoute;
   portraitFocus: boolean;
   customZoom: boolean;
@@ -255,6 +256,7 @@ function resolveInitialRoute(): AppRoute {
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
+  toolTab: 'tuner',
   route: resolveInitialRoute(),
   preferences: initialPrefs,
   language: initialPrefs.language,
@@ -278,7 +280,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   zoom: initialLayout.zoom,
   toasts: [],
 
-  setRoute: (route) => set({ route }),
+  setRoute: (route) => set({ route, toolTab: route === 'tools' ? get().toolTab : 'tuner' }),
 
   setLanguage: (language) => {
     const nextPrefs: UserPreferences = { ...get().preferences, language };

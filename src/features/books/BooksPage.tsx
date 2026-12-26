@@ -1,3 +1,4 @@
+import { useMobileDiscovery } from '@/hooks/useMobilePortrait';
 import {
   ArrowLeft,
   BookOpen,
@@ -40,6 +41,7 @@ function MasteryDot({ status }: { status: PracticeStatus }) {
 }
 
 export function BooksPage() {
+  const mobile = useMobileDiscovery();
   const { t, masteryLabel, language } = useTranslation();
   const catalog = useBookStore((s) => s.catalog);
   const booksById = useBookStore((s) => s.booksById);
@@ -131,7 +133,7 @@ export function BooksPage() {
 
     return (
       <div
-        data-testid="book-outline-view"
+        data-testid="book-outline-view" data-phone-books={mobile || undefined}
         className="flex-1 overflow-y-auto bg-[var(--bg-app)] px-6 py-7 sm:px-10"
       >
         <div className="mx-auto max-w-5xl space-y-6 pb-12">
@@ -357,6 +359,13 @@ export function BooksPage() {
                               data-testid={`book-exercise-row-${ex.id}`}
                               className="group flex w-full items-center justify-between gap-3 px-2 py-2.5 text-left transition-colors hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
+                              {mobile ? <>
+                                <span className="exercise-index">{String(ex.order).padStart(2,'0')}</span>
+                                <span className="exercise-copy"><strong>{ex.title}</strong>
+                                  <small>{ex.techniques.find(t=>t!==ex.tuning) || ex.tuning} · {ex.targetBpm} BPM</small>
+                                </span>
+                                <span className="exercise-progress"><MasteryDot status={status}/>{masteryLabel(status)}</span>
+                              </> : <>
                               <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--bg-elevated)] font-mono text-[11px] text-[var(--text-secondary)] transition-colors group-hover:bg-[var(--accent)] group-hover:text-white">
                                   <span className="group-hover:hidden">
@@ -412,6 +421,7 @@ export function BooksPage() {
                                   <span className="truncate">{masteryLabel(status)}</span>
                                 </span>
                               </div>
+                              </>}
                             </button>
                           );
                         })}

@@ -54,3 +54,9 @@ export function useNotationZoom() {
   const portrait = useContext(PortraitContext);
   return useUiStore((s) => (portrait && !s.customZoom ? 0.85 : s.zoom));
 }
+
+const narrow = () => window.innerWidth < 768;
+export function useMobileDiscovery() {
+  const phone = useSyncExternalStore(subscribe, narrow, () => false);
+  return useContext(PortraitContext) || phone;
+}
